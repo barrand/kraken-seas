@@ -1,1 +1,15 @@
-{"name":"kraken-seas","version":"0.1.0","private":true,"scripts":{"test":"node test.cjs","start":"node server.cjs","build":"node build.cjs","test:browser":"node browser-test.cjs"}}
+{
+  "name": "kraken-seas",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "node test.cjs",
+    "start": "node server.cjs",
+    "build": "node build.cjs",
+    "test:browser": "node browser-test.cjs",
+    "balance:quick": "node balance-lab.cjs run --runs 20",
+    "balance": "node balance-lab.cjs run",
+    "balance:tune": "node balance-lab.cjs tune",
+    "test:balance": "node balance-test.cjs"
+  }
+}
