@@ -1,0 +1,7 @@
+{
+  "spawn": 0.68,
+  "lateSpawn": 0.75,
+  "enemyHp": 0.66,
+  "enemyDamage": 0.6,
+  "xpThreshold": 0.63
+}

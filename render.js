@@ -109,6 +109,13 @@ cell('gun',()=>{
 cell('gunboat',()=>{E(50,87,32,32,ink);E(50,87,23,23,'#cb7c37');E(50,87,11,11,gold);shape([[12,58],[91,13],[113,48],[35,89]],'#45557a',5);L([[24,57],[98,21]],'#adc6d3',7);L([[88,16],[109,51]],gold,10)})
 cell('electric',()=>shape([[63,9],[104,9],[76,48],[105,48],[32,120],[51,72],[24,72]],'#ffe383',5,'#ed8820'))
 cell('defense',()=>{shape([[64,9],[109,23],[101,81],[64,115],[27,81],[19,23]],'#4287b9',9,gold);G([[64,18],[100,30],[94,78],[64,102]],'#194874')})
+cell('wreck',()=>{
+ E(64,74,50,30,'#0b2c4a88');shape([[14,70],[40,56],[58,62],[52,92],[26,94]],'#61302a',5);shape([[74,58],[104,64],[116,84],[92,98],[70,88]],'#61302a',5);L([[22,74],[50,68]],'#ffc366',5);L([[80,68],[104,76]],'#ffc366',5)
+ L([[60,86],[82,20]],ink,11);L([[60,86],[82,20]],'#a75a2b',6);shape([[82,22],[112,34],[98,44],[106,56],[74,50]],'#fff1cb',4);P(30,100,26,7,'#a75a2b');P(82,104,22,6,'#a75a2b')
+})
+cell('mark',()=>{ring(56,'#ffffff',4);ring(50,'#ffffff44',8)})
+cell('dash',()=>{shape([[10,46],[118,46],[118,82],[10,82]],'#ffffff',6,'#06182ecc')})
+const crewTint=(g.CREW_COLORS||['#ffd166','#5ee6ff','#ff8ad8']).map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255))
 const iconMap={flintlock:'gun',harpoon:'harpoon',broadside:'gunboat',cannon:'gunboat',barrels:'barrel',barrel:'barrel',anchors:'anchor',anchor:'anchor',lightning:'electric',bolt:'electric',shield:'defense',sail:'ship2_2',coin:'coin',kraken:'kraken2'}
 g.seaIcons={}
 for(let [key,name] of Object.entries(iconMap)){
@@ -155,7 +162,7 @@ draw(s,time){
  if(ship||e.type==='shark')Q('foam'+(f%8),e.x-cos(e.angle)*e.r,e.y-sin(e.angle)*e.r,size,size,a,1,1,1,.46)
  if(e.type==='fish'){
   // Stagger dives, and keep nearby threats at the surface.
-  const depth=(.5+.5*sin(t*(3.4+.35*cos(e.phase))+e.phase))*Math.min(1,Math.max(0,(Math.hypot(e.x-p.x,e.y-p.y)-55)/80))
+  const depth=(.5+.5*sin(t*(3.4+.35*cos(e.phase))+e.phase))*Math.min(1,Math.max(0,(s.players.reduce((d,q)=>q.dead?d:Math.min(d,Math.hypot(e.x-q.x,e.y-q.y)),1e9)-55)/80))
   const sub=depth*depth
   Q('fish'+(f%8),e.x,e.y,size,size,a,1-.74*sub,e.hit?.47:1,e.hit?.46:1,1-.42*sub)
   if(sub>.18)Q('fin',e.x,e.y,size*1.15,size*1.15,a,1,1,1,Math.min(1,sub*1.65))
@@ -174,33 +181,51 @@ draw(s,time){
  for(let b of s.shots){let a=Math.atan2(b.vy,b.vx),har=b.kind==='harpoon',l=har?47:38
  Q('trail',b.x-cos(a)*l*.38,b.y-sin(a)*l*.38,l,har?14:24,a,1,har?1:.88,har?1:.48)
  if(har)Q('harpoon',b.x,b.y,28,19,a)}
+ const many=s.players.length>1
+ for(const q of s.players)if(q!==p&&!q.gone)this.ship(q,s,Q,k,m,many)
+ this.ship(p,s,Q,k,m,many)
+ if(m>.1)for(let i=0;i<120;i++)this.quad('white',((i*197+time*180)%w),((i*131+time*460)%h),1,17,-.35,.57,.82,1,.28*m)
+ this.end()
+}
+ship(p,s,Q,k,m,many){
+ if(!this.wakes)this.wakes=new WeakMap()
+ const t=s.t
+ if(p.dead){
+  this.wakes.delete(p);Q('wreck',p.x,p.y+sin(t*2)*2,80,80,.08*sin(t*1.7))
+  if(!many)return
+  // The ring is the rescue zone. Gold segments fill clockwise from the top as a crewmate stays inside.
+  const done=p.rescue/RESCUE.time,active=p.savior>=0,N=40
+  for(let i=0;i<N;i++){let a=(i+.5)/N*TAU-Math.PI/2,full=i/N<done,z=full?1:active?.75:.45+.3*sin(t*5)
+   Q('dash',p.x+cos(a)*RESCUE.radius,p.y+sin(a)*RESCUE.radius,full?20:15,full?24:12,a+Math.PI/2,1,full?.8:active?1:.45,full?.25:active?1:.4,z)}
+  return
+ }
+ if(many){const c=crewTint[p.i%3];Q('mark',p.x,p.y,70+p.stage*15,70+p.stage*15,0,...c,.5)}
+ if(p.safe>0)Q('surge',p.x,p.y,96+p.stage*12,96+p.stage*12,t*2,1,1,1,.6+.3*sin(t*14))
  let n=p.passives.anchors||0
  if(n)for(let i=0;i<Math.min(n+1,5);i++){let a=s.t*2.2+i*TAU/Math.min(n+1,5),r=55+n*7
  for(let j=1;j<5;j++)Q('shine',p.x+cos(a-j*.07)*r,p.y+sin(a-j*.07)*r,18-j*2,18-j*2,a,.9,.5,1,1-j*.19)
  Q('anchor',p.x+cos(a)*r,p.y+sin(a)*r,35,35,a+Math.PI/2,1,.86,1)}
  let sz=46+p.stage*15,a=p.angle
  // Deposit foam along the travelled path. Each patch stays in world space.
- if(this.vessel!==p){this.vessel=p;this.wake=[];this.lastX=p.x;this.lastY=p.y;this.lastTime=s.t;this.travel=0}
- const elapsed=s.t-this.lastTime
+ let v=this.wakes.get(p);if(!v)this.wakes.set(p,v={wake:[],lastX:p.x,lastY:p.y,lastTime:s.t,travel:0})
+ const elapsed=s.t-v.lastTime
  if(elapsed>0){
-  const dx=p.x-this.lastX,dy=p.y-this.lastY,dist=Math.hypot(dx,dy)
+  const dx=p.x-v.lastX,dy=p.y-v.lastY,dist=Math.hypot(dx,dy)
   if(dist>elapsed*22&&dist<100){
    const ux=dx/dist,uy=dy/dist,strength=Math.min(1,dist/elapsed/176)
-   for(let i=5-this.travel;i<=dist;i+=5){
-    this.wake.push({x:this.lastX+ux*(i-sz*.31),y:this.lastY+uy*(i-sz*.31),ux,uy,at:this.lastTime+elapsed*i/dist,strength,width:sz*.115})
+   for(let i=5-v.travel;i<=dist;i+=5){
+    v.wake.push({x:v.lastX+ux*(i-sz*.31),y:v.lastY+uy*(i-sz*.31),ux,uy,at:v.lastTime+elapsed*i/dist,strength,width:sz*.115})
    }
-   this.travel=(this.travel+dist)%5
-  }else this.travel=0
-  this.lastTime=s.t;this.lastX=p.x;this.lastY=p.y
+   v.travel=(v.travel+dist)%5
+  }else v.travel=0
+  v.lastTime=s.t;v.lastX=p.x;v.lastY=p.y
  }
- while(this.wake.length&&s.t-this.wake[0].at>=.29)this.wake.shift()
- for(const q of this.wake){
+ while(v.wake.length&&s.t-v.wake[0].at>=.29)v.wake.shift()
+ for(const q of v.wake){
   let age=(s.t-q.at)/.29,spread=q.width+age*7
   for(let side of [-1,1])Q('froth',q.x-side*q.uy*spread,q.y+side*q.ux*spread,12+age*5,8+age*5,Math.atan2(q.uy,q.ux)-side*.25,1,1,1,.36*q.strength*(1-age)**1.4)
  }
  Q('ship'+p.stage+'_'+(k%4),p.x,p.y+sin(t*4),sz,sz,a+Math.PI/2,1,p.hit?.6:1,p.hit?.6:1)
- if(m>.1)for(let i=0;i<120;i++)this.quad('white',((i*197+time*180)%w),((i*131+time*460)%h),1,17,-.35,.57,.82,1,.28*m)
- this.end()
 }
 }
 g.Renderer=Renderer;})(globalThis);
