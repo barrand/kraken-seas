@@ -214,7 +214,7 @@ function detectInviteCode(){
   const p=new URLSearchParams(location.search);
   if(p.has('sea'))return cleanCode(p.get('sea'));
   const m=location.pathname.match(/^\/([A-Za-z0-9]{4,5})\/?$/);
-  if(m&&!/^index$/i.test(m[1]))return cleanCode(m[1]);
+  if(m&&!/^(index|tome)$/i.test(m[1]))return cleanCode(m[1]);
  }catch{}
  return '';
 }

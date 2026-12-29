@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Mariner's Tome — Kraken Seas</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ --bg:#04111b;--bg2:#081e2e;--card:#0a2436;--card2:#071a28;
+ --ink:#071932;--line:#3d6476;--gold:#f5d086;--gold2:#dcb45e;
+ --cyan:#6ef5ff;--mint:#7bf1a8;--coral:#ff7a68;--violet:#d9a2ff;
+ --text:#eff9f3;--muted:#a9c8d1;
+}
+html{scroll-behavior:smooth;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#0d354c 0%,#061a29 45%,#030d16 100%);min-height:100vh}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+a{color:var(--gold);text-decoration:none}
+
+/* Sticky Top Helm Bar */
+.topbar{
+ position:sticky;top:0;z-index:40;
+ background:rgba(5,20,32,.92);backdrop-filter:blur(10px);
+ border-bottom:1px solid #355b6d;
+ padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+ box-shadow:0 8px 30px rgba(0,0,0,.45);
+}
+.brand{display:flex;align-items:center;gap:11px}
+.brand img{width:34px;height:34px;image-rendering:pixelated;filter:drop-shadow(0 2px 0 #000)}
+.brand div b{font:800 17px Georgia,serif;color:var(--gold);letter-spacing:.5px;display:block}
+.brand div small{font:700 10px system-ui;letter-spacing:2px;color:#8ec5d1;text-transform:uppercase}
+.chapters{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chapters a{
+ padding:6px 11px;border-radius:7px;font:700 12px system-ui;letter-spacing:.5px;
+ color:#cbe6ed;border:1px solid transparent;transition:.15s;
+}
+.chapters a:hover{background:#12374d;border-color:#538094;color:#fff}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.search{
+ background:#071926;border:1px solid #456e80;color:#fff;border-radius:7px;
+ padding:7px 11px;font:600 13px system-ui;width:190px;
+}
+.search:focus{outline:none;border-color:var(--gold)}
+.tbtn{
+ background:#103145;color:#d6f1f7;border:1px solid #4d788b;border-radius:7px;
+ padding:7px 11px;font:700 12px system-ui;cursor:pointer;transition:.12s;
+}
+.tbtn:hover{border-color:var(--gold);background:#17425b}
+.tbtn.on{background:#1b4d66;border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 12px rgba(110,245,255,.2)}
+.sailbtn{
+ background:linear-gradient(#ffdf86,#efae4c);color:#152633;border:2px solid #ffe198;
+ border-radius:8px;padding:7px 15px;font:800 13px system-ui;box-shadow:0 3px 0 #8d4325;
+ display:inline-flex;align-items:center;gap:6px;
+}
+.sailbtn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+
+/* Hero Banner */
+.hero{
+ max-width:1280px;margin:0 auto;padding:42px 24px 26px;text-align:center;position:relative;
+}
+.eyebrow{font:800 12px system-ui;letter-spacing:3.5px;color:#9df9f2;text-transform:uppercase}
+.hero h1{
+ font:700 clamp(38px,6vw,68px)/1.05 Georgia,serif;color:#ffdf8b;margin:10px 0 14px;
+ text-shadow:0 4px 0 #7b351d,0 8px 20px rgba(0,0,0,.6);letter-spacing:-1px;
+}
+.hero p{max-width:720px;margin:0 auto;color:#c5e1e6;font-size:16px;line-height:1.65}
+.summary-pills{
+ display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px;
+}
+.spill{
+ background:rgba(10,36,54,.85);border:1px solid #416a7d;border-radius:999px;
+ padding:6px 14px;font:700 12px system-ui;color:#d8eff4;letter-spacing:.4px;
+}
+.spill b{color:var(--gold)}
+
+/* Main Layout & Chapters */
+main{max-width:1280px;margin:0 auto;padding:8px 24px 80px;display:grid;gap:54px}
+section{scroll-margin-top:76px}
+.sec-head{
+ display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;
+ border-bottom:1px solid #2b4f61;padding-bottom:14px;margin-bottom:22px;
+}
+.sec-head .kicker{font:800 11px system-ui;letter-spacing:3px;color:#8ad7e4;text-transform:uppercase}
+.sec-head h2{font:700 32px Georgia,serif;color:var(--gold);margin:4px 0 0}
+.sec-head p{margin:6px 0 0;color:var(--muted);font-size:14px;max-width:680px;line-height:1.5}
+.sec-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* Grids */
+.grid-levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(370px,1fr));gap:18px}
+.grid-captains{display:grid;grid-template-columns:repeat(auto-fit,minmax(350px,1fr));gap:18px}
+.grid-ships{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:16px}
+.grid-weapons{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.grid-enemies{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:16px}
+.grid-bosses{display:grid;grid-template-columns:1fr;gap:20px}
+.grid-rumors{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:18px}
+
+/* Universal Tome Entry Card */
+.tcard{
+ background:linear-gradient(155deg,#0d2b3e,#071a28);
+ border:1px solid var(--line);border-radius:14px;overflow:hidden;
+ display:flex;flex-direction:column;
+ box-shadow:0 14px 36px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.06);
+ transition:transform .15s,border-color .15s;
+}
+.tcard:hover{border-color:#6ca0b5;transform:translateY(-2px)}
+.tcard.upcoming{border-color:#6a5988;background:linear-gradient(155deg,#12263d,#091728)}
+.tcard.boss-card{
+ display:grid;grid-template-columns:minmax(300px,420px) 1fr;
+}
+@media(max-width:860px){.tcard.boss-card{grid-template-columns:1fr}}
+
+.stage-wrap{
+ position:relative;background:#041320;border-bottom:1px solid #264859;
+ display:flex;flex-direction:column;
+}
+.boss-card .stage-wrap{border-bottom:0;border-right:1px solid #264859;justify-content:space-between}
+@media(max-width:860px){.boss-card .stage-wrap{border-right:0;border-bottom:1px solid #264859}}
+.stage-canvas{width:100%;height:190px;object-fit:cover}
+.level-canvas{height:210px}
+.boss-canvas{height:250px}
+
+.badge-row{
+ position:absolute;top:10px;left:10px;right:10px;
+ display:flex;justify-content:space-between;align-items:center;gap:6px;pointer-events:none;
+}
+.badge{
+ padding:3px 9px;border-radius:999px;font:800 10px system-ui;letter-spacing:1.2px;text-transform:uppercase;
+ background:rgba(5,20,32,.84);border:1px solid #4c7b8f;color:#bdf4ff;
+}
+.badge.live{border-color:#45b884;color:#8ef7c2;background:rgba(7,35,28,.86)}
+.badge.next{border-color:#b78cff;color:#e5d0ff;background:rgba(28,16,48,.86)}
+.badge.time{border-color:#d3a757;color:#ffe29c}
+
+.state-bar{
+ display:flex;gap:5px;flex-wrap:wrap;padding:8px 10px;background:rgba(4,16,26,.9);
+ border-top:1px solid #1c3a4a;justify-content:center;
+}
+.st-btn{
+ background:#0d293b;color:#b7d9e2;border:1px solid #355b6e;border-radius:6px;
+ padding:4px 9px;font:700 11px system-ui;cursor:pointer;transition:.12s;
+}
+.st-btn:hover{border-color:var(--gold);color:#fff}
+.st-btn.active{
+ background:#1b4b63;color:#fff;border-color:var(--gold);
+ box-shadow:0 0 10px rgba(245,208,134,.22);
+}
+
+.card-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.title-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.title-row h3{margin:0;font:700 21px Georgia,serif;color:#ffe09a}
+.title-row .role{font:700 11px system-ui;letter-spacing:1.4px;color:#89bfd0;text-transform:uppercase}
+
+.stats{display:flex;gap:6px;flex-wrap:wrap}
+.stat{
+ background:#071a27;border:1px solid #2b4d5e;border-radius:6px;
+ padding:3px 8px;font:700 11px system-ui;color:#cfe7ed;
+}
+.stat b{color:var(--gold)}
+
+.yarn{margin:0;font-size:13.5px;line-height:1.58;color:#d8edf1}
+.tactic{
+ margin:auto 0 0;padding:9px 11px;border-radius:8px;
+ background:rgba(13,46,64,.65);border-left:3px solid var(--gold2);
+ font-size:12.5px;line-height:1.48;color:#bfe2ea;
+}
+.tactic b{color:#ffe19c}
+
+.kit-list{display:grid;gap:6px;font-size:12.5px;color:#cde5eb;background:#071926;padding:10px 12px;border-radius:9px;border:1px solid #244556}
+.kit-list div b{color:#ffe09a}
+.kit-list .wild{color:#d9c2ff;font-size:11.5px;border-top:1px dashed #2d4f63;padding-top:5px;margin-top:2px}
+
+/* Swatches for 20 Crew Colors */
+.swatches{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.swatch{
+ width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.28);
+ cursor:pointer;padding:0;transition:transform .1s;
+}
+.swatch:hover,.swatch.on{transform:scale(1.22);border-color:#fff;box-shadow:0 0 8px currentColor}
+
+/* Tavern Rumor Mini-Cards */
+.rumor{
+ background:#081e2d;border:1px dashed #3d6375;border-radius:10px;padding:12px 14px;
+ display:flex;gap:11px;align-items:flex-start;
+}
+.rumor i{
+ width:34px;height:34px;border-radius:8px;background:#103247;border:1px solid #4c788c;
+ display:grid;place-items:center;font-style:normal;font-size:18px;flex:none;
+}
+.rumor b{color:#ffe09a;font-size:14px;display:block;margin-bottom:3px}
+.rumor span{color:#b6d5dd;font-size:12.5px;line-height:1.45;display:block}
+
+.subhead{margin:26px 0 8px;font:700 18px Georgia,serif;color:#f5d086;display:flex;align-items:center;gap:8px}
+.subhead small{font:700 11px system-ui;letter-spacing:1.5px;color:#8ab9c7;text-transform:uppercase}
+
+.empty-msg{display:none;text-align:center;padding:40px;color:#9dc2cc;font-size:16px;border:1px dashed #385e70;border-radius:12px}
+footer{
+ text-align:center;padding:28px 20px 44px;color:#7fa9b5;font-size:13px;
+ border-top:1px solid #1d3b4b;background:#030e17;
+}
+@media(max-width:650px){
+ .topbar{padding:10px 12px}
+ .chapters{display:none}
+ .search{width:140px}
+ main{padding:8px 14px 60px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+ <a class="brand" href="/">
+  <img id="brandIcon" alt="">
+  <div><b>The Mariner's Tome</b><small>Kraken Seas Compendium</small></div>
+ </a>
+ <nav class="chapters">
+  <a href="#levels">I. Levels</a>
+  <a href="#captains">II. Captains</a>
+  <a href="#ships">III. Ships</a>
+  <a href="#arsenal">IV. Arsenal</a>
+  <a href="#bestiary">V. Bestiary</a>
+  <a href="#bosses">VI. Bosses</a>
+ </nav>
+ <div class="tools">
+  <input id="search" class="search" type="search" placeholder="Filter tome…" autocomplete="off">
+  <button id="slowBtn" class="tbtn" title="Slow animations to 0.35x speed">0.35× Slow</button>
+  <button id="pauseBtn" class="tbtn" title="Pause or resume animations">⏸ Pause</button>
+  <a class="sailbtn" href="/">⚓ Set Sail</a>
+ </div>
+</header>
+
+<div class="hero">
+ <div class="eyebrow">Royal Hydrographic Office · Field Manual &amp; Future Charts</div>
+ <h1>The Mariner's Tome</h1>
+ <p>Every charted sea, hull evolution, oddball captain, black-powder contraption, and deep-sea menace in <b>Kraken Seas</b> — rendered live from the game's procedural pixel atlas. Click any state button below a viewport to inspect its animated behavior.</p>
+ <div class="summary-pills" id="heroPills"></div>
+</div>
+
+<main>
+ <div id="emptyMsg" class="empty-msg">No entries in the Mariner's Tome match that search. Clear the filter to see all seas and creatures.</div>
+
+ <section id="levels">
+  <div class="sec-head">
+   <div>
+    <div class="kicker">Chapter I · Waters &amp; World Rims</div>
+    <h2>Charted Seas &amp; Upcoming Levels</h2>
+    <p>Every sea in Kraken Seas is a wide circular arena with zero invisible square corners — enclosed instead by physical barrier islands, flat-earth void waterfalls, and upcoming elemental horizon walls.</p>
+   </div>
+  </div>
+  <div class="grid-levels" id="levelsGrid"></div>
+ </section>
+
+ <section id="captains">
+  <div class="sec-head">
+   <div>
+    <div class="kicker">Chapter II · Oddballs at the Helm</div>
+    <h2>Captains of the Fleet</h2>
+    <p>Our playable survivor alongside the upcoming 4-captain roster — each bringing a signature Rank 1–5 weapon, passive perk, and rule-breaking 60-second <b>SPACE</b> Super.</p>
+   </div>
+  </div>
+  <div class="grid-captains" id="captainsGrid"></div>
+  <div class="subhead">Harbor Tavern Rumors <small>· Reserve &amp; Unlockable Oddball Concepts</small></div>
+  <div class="grid-rumors" id="rumorsGrid"></div>
+ </section>
+
+ <section id="ships">
+  <div class="sec-head">
+   <div>
+    <div class="kicker">Chapter III · Shipwright's Slipway</div>
+    <h2>Ships &amp; Hull Evolutions</h2>
+    <p>Scooping doubloons levels up your ship automatically at levels 5, 10, and 15 — expanding hull integrity, cannon ports, and sail area. Pick a co-op crew color or trigger the keel-snapping wreck sequence below.</p>
+   </div>
+   <div class="sec-controls">
+    <div class="swatches" id="crewSwatches" title="Preview 20-player co-op crew ring colors"></div>
+   </div>
+  </div>
+  <div class="grid-ships" id="shipsGrid"></div>
+ </section>
+
+ <section id="arsenal">
+  <div class="sec-head">
+   <div>
+    <div class="kicker">Chapter IV · Black Powder &amp; Relics</div>
+    <h2>Arsenal &amp; Ship Upgrades</h2>
+    <p>All weapons fire automatically so you can focus entirely on dodging tentacles, herding swarms, and rescuing shipwrecked crewmates.</p>
+   </div>
+  </div>
+  <div class="grid-weapons" id="weaponsGrid"></div>
+ </section>
+
+ <section id="bestiary">
+  <div class="sec-head">
+   <div>
+    <div class="kicker">Chapter V · Denizens of the Brine</div>
+    <h2>Bestiary of the Deep</h2>
+    <p>Eight escalating marine menaces arrive minute by minute. Stats shown are base values from <code>sim.js</code> before time and crew-size scaling.</p>
+   </div>
+  </div>
+  <div class="grid-enemies" id="enemiesGrid"></div>
+ </section>
+
+ <section id="bosses">
+  <div class="sec-head">
+   <div>
+    <div class="kicker">Chapter VI · Leviathans &amp; Dreadnoughts</div>
+    <h2>Lords of the Abyss</h2>
+    <p>Two treasure-hoarding mini-bosses test your build at 5:00 and 7:45 before the Kraken rises at 9:00. There is no survival timer bailout — sink the Kraken to claim the Sea-King Crown.</p>
+   </div>
+  </div>
+  <div class="grid-bosses" id="bossesGrid"></div>
+ </section>
+</main>
+
+<footer>
+ Rendered live at 60 Hz from <code>sim.js</code> &amp; <code>render.js</code> · Zero external assets · <a href="/">Return to Harbor &amp; Play</a>
+</footer>
+
+<script src="sim.js"></script>
+<script src="render.js"></script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const {atlas,cells}=window.seaAtlas;
+const sin=Math.sin,cos=Math.cos,TAU=Math.PI*2;
+
+const CREW_COLORS=[
+ '#ffd166','#5ee6ff','#ff8ad8','#7bf1a8','#ff9f68',
+ '#b892ff','#f4f186','#64dfdf','#ff6b8b','#a5f3fc',
+ '#f9a8d4','#bef264','#fdba74','#c4b5fd','#6ee7b7',
+ '#fca5a5','#93c5fd','#fde047','#5eead4','#f0abfc'
+];
+let selectedCrewColor=CREW_COLORS[0];
+
+// Extract data URL for brand icon
+(()=>{
+ const c=document.createElement('canvas');c.width=c.height=64;
+ const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+ const uv=cells.kraken2;x.drawImage(atlas,uv[0]*2048,uv[1]*2048,128,128,0,0,64,64);
+ $('brandIcon').src=c.toDataURL();
+})();
+
+// Offscreen 128x128 tint buffer for hit-flashes, gems, and colored shockwaves
+const tintBuf=document.createElement('canvas');tintBuf.width=tintBuf.height=128;
+const tintCtx=tintBuf.getContext('2d');tintCtx.imageSmoothingEnabled=false;
+
+function drawSprite(ctx,name,x,y,w,h,angle=0,alpha=1,tint=null){
+ const uv=cells[name];if(!uv||alpha<=0.004)return;
+ const sx=uv[0]*2048,sy=uv[1]*2048,sw=(uv[2]-uv[0])*2048,sh=(uv[3]-uv[1])*2048;
+ let src=atlas,ux=sx,uy=sy,uw=sw,uh=sh;
+ if(tint){
+  tintCtx.clearRect(0,0,128,128);
+  tintCtx.globalCompositeOperation='source-over';
+  tintCtx.drawImage(atlas,sx,sy,sw,sh,0,0,128,128);
+  tintCtx.globalCompositeOperation='multiply';
+  tintCtx.fillStyle=tint;tintCtx.fillRect(0,0,128,128);
+  tintCtx.globalCompositeOperation='destination-in';
+  tintCtx.drawImage(atlas,sx,sy,sw,sh,0,0,128,128);
+  src=tintBuf;ux=0;uy=0;uw=128;uh=128;
+ }
+ ctx.save();
+ ctx.globalAlpha=Math.max(0,Math.min(1,alpha));
+ ctx.translate(x,y);
+ if(angle)ctx.rotate(angle);
+ ctx.drawImage(src,ux,uy,uw,uh,-w/2,-h/2,w,h);
+ ctx.restore();
+}
+
+function drawPart(ctx,name,v0,v1,x,y,w,h,angle=0,alpha=1){
+ const uv=cells[name];if(!uv||alpha<=0.004)return;
+ const sx=uv[0]*2048,sy=(uv[1]+(uv[3]-uv[1])*v0)*2048;
+ const sw=(uv[2]-uv[0])*2048,sh=(uv[3]-uv[1])*(v1-v0)*2048;
+ ctx.save();
+ ctx.globalAlpha=Math.max(0,Math.min(1,alpha));
+ ctx.translate(x,y);
+ if(angle)ctx.rotate(angle);
+ ctx.drawImage(atlas,sx,sy,sw,sh,-w/2,-h/2,w,h);
+ ctx.restore();
+}
+
+function drawOcean(ctx,w,h,t,opts={}){
+ const storm=opts.storm||0,abyss=opts.abyss||0,scrollX=opts.scrollX||0,scrollY=opts.scrollY||0;
+ ctx.imageSmoothingEnabled=false;
+ const suv=cells.sea,sx=suv[0]*2048,sy=suv[1]*2048,sw=512,sh=512;
+ const ox=((scrollX%512)+512)%512,oy=((scrollY%512)+512)%512;
+ for(let x=-ox;x<w;x+=512)for(let y=-oy;y<h;y+=512)ctx.drawImage(atlas,sx,sy,sw,sh,x,y,512,512);
+ if(storm>0){ctx.fillStyle=`rgba(6,16,32,${0.46*storm})`;ctx.fillRect(0,0,w,h)}
+ if(abyss>0){ctx.fillStyle=`rgba(14,6,30,${0.55*abyss})`;ctx.fillRect(0,0,w,h)}
+ const k=Math.floor(t*10)%8;
+ for(let i=0;i<7;i++){
+  const rx=((i*97+t*18*(opts.flow||1))%(w+80))-40;
+  const ry=((i*53+sin(t*1.3+i)*8)%(h-24))+12;
+  const a=(0.14+0.18*(0.5+0.5*sin(t*2+i*1.7)))*(1-storm*0.35);
+  drawSprite(ctx,'ripple'+((k+i)%8),rx,ry,46+(i%3)*14,16+(i%2)*6,0,a);
+  if(storm<0.4&&sin(t*3+i*2.1)>0.82)drawSprite(ctx,'shine',rx+4,ry-2,13,13,t,0.75);
+ }
+ if(storm>0.2){
+  ctx.save();ctx.strokeStyle=`rgba(155,215,255,${0.28*storm})`;ctx.lineWidth=1.4;
+  for(let i=0;i<36;i++){
+   const rx=(i*73+t*220)%(w+40)-20,ry=(i*47+t*420)%(h+30)-15;
+   ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx-7,ry+16);ctx.stroke();
+  }
+  ctx.restore();
+ }
+}
+
+// ============================================================================
+// PROCEDURAL 16-BIT PIXEL ART CAPTAIN PORTRAITS (64x64 grid scaled cleanly)
+// ============================================================================
+const portBuf=document.createElement('canvas');portBuf.width=portBuf.height=64;
+const pCtx=portBuf.getContext('2d');pCtx.imageSmoothingEnabled=false;
+function px(x,y,w,h,c){pCtx.fillStyle=c;pCtx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+
+function drawCaptainPortrait(ctx,w,h,id,state,t){
+ drawOcean(ctx,w,h,t,{storm:id==='volta'?0.55:id==='finn'?0.35:0,abyss:id==='barnaby'&&state===2?0.35:0});
+ pCtx.clearRect(0,0,64,64);
+ const ink='#071932',bob=Math.round(sin(t*3.5));
+
+ if(id==='castaway'){
+  // Floating raft logs behind shoulders
+  px(8,52+bob,48,10,ink);px(10,54+bob,44,6,'#c8813b');px(10,54+bob,44,2,'#f6be68');
+  // Sea-blue tunic & bronzed neck
+  px(17,40+bob,30,15,ink);px(19,42+bob,26,13,'#1f8db8');px(22,42+bob,20,3,'#58c4e8');
+  px(27,36+bob,10,7,'#e89c5c');
+  // Head & sunburned grin
+  px(19,15+bob,26,23,ink);px(21,17+bob,22,19,'#ffbc78');px(21,28+bob,22,5,'#f09b59');
+  // Red pirate bandana + fluttering knot tails
+  const flap=Math.round(sin(t*7)*2);
+  px(18,13+bob,28,8,ink);px(20,14+bob,24,6,'#ed3925');px(22,15+bob,18,2,'#ff6e54');
+  px(44,15+bob,10,4,ink);px(45,16+bob+flap,9,3,'#ed3925');px(44,20+bob-flap,8,3,'#c92718');
+  // Eyes & fearless grin
+  px(25,23+bob,3,4,ink);px(36,23+bob,3,4,ink);px(25,23+bob,1,1,'#fff');px(36,23+bob,1,1,'#fff');
+  px(27,31+bob,10,3,ink);px(28,31+bob,8,2,'#fff7dc');
+  if(state===1){
+   // Broadside Volley: raised flintlock + muzzle flash!
+   px(43,31+bob,15,6,ink);px(44,32+bob,13,3,'#9bb7cc');px(42,35+bob,5,6,'#a85d2c');
+   if(Math.floor(t*8)%2===0){px(57,28+bob,6,10,'#ff9d38');px(58,30+bob,4,6,'#fff8c4')}
+  }
+ }
+ else if(id==='barnaby'){
+  // Heavy riveted brass diving suit shoulders + crusty barnacles
+  px(10,41+bob,44,21,ink);px(12,43+bob,40,19,'#9c6621');px(15,44+bob,34,6,'#d99b38');
+  for(const rx of [16,24,38,46])px(rx,48+bob,2,2,'#ffe394');
+  // Barnacles & pink coral on left pauldron
+  px(11,39+bob,8,5,'#556b78');px(13,38+bob,4,2,'#bcd2db');px(45,39+bob,6,4,'#e85d75');
+  // Round antique brass helmet dome
+  px(15,11+bob,34,32,ink);px(17,13+bob,30,28,'#c8882a');px(20,15+bob,20,6,'#f6c45c');px(22,16+bob,10,2,'#fff1b0');
+  // Side brass bolts & top air hose lug
+  px(29,8+bob,6,4,ink);px(30,9+bob,4,3,'#e0a43c');
+  px(13,24+bob,4,8,ink);px(14,25+bob,2,6,'#e0a43c');px(47,24+bob,4,8,ink);px(48,25+bob,2,6,'#e0a43c');
+  // Glowing cyan porthole faceplate + cross-bars
+  const icy=state===2;
+  px(21,20+bob,22,17,ink);px(23,22+bob,18,13,icy?'#b8ffff':'#16536e');
+  px(25,23+bob,14,11,icy?'#e6ffff':'#39c2e0');px(26,24+bob,5,3,'#bffbff');
+  // Stubborn glowing diver eyes inside glass
+  const blink=sin(t*2.1)>0.96?1:3;
+  px(27,28+bob,3,blink,ink);px(35,28+bob,3,blink,ink);
+  px(27,28+bob,2,1,'#fff9b3');px(35,28+bob,2,1,'#fff9b3');
+  if(state===1){
+   // Heavy brass Diving Harpoon leveled across chest
+   px(6,47+bob,52,4,ink);px(8,48+bob,38,2,'#b57c32');px(46,45+bob,12,8,'#eff7cd');px(52,47+bob,6,4,'#fff');
+  }
+ }
+ else if(id==='finn'){
+  // Dapper Admiral Navy Coat & Gold Epaulettes on headless skeleton collar
+  px(12,42+bob,40,20,ink);px(14,44+bob,36,18,'#183252');px(28,44+bob,8,18,'#a82433');
+  px(9,41+bob,10,6,ink);px(10,42+bob,8,4,'#ffd06a');px(45,41+bob,10,6,ink);px(46,42+bob,8,4,'#ffd06a');
+  for(const y of [47,52,57]){px(26,y+bob,2,2,'#ffd06a');px(36,y+bob,2,2,'#ffd06a')}
+  // Collar bone & brass neck ring
+  px(22,38+bob,20,5,ink);px(24,39+bob,16,3,'#e8e2cf');
+  // Glass Fishbowl Head!
+  px(17,16+bob,30,23,ink);px(19,18+bob,26,19,'#86e7ff');
+  const slosh=Math.round(sin(t*4)*1.5);
+  px(19,23+bob+slosh,26,14,'#2299c7');px(19,23+bob+slosh,26,2,'#c9fbff');
+  // Grumpy Orange Goldfish FINN swimming inside the bowl!
+  const fx=state===1?28:28+Math.round(sin(t*2.4)*5),dir=state===1?0:(cos(t*2.4)>=0?1:-1);
+  if(state===1){
+   // Finn pressed huge & grumpy right against the front glass!
+   px(25,24+bob,14,11,ink);px(26,25+bob,12,9,'#ff7b29');px(28,27+bob,8,6,'#ffb347');
+   px(27,26+bob,4,2,ink);px(33,26+bob,4,2,ink); // angry brows
+   px(28,28+bob,2,2,'#fff');px(34,28+bob,2,2,'#fff');px(29,29+bob,1,1,ink);px(34,29+bob,1,1,ink);
+   px(29,32+bob,6,2,ink);
+  }else{
+   px(fx-5,27+bob,11,7,ink);px(fx-4,28+bob,9,5,'#ff7b29');px(fx-2,29+bob,5,3,'#ffc15e');
+   px(fx-(dir*6),27+bob,3,6,'#ff5722'); // tail fin
+   px(fx+(dir*2),28+bob,2,2,ink);px(fx+(dir*2),27+bob,3,1,ink); // grumpy brow
+  }
+  // Glass specular highlight
+  px(21,20+bob,3,8,'#ffffffcc');
+  // Miniature Admiral Tricorne Hat perched on top of the fishbowl!
+  px(14,12+bob,36,6,ink);px(16,13+bob,32,4,'#16263d');px(18,12+bob,28,2,'#ffd06a');
+  px(22,8+bob,20,5,ink);px(24,9+bob,16,4,'#1e3554');px(31,10+bob,3,3,'#ff4757');
+  // Skeleton hand salute or haunted brass foghorn
+  if(state===2){
+   px(42,27+bob,18,9,ink);px(43,29+bob,10,5,'#d99b38');px(52,26+bob,7,11,'#ffd06a');
+  }else{
+   px(10,28+bob,6,10,ink);px(11,29+bob,4,8,'#efe9d8');
+  }
+ }
+ else if(id==='shella'){
+  // Wild kelp-green hair flowing behind shoulders
+  const wave=Math.round(sin(t*4)*2);
+  px(11,14+bob,42,34,ink);px(13,16+bob,38,30,'#1e7a46');px(15,18+bob,34,22,'#3ec96a');
+  px(9,26+bob+wave,6,14,'#2aa357');px(49,26+bob-wave,6,14,'#2aa357');
+  // Sailor-striped top & coral crab-carapace shoulder plates
+  px(16,42+bob,32,20,ink);px(18,44+bob,28,18,'#eff7f6');
+  for(const y of [46,51,56])px(18,y+bob,28,3,'#1c4466');
+  // Face & fierce pirate grin
+  px(20,17+bob,24,22,ink);px(22,19+bob,20,18,'#f5ad7a');
+  // Red Pirate Bandana
+  px(19,13+bob,26,7,ink);px(21,14+bob,22,5,'#e6372e');px(24,15+bob,14,2,'#ff7863');
+  // Fierce eyes & shark-tooth grin
+  px(25,24+bob,3,4,ink);px(36,24+bob,3,4,ink);px(25,24+bob,1,2,'#fff');px(36,24+bob,1,2,'#fff');
+  px(26,31+bob,12,4,ink);px(27,32+bob,10,2,'#fff');
+  // TWO ENORMOUS CORAL-RED SNAPPER CLAWS framing the portrait!
+  const snap=state===2?Math.round(Math.abs(sin(t*14))*4):Math.round(sin(t*4)*1.5);
+  for(const side of [-1,1]){
+   const cx=side<0?10:54,cy=34+bob-snap;
+   px(cx-9,cy-10,18,20,ink);px(cx-7,cy-8,14,16,'#ee4335');px(cx-5,cy-6,9,7,'#ff9659');
+   // Pincer V notch
+   px(cx-(side<0?1:5),cy-10,6,6+snap,ink);
+  }
+ }
+ else if(id==='volta'){
+  // Sweeping feminine electric-teal & violet fin-hair framing her face
+  const sw=Math.round(sin(t*4.5)*2);
+  px(10,15+bob,44,38,ink);px(12,17+bob,40,34,'#184e68');
+  px(8,22+bob+sw,8,22,'#26a6b5');px(48,22+bob-sw,8,22,'#26a6b5');
+  px(10,25+bob+sw,4,16,'#9d4edd');px(50,25+bob-sw,4,16,'#9d4edd');
+  // High tattered dark pirate coat collar & corset
+  px(14,41+bob,36,21,ink);px(16,43+bob,32,19,'#1f1638');
+  px(22,44+bob,20,18,'#2c6e7d');px(26,46+bob,12,14,'#150e26');
+  for(const y of [48,53,58])px(27,y+bob,10,1,'#4df7ff');
+  // Feminine face with sculpted cheekbones & cool sea-mist complexion
+  px(20,17+bob,24,22,ink);px(22,19+bob,20,16,'#8be0df');px(24,33+bob,16,4,'#6ec4c9');
+  px(22,28+bob,4,3,'#58aeb8');px(38,28+bob,4,3,'#58aeb8'); // cheekbone contour
+  // Expressive lashed electric-gold eyes & sly smirk
+  const overload=state===2;
+  px(23,23+bob,6,1,ink);px(35,23+bob,6,1,ink); // sweeping lashes
+  px(24,24+bob,4,4,ink);px(36,24+bob,4,4,ink);
+  px(25,24+bob,3,3,overload?'#ffffff':'#ffe64d');px(36,24+bob,3,3,overload?'#ffffff':'#ffe64d');
+  px(28,32+bob,8,2,ink);px(34,31+bob,3,2,'#4df7ff');
+  // Signature curving bioluminescent angler-lure arcing over her brow!
+  const lx=32+Math.round(sin(t*5)*3),ly=7+bob;
+  px(30,13+bob,3,5,ink);px(31,9+bob,3,5,'#35c9d4');
+  px(lx-4,ly-3,9,8,ink);px(lx-3,ly-2,7,6,'#4df7ff');px(lx-1,ly-1,3,3,'#ffffff');
+ }
+
+ // Blit crisp 64x64 pixel portrait onto center of viewport canvas
+ const scale=2.45,pw=64*scale,ph=64*scale,dx=(w-pw)/2,dy=(h-ph)/2+4;
+ // Subtle dark vignette halo behind portrait
+ drawSprite(ctx,'whirlpool',w/2,h/2+6,170,170,t*0.4,0.28);
+ ctx.drawImage(portBuf,0,0,64,64,dx,dy,pw,ph);
+
+ // Foreground animated super/state overlays using real game atlas FX!
+ if(id==='castaway'&&state===2){
+  const u=(t*0.9)%1;
+  drawSprite(ctx,'surge',w/2,h/2,70+u*150,70+u*150,t*2,1-u);
+  drawSprite(ctx,'spray'+Math.floor(u*7),w/2,h/2,90+u*90,90+u*90,0,0.8*(1-u));
+ }
+ if(id==='barnaby'){
+  for(let i=0;i<5;i++){
+   const u=((t*0.55+i*0.2)%1),bx=w/2-26+sin(t*4+i)*8+i*11,by=dy+44-u*58;
+   drawSprite(ctx,'bubble',bx,by,11+u*7,11+u*7,0,1-u);
+  }
+  if(state===2){
+   drawSprite(ctx,'surge',w/2,h/2,165,165,-t*0.8,0.65,'#99ffff');
+   for(let i=0;i<4;i++){const a=t*1.4+i*TAU/4;drawSprite(ctx,'shine',w/2+cos(a)*64,h/2+sin(a)*54,22,22,t*3,0.9)}
+  }
+ }
+ if(id==='finn'&&state===2){
+  const u=(t*1.1)%1;
+  drawSprite(ctx,'surge',w/2+24,h/2,55+u*155,55+u*155,t,0.85*(1-u),'#6ef5ff');
+  for(let i=0;i<3;i++){const a=i*2.1+t*2;drawSprite(ctx,'coin',w/2+cos(a)*(58+u*25),h/2+sin(a)*46,16,16,t*4,0.9)}
+ }
+ if(id==='shella'&&state>=1){
+  const u=(t*(state===2?1.4:0.9))%1;
+  if(state===1){
+   drawSprite(ctx,'trail',w/2-62-u*18,h/2,-42,22,-0.3,1-u,'#ff6b5b');
+   drawSprite(ctx,'trail',w/2+62+u*18,h/2,42,22,0.3,1-u,'#ff6b5b');
+  }else{
+   drawSprite(ctx,'surge',w/2,h/2,60+u*175,60+u*175,-t*2,0.95*(1-u),'#ff785a');
+   if(u<0.35)drawSprite(ctx,'shine',w/2,h/2,95*(1-u*2),95*(1-u*2),t*6,0.9);
+  }
+ }
+ if(id==='volta'){
+  const k=Math.floor(t*12)%8;
+  const lx=w/2+sin(t*5)*7,ly=dy+17+Math.round(sin(t*3.5))*2.4;
+  drawSprite(ctx,'shine',lx,ly,34+sin(t*9)*6,34+sin(t*9)*6,t*3,0.85);
+  if(state===1){
+   const ox=w/2+58,oy=h/2+6+sin(t*3)*8,u=(t*0.8)%1;
+   drawSprite(ctx,'surge',ox,oy,28+u*72,28+u*72,t*2,0.85*(1-u),'#b54cff');
+   drawSprite(ctx,'bubble',ox,oy,24,24,0,0.95);drawSprite(ctx,'shine',ox,oy,28,28,-t*4,1);
+  }else if(state===2){
+   for(let i=0;i<3;i++){const a=i*TAU/3+t*1.7;drawSprite(ctx,'arc'+((k+i*2)%8),w/2+cos(a)*54,h/2+sin(a)*44,92,26,a+1.57,0.95)}
+  }
+ }
+}
+
+// ============================================================================
+// CHAPTER I: LEVELS & REALMS RENDERERS
+// ============================================================================
+const LEVELS=[
+ {
+  id:'lvl1',live:true,badge:'LEVEL 1 · LIVE NOW',time:'9:00 TO KRAKEN',
+  name:'The Rim of the Flat Earth',role:'Radius 5,600 Circular Archipelago',
+  states:['Tropical Waters','Storm Squall (4:00)','Flat-Earth Waterfalls','Kraken Waters (9:00)'],
+  stats:[['Radius','5,600 u (5.2× classic)'],['Rim','Atolls + 3 Void Waterfalls'],['Crew','1–20 Captains'],['Goal','Sink the Kraken']],
+  yarn:'A sunlit ring of turquoise lagoons and palm-crowned coral atolls floating atop the starry cosmos. Three wide southern gaps spill the entire ocean straight off the edge of the Earth into deep space.',
+  tactic:'<b>Navigator\'s Tip:</b> There are zero square corners to get pinned inside. If you drift onto a southern waterfall lip, a <b>1.35×</b> inward current pushes your hull back from the brink — use the rim to herd massive late-game swarms in a wide circle!',
+  draw(ctx,w,h,st,t){
+   if(st===2){
+    // Parallax starry cosmos + animated pixel-locked waterfalls + barrier headlands!
+    const cuv=cells.cosmos;
+    ctx.drawImage(atlas,cuv[0]*2048,cuv[1]*2048,512,512,0,0,w,h);
+    const lipY=Math.round(h*0.44);
+    const suv=cells.sea;
+    ctx.save();ctx.beginPath();ctx.rect(0,0,w,lipY);ctx.clip();
+    drawOcean(ctx,w,lipY+20,t,{scrollY:t*24});
+    ctx.restore();
+    // Whitewater brink foam + vertical pixel-locked waterfalls
+    const wf='fall'+(Math.floor(t*9)%4),fuv=cells[wf];
+    const fallX0=68,fallX1=w-68;
+    ctx.fillStyle='#dffcff';ctx.fillRect(fallX0,lipY-3,fallX1-fallX0,5);
+    for(let x=fallX0;x<fallX1;x+=18){
+     ctx.drawImage(atlas,fuv[0]*2048,fuv[1]*2048,128,128,x,lipY-2,20,104);
+    }
+    // Flanking rocky barrier islands
+    for(const ix of [42,w-42]){
+     drawSprite(ctx,'lagoon',ix,lipY-4,150,150,0,0.85);
+     drawSprite(ctx,'shore2',ix,lipY-4,104,104,0,1);
+     drawSprite(ctx,'beach2',ix,lipY-4,104,104,0,1);
+     drawSprite(ctx,'canopy2',ix,lipY-4,104,104,0,1);
+    }
+    // Sloop fighting the waterfall current along the brink
+    const sx=w/2+sin(t*1.2)*55,sy=lipY-28+sin(t*3)*3,k=Math.floor(t*10)%4;
+    drawSprite(ctx,'froth',sx-14,sy+8,22,12,0.2,0.65);
+    drawSprite(ctx,'ship2_'+k,sx,sy,58,58,0.15*sin(t*2));
+    return;
+   }
+   const storm=st===1?0.95:st===3?0.65:0,abyss=st===3?0.75:0;
+   drawOcean(ctx,w,h,t,{storm,abyss,scrollX:t*20});
+   if(st===0){
+    drawSprite(ctx,'lagoon',w*0.76,h*0.52,175,175,0,0.9);
+    drawSprite(ctx,'shore0',w*0.76,h*0.52,108,108,0,1);
+    drawSprite(ctx,'beach0',w*0.76,h*0.52,108,108,0,1);
+    drawSprite(ctx,'canopy0',w*0.76,h*0.52,108,108,0,1);
+    const k=Math.floor(t*10);
+    drawSprite(ctx,'ship1_'+(k%4),w*0.32+cos(t)*14,h*0.54+sin(t*2)*6,52,52,1.35);
+    for(let i=0;i<4;i++)drawSprite(ctx,'fish'+((k+i*2)%8),w*0.14+i*22,h*0.28+sin(t*3+i)*10,24,24,1.6);
+   }else if(st===1){
+    drawSprite(ctx,'shore1',w*0.2,h*0.62,92,92,0,0.85,'#9ab8cc');
+    drawSprite(ctx,'beach1',w*0.2,h*0.62,92,92,0,0.85,'#9ab8cc');
+    drawSprite(ctx,'canopy1',w*0.2,h*0.62,92,92,0,0.85,'#9ab8cc');
+    const k=Math.floor(t*10);
+    drawSprite(ctx,'ship2_'+(k%4),w*0.46,h*0.52+sin(t*4)*4,60,60,1.1);
+    drawSprite(ctx,'ghost_'+(k%4),w*0.78+sin(t*1.5)*14,h*0.38,60,60,-1.8,0.86);
+    drawSprite(ctx,'puffer'+(k%8),w*0.66,h*0.72,42,42,-2.2);
+   }else{
+    const k=Math.floor(t*10)%8;
+    drawSprite(ctx,'warning',w*0.32,h*0.58,105,105,0,0.75+0.25*cos(t*18));
+    drawSprite(ctx,'ship3_'+(k%4),w*0.32+sin(t*3)*18,h*0.58,68,68,0.8);
+    drawSprite(ctx,'kraken'+k,w*0.70,h*0.48+sin(t*2)*5,134,134,0);
+   }
+  }
+ },
+ {
+  id:'lvl2',live:false,badge:'LEVEL 2 · IN CHARTING',time:'UPCOMING REALM',
+  name:'The Maelstrom Shoals',role:'Eye of the Mega-Storm & Shipwreck Reef',
+  states:['Hurricane Eye Wall','Sunken Galleon Reef','Tempest Sky-Bolts'],
+  stats:[['Rim A','Swirling Hurricane Wall'],['Rim B','Wreck-Wedged Coral Shoals'],['Hazard','Elastic Gale Gusts'],['Status','Next Level Concept']],
+  yarn:'A graveyard of Spanish treasure galleons wedged into razor-sharp coral shoals at the calm eye of a category-six super-typhoon. Sail too close to the ink-black cloud rim and roaring gales hurl your ship back toward the center.',
+  tactic:'<b>Design Notes:</b> Pairs two zero-invisible-wall boundary techniques — the <b>Eye of the Mega-Storm</b> elastic wind wall and jagged <b>Shipwreck Reefs</b> that funnel enemy packs through narrow treasure-strewn channels.',
+  draw(ctx,w,h,st,t){
+   drawOcean(ctx,w,h,t,{storm:0.88,scrollX:t*42});
+   const k=Math.floor(t*11)%8;
+   if(st===0){
+    // Swirling dark hurricane wall along right side pushing ship inward
+    for(let i=0;i<6;i++){
+     const y=20+i*36;
+     drawSprite(ctx,'whirlpool',w-28+sin(t*2+i)*8,y,130,130,-t*2.4+i,0.72);
+     drawSprite(ctx,'smoke',w-18,y,95,95,t+i,0.75);
+    }
+    drawSprite(ctx,'surge',w-74,h*0.5,140,140,-t*3,0.45,'#6ef5ff');
+    const push=Math.abs(sin(t*2.2))*34;
+    drawSprite(ctx,'ship2_'+(k%4),w*0.54-push,h*0.52+sin(t*4)*5,58,58,1.57-0.25*sin(t*2.2));
+   }else if(st===1){
+    for(const [x,y,ang] of [[w*0.24,h*0.36,-0.3],[w*0.76,h*0.64,0.45],[w*0.72,h*0.28,-0.5]]){
+     drawSprite(ctx,'lagoon',x,y,130,130,0,0.55);
+     drawSprite(ctx,'shore2',x,y,78,78,0,0.9);
+     drawSprite(ctx,'wreck',x,y,76,76,ang,1);
+    }
+    drawSprite(ctx,'chest',w*0.5,h*0.36+sin(t*4)*2,32,32,0);
+    drawSprite(ctx,'ship2_'+(k%4),w*0.46+sin(t*1.6)*22,h*0.62,58,58,0.6);
+   }else{
+    drawSprite(ctx,'ship3_'+(k%4),w*0.36,h*0.58,66,66,0.9);
+    const flash=(t*1.4)%1;
+    drawSprite(ctx,'warning',w*0.66,h*0.52,100,100,0,1-flash);
+    if(flash>0.55){
+     drawSprite(ctx,'arc'+k,w*0.66,h*0.24,115,32,1.57,1);
+     drawSprite(ctx,'surge',w*0.66,h*0.52,95,95,t*3,0.9);
+    }
+   }
+  }
+ },
+ {
+  id:'lvl3',live:false,badge:'LEVEL 3 · IN CHARTING',time:'UPCOMING REALM',
+  name:"The World-Serpent's Trench",role:'Coiled Horizon Leviathan & Star-Abyss',
+  states:['Sleeping World-Serpent','Abyssal Star-Void','Bioluminescent Deep'],
+  stats:[['Rim A','Coiled World-Serpent'],['Rim B','Abyssal Void Waterfalls'],['Bounce','Rubbery Scale Rebound'],['Status','Future Level Concept']],
+  yarn:'At the bottom of the forgotten charts, a continent-sized sea serpent sleeps coiled around the horizon. Brushing its barnacled scales earns a low rumble and a rubbery bounce right back into bioluminescent hunting grounds.',
+  tactic:'<b>Design Notes:</b> Combines a living, breathing perimeter hazard (<b>The Sleeping World-Serpent</b>) with pitch-dark deep-trench lighting where angler lures, lightning arcs, and phantom sails light up the sea.',
+  draw(ctx,w,h,st,t){
+   if(st===1){
+    const cuv=cells.cosmos;ctx.drawImage(atlas,cuv[0]*2048,cuv[1]*2048,512,512,0,0,w,h);
+    ctx.save();ctx.beginPath();ctx.arc(w*0.5,0,h*0.78,0,Math.PI);ctx.clip();
+    drawOcean(ctx,w,h,t,{abyss:0.8,storm:0.4});ctx.restore();
+    const wf='fall'+(Math.floor(t*9)%4);
+    for(let a=0.35;a<2.8;a+=0.18){
+     const rx=w*0.5+cos(a)*h*0.76,ry=sin(a)*h*0.76;
+     drawSprite(ctx,wf,rx,ry+26,22,70,0,0.9);
+    }
+    drawSprite(ctx,'ship3_'+(Math.floor(t*10)%4),w*0.5,h*0.38+sin(t*3)*4,64,64,0);
+    return;
+   }
+   drawOcean(ctx,w,h,t,{abyss:0.88,storm:0.45});
+   const k=Math.floor(t*10)%8;
+   if(st===0){
+    // Breathing emerald-violet World-Serpent coils arcing across the northern rim!
+    for(let i=0;i<9;i++){
+     const cx=28+i*46,cy=36+sin(t*2+i*0.8)*8;
+     drawSprite(ctx,'froth',cx,cy+22,36,16,0,0.55);
+     ctx.save();ctx.translate(cx,cy);
+     ctx.fillStyle='#071932';ctx.beginPath();ctx.arc(0,0,26,0,TAU);ctx.fill();
+     ctx.fillStyle=i%2?'#1b6b5c':'#238873';ctx.beginPath();ctx.arc(0,-1,21,0,TAU);ctx.fill();
+     ctx.fillStyle='#57f2c2';ctx.fillRect(-8,-10,16,5);
+     ctx.restore();
+    }
+    const bounce=Math.abs(sin(t*2.6))*36;
+    drawSprite(ctx,'ship2_'+(k%4),w*0.5,82+bounce,58,58,3.14);
+    if(bounce<6)drawSprite(ctx,'spray2',w*0.5,64,74,74,0,0.9);
+   }else{
+    for(let i=0;i<4;i++){
+     const ex=70+i*88,ey=h*0.5+sin(t*2.5+i)*28;
+     drawSprite(ctx,'shine',ex,ey,54,54,t,0.35);
+     drawSprite(ctx,'eel'+((k+i*2)%8),ex,ey,48,48,sin(t*3+i)*0.5);
+    }
+   }
+  }
+ }
+];
+
+// ============================================================================
+// CHAPTER II: CAPTAINS OF THE FLEET
+// ============================================================================
+const CAPTAINS=[
+ {
+  id:'castaway',live:true,badge:'PLAYABLE NOW',
+  name:'The Red-Bandana Castaway',role:'Classic Survivor · All-Rounder',
+  states:['Afloat','Broadside Volley','Tidal Surge!'],
+  primary:'Flintlock or Harpoon (chosen at harbor)',
+  perk:'Resourceful Shipwright — Evolves any five lashed logs into a 3-deck Brigantine.',
+  superDesc:'Tidal Surge (SPACE, 60s) — Radial shockwave deals (120 + 20×LV) damage and blasts surrounding swarms backward.',
+  wildcard:'',
+  yarn:'Washed ashore with five logs, two cross-planks, a dry powder horn, and a stubborn refusal to become crab food. Currently leads up to 20 ships at once.',
+  tactic:'<b>Helm Tip:</b> Level 2 unlocks <b>Tidal Surge</b> already fully charged — save it for clearing space around a sunken crewmate\'s rescue ring!'
+ },
+ {
+  id:'barnaby',live:false,badge:'IN CHARTING · CAPTAIN ROSTER',
+  name:'Barnaby',role:'The Stubborn Deep Diver',
+  states:['Air Bubbles','Harpoon Brace','Deep Freeze!'],
+  primary:'Diving Harpoon — Heavy brass bolts that punch through packs and shove foes back.',
+  perk:'Salvage Crew — +35% faster wreck rescue speed in co-op.',
+  superDesc:'Deep Freeze (SPACE) — Freezes all visible foes in pressurized ice bubbles for 5.5s; ramming a frozen normal enemy shatters it on contact for zero hull damage!',
+  wildcard:'Wildcard Swap Idea: Submerge — Dive underwater for 5s at 1.5× speed while dropping rising bubble-mines beneath confused surface enemies.',
+  yarn:'Went down on a royal salvage contract twelve years ago and simply refused to take the brass diving suit off. Communicates mostly through exasperated exhaust bubbles.',
+  tactic:'<b>Co-op Role:</b> Frontline icebreaker and designated wreck-rescue anchor when three ships go down under Kraken tentacles.'
+ },
+ {
+  id:'finn',live:false,badge:'IN CHARTING · CAPTAIN ROSTER',
+  name:'Finn & Bones',role:'Fishbowl Skeleton Admiral',
+  states:['On Watch','Finn Glare','Dead Men\'s Dread!'],
+  primary:'Ghost Flintlock — Snappy spectral shot volleys with rapid multi-shot scaling.',
+  perk:'Goldfish Eye — +30 coin magnet radius for vacuuming shared co-op treasure.',
+  superDesc:'Dead Men\'s Dread (SPACE) — Blasts a haunted brass foghorn; every on-screen foe panics, turns ghostly cyan, and flees for 6s while shedding loose 1-gold coins!',
+  wildcard:'Wildcard Swap Idea: Mutiny! — Hypnotize the 12 nearest normal enemies into turning ghostly gold and ramming their former allies for 8s.',
+  yarn:'Technically Admiral Bones died in 1714, at which point his remarkably ill-tempered pet goldfish Finn moved into a hatted glass bowl on his collar and took command of the body.',
+  tactic:'<b>Co-op Role:</b> Crowd panic & gold vacuum — pop the foghorn to clear a safe lane through 400 enemies and scoop every doubloon in sight.'
+ },
+ {
+  id:'shella',live:false,badge:'IN CHARTING · CAPTAIN ROSTER',
+  name:'Shella',role:'Fierce Crabmaid',
+  states:['Claw Guard','Snapper Arc','Soft-Shell Crack!'],
+  primary:'Snapper Claws — Twin wide short-to-mid-range coral pinch waves with heavy knockback.',
+  perk:'Armored Shell — +25 maximum Hull from level 1.',
+  superDesc:'Soft-Shell Crack (SPACE) — Sonic underwater claw-snap peels armor across the screen, dropping every normal enemy to 1 HP ("peeled!") for 6s (+50% damage on Kraken)!',
+  wildcard:'Wildcard Swap Idea: Crab Stampede — Summon a screen-wide wall of friendly sea-crabs that bulldoze across the viewport.',
+  yarn:'Half-mermaid, half-king-crab, and banned from seven harbor arm-wrestling taverns after snapping the oak tables in half along with the challengers.',
+  tactic:'<b>Co-op Role:</b> Swarm eraser — trigger <i>Soft-Shell Crack</i> right before a crewmate fires Broadside or Storm Mast to pop an entire screen like bubble wrap.'
+ },
+ {
+  id:'volta',live:false,badge:'IN CHARTING · CAPTAIN ROSTER',
+  name:'Volta',role:'Bioluminescent Angler-Eel',
+  states:['Static Hum','Hypno-Lure','Overload Arc!'],
+  primary:'Lure Zap — Built-in chain lightning arcing straight from her forehead lure across packs.',
+  perk:'Live Wire — +12% attack speed (rate), -10 starting max Hull.',
+  superDesc:'Hypno-Lure (SPACE) — Tosses a glowing orb decoy into the sea; every enemy on screen ignores players and clumps onto the orb for 5s before it overloads in chain lightning!',
+  wildcard:'Wildcard Swap Idea: Living Lightning Rods — Paralyze on-screen foes in static for 5s so damage dealt to any one enemy arcs to all neighbors.',
+  yarn:'Half-siren of the abyssal trench, half-electric angler, wearing a tattered corsair coat and a forehead lure bright enough to guide ships onto rocks.',
+  tactic:'<b>Co-op Role:</b> High-voltage glass cannon — clump 300 late-game eels and mantas onto one Hypno-Lure so Powder Kegs and Broadsides hit every single target.'
+ }
+];
+
+const RUMORS=[
+ ['🧶','Nana Tide','85-year-old retired sea granny with crossed mini-harpoons in her silver hair bun, knit kelp sweater, and a teacup that never spills.'],
+ ['🚨','Mabel','Cozy lighthouse hermit wearing a spinning brass Fresnel beacon on her striped beanie with a judgmental puffin in her pocket.'],
+ ['🦑','Ink','Sleep-deprived Kraken researcher splattered in purple squid ink, frantic tentacle journal, and quill-and-compass hair bun.'],
+ ['🔧','Tessa','Salvage engineer sporting brass hex-nut locs, copper welding goggles, and a glowing jellyfish-jar necklace.'],
+ ['🍲','Biscuit','Ship\'s cook who let the galleon sink to save his soup pot; tall crooked toque with a thieving seagull on top ("Stew Kegs").'],
+ ['🦜','Squawk','Mutinous scarlet macaw in an oversized Admiral\'s tricorne with an eyepatch and a stolen gold doubloon clamped in his beak.'],
+ ['⚡','Fizzwick','Storm-chasing tinkerer wearing a battered copper colander lightning-rod hat "just to boil the kettle faster."'],
+ ['🍾','Postmaster Pip','Flustered sea-mailman in a cork-bobber cap carrying a satchel overflowing with overdue message-in-a-bottle deliveries.']
+];
+
+// ============================================================================
+// CHAPTER III: SHIPS & HULL EVOLUTIONS (4 STAGES + REAL SINKING & CROWN)
+// ============================================================================
+const SHIPS=[
+ {
+  stage:0,unlock:'Level 1 (Start)',hp:100,rad:13,guns:'Deck Sidearm',
+  name:'Castaway Raft',
+  yarn:'Five sun-bleached driftwood logs lashed together with optimistic hemp rope and crewed by one very determined pirate in a red bandana.',
+  tactic:'<b>Nimble Target:</b> Smallest collision radius in the game (<b>13 u</b>), making it surprisingly slippery when threading between early sharks and reef islands.'
+ },
+ {
+  stage:1,unlock:'Level 5 (+28 Max HP, +35 Heal)',hp:128,rad:17,guns:'1 Gun Port / Side',
+  name:'Harbor Dinghy',
+  yarn:'Real caulked oak planking, a single square sail bearing the crimson diamond crest, and enough freeboard to keep your boots mostly dry.',
+  tactic:'<b>First Evolution Spike:</b> Arrives right around the 1:30–2:00 skiff rush with an automatic <b>+35 hull repair</b> burst.'
+ },
+ {
+  stage:2,unlock:'Level 10 (+28 Max HP, +35 Heal)',hp:156,rad:21,guns:'2 Gun Ports / Side',
+  name:'Corsair Sloop',
+  yarn:'Twin-masted fast hunter rigged for cutting across storm swells, trading broadsides with Cutthroat Skiffs, and outrunning King Hermit\'s bull charge.',
+  tactic:'<b>Mid-Game Workhorse:</b> Pair with <i>Tailwind</i> and <i>Cursed Anchors</i> before the 4:00 storm rolls in.'
+ },
+ {
+  stage:3,unlock:'Level 15 (+28 Max HP, +35 Heal)',hp:184,rad:25,guns:'3 Gun Ports / Side',
+  name:'War Brigantine',
+  yarn:'Full six-cannon ship-of-the-line flying golden pennants — wide-beamed, iron-ribbed, and built to trade blows with the Phantom Flagship and the Kraken itself.',
+  tactic:'<b>Admiral\'s Pride:</b> With five ranks of <i>Reinforced Hull</i>, a Brigantine reaches <b>284 HP</b> and shrugs off stray reef collisions.'
+ }
+];
+const SHIP_STATES=['Cruising','Full Arsenal','Taking Fire','Sinking & Wreck!','Victorious!'];
+
+function drawShipStage(ctx,w,h,stage,st,t){
+ drawOcean(ctx,w,h,t,{storm:st===2?0.4:0,scrollX:t*(st===3?4:52)});
+ const cx=w/2,cy=h/2+4,sz=46+stage*15,k=Math.floor(t*10);
+ if(st===3){
+  // Authentic 2.4s keel-snapping sink + co-op clockwise Rescue Ring loop!
+  const cycle=4.4,el=t%cycle,spr='ship'+stage+'_0',a=0;
+  if(el<2.4){
+   const wf=el<.35?el/.35:Math.max(0,1-(el-1.5)/.9),ws=(98+stage*18)*(.55+.55*Math.min(1,el/.7));
+   drawSprite(ctx,'whirlpool',cx,cy,ws,ws,-el*3.8,wf*0.85);
+   if(el<.65){const u=el/.65,d=(130+stage*20)*(1-(1-u)**3);drawSprite(ctx,'surge',cx,cy,d,d,el*2,(1-u)*0.85)}
+   if(el<.48){
+    const jx=sin(el*74)*3.5,jy=cos(el*67)*3.5,list=sin(el*17)*.26;
+    drawSprite(ctx,spr,cx+jx,cy+jy,sz*(1-Math.abs(list)*.45),sz,Math.PI/2+list*.4,1,'#ff8a66');
+   }else{
+    const bu=Math.min(1,(el-.48)/1.28);
+    if(bu<1)drawPart(ctx,spr,0,.52,cx+(sz*.24+bu*26),cy+(4+bu*15),sz*(1.02-bu*.45),sz*.54*(1.02-bu*.35),Math.PI/2+bu*.78,1-bu**2.2);
+    const su=Math.min(1,(el-.48)/1.68);
+    if(su<1){
+     const rear=su<.58?sin(su/.58*Math.PI)*.32:0,plunge=su<.58?0:((su-.58)/.42)**2;
+     drawPart(ctx,spr,.48,1,cx-(sz*.24+su*20),cy-rear*36+plunge*22,sz*(1.04+rear*.5-plunge*.5),sz*.54*(1.04+rear*.85-plunge*.5),Math.PI/2-su*.88,1-plunge**1.8);
+    }
+   }
+   for(const [at,off,rad] of [[0,2,46],[.17,16,40],[.33,-14,42],[.48,0,68]]){
+    const eu=(el-at)/.42;if(eu>0&&eu<1){const d=rad*2*(1-(1-eu)**3);drawSprite(ctx,'fuse',cx+off,cy,d,d,eu*2,1-eu);drawSprite(ctx,'spray'+Math.min(7,Math.floor(eu*8)),cx+off,cy,d*1.2,d*1.2,at,1-eu)}
+   }
+   if(el>.45)for(let i=0;i<6;i++){
+    const pe=el-.45,dur=.75,pa=i*TAU/6+.4,dist=34+(i%2)*16,u=Math.min(1,pe/dur);
+    drawSprite(ctx,'plank',cx+cos(pa)*dist*u,cy+sin(pa)*dist*u-4*u*(1-u)*22,22,22,pe*8+i,1-Math.max(0,(pe-dur)/1.2));
+   }
+   if(el>1.65){const wu=Math.min(1,(el-1.65)/.75);drawSprite(ctx,'wreck',cx,cy+sin(t*2)*2,76*wu,76*wu,.08*sin(t*1.7),wu)}
+  }else{
+   drawSprite(ctx,'wreck',cx,cy+sin(t*2)*2,76,76,.08*sin(t*1.7),1);
+   const done=(el-2.4)/2.0,N=28;
+   for(let i=0;i<N;i++){
+    const ang=(i+.5)/N*TAU-Math.PI/2,full=i/N<done;
+    drawSprite(ctx,'dash',cx+cos(ang)*72,cy+sin(ang)*72,full?16:12,full?19:10,ang+Math.PI/2,full?1:0.6,full?'#ffd166':null);
+   }
+  }
+  return;
+ }
+
+ // Co-op crew color identification ring
+ drawSprite(ctx,'mark',cx,cy,68+stage*15,68+stage*15,0,0.58,selectedCrewColor);
+
+ // Wake froth trails
+ for(let i=1;i<=5;i++){
+  const age=i/6;
+  for(const side of [-1,1])drawSprite(ctx,'froth',cx-sz*0.32-i*11,cy+side*(5+i*2.6),13+i*2,9+i,-side*0.22,0.38*(1-age));
+ }
+
+ if(st===1){
+  // Orbiting Cursed Anchors + volley shots!
+  for(let i=0;i<3;i++){
+   const a=t*2.4+i*TAU/3,r=54+stage*5;
+   for(let j=1;j<4;j++)drawSprite(ctx,'shine',cx+cos(a-j*.09)*r,cy+sin(a-j*.09)*r,15-j*2,15-j*2,a,0.8-j*0.2);
+   drawSprite(ctx,'anchor',cx+cos(a)*r,cy+sin(a)*r,30,30,a+Math.PI/2);
+  }
+  const su=(t*1.8)%1;
+  drawSprite(ctx,'trail',cx+24+su*95,cy-8,34,18,0,1-su*0.4);
+  drawSprite(ctx,'trail',cx+24+su*95,cy+8,34,18,0,1-su*0.4);
+ }
+ if(st===2){
+  drawSprite(ctx,'surge',cx,cy,92+stage*12,92+stage*12,t*2,0.55+0.25*sin(t*12));
+ }
+ const hop=st===4?Math.abs(sin(t*6.2))*12:0,wig=st===4?sin(t*6.2)*0.14:0;
+ const hit=st===2&&(Math.floor(t*7)%2===0);
+ drawSprite(ctx,'ship'+stage+'_'+(k%4),cx,cy+sin(t*4)*1.5-hop,sz,sz,Math.PI/2+wig,1,hit?'#ff7a68':null);
+
+ if(st===4){
+  const cyCrown=cy-hop-(28+stage*8)+sin(t*4)*2;
+  drawSprite(ctx,'shine',cx,cyCrown,44,44,t*2,0.55);
+  drawSprite(ctx,'crown',cx,cyCrown,36,36,sin(t*3)*0.1,1);
+  const PAL=['#ffd652','#4df7ff','#ff6199','#61ff9e','#d685ff'];
+  for(let i=0;i<10;i++){
+   const fx=cx+((i*37)%180)-90+sin(t*3+i)*8,fy=((t*55+i*29)%170)+10;
+   drawSprite(ctx,'confetti',fx,fy,13*Math.max(.25,Math.abs(cos(t*6+i))),9,t*3+i,0.88,PAL[i%5]);
+  }
+ }
+}
+
+// ============================================================================
+// CHAPTER IV: ARSENAL & UPGRADES
+// ============================================================================
+const ARSENAL=[
+ {
+  id:'flintlock',badge:'STARTING PRIMARY',name:'Flintlock Pistol',role:'Rapid Spread Volleys · Ranks 1–5',
+  states:['Rank 1 Shot','Rank 5 Triple Volley'],
+  stats:[['Base Dmg','15 (18.8 @ R2)'],['Cooldown','0.65s (0.52s @ R4)'],['Speed','700 u/s'],['Max Volley','3 Shots @ Rank 5']],
+  yarn:'Salt-crusted brass flintlock that somehow fires underwater without wetting the pan. Scales from one crisp lead ball into a blistering three-shot fan.',
+  tactic:'<b>Upgrade Path:</b> R2 +25% dmg → R3 Twin shots → R4 Faster reload → R5 Triple-shot fan.',
+  draw(ctx,w,h,st,t){
+   drawOcean(ctx,w,h,t,{scrollX:t*35});
+   drawSprite(ctx,'gun',76,h/2,64,64,0.55+sin(t*8)*0.05);
+   const n=st===1?3:1,u=(t*2.1)%1;
+   if(u<0.18)drawSprite(ctx,'shine',106,h/2,36,36,t*9,1-u*5);
+   for(let i=0;i<n;i++){
+    const a=(i-(n-1)/2)*0.18,dist=105+u*210;
+    drawSprite(ctx,'trail',76+cos(a)*dist,h/2+sin(a)*dist,38,22,a,1-u*0.25);
+   }
+  }
+ },
+ {
+  id:'harpoon',badge:'STARTING PRIMARY',name:'Whaler\'s Harpoon',role:'Heavy Piercing Bolts · Ranks 1–5',
+  states:['Rank 1 Skewer (3×)','Rank 5 Twin Bolts (5×)'],
+  stats:[['Base Dmg','22 (27.5 @ R2)'],['Pierce','3 Foes (5 @ R3)'],['Cooldown','0.75s'],['Max Volley','2 Harpoons @ R5']],
+  yarn:'Barbed whalebone-and-iron spear tied to zero rope whatsoever. Punches straight through whole conga lines of crabs and sharks in a single throw.',
+  tactic:'<b>Upgrade Path:</b> R2 +25% dmg → R3 Pierce 5 enemies → R4 Faster reload → R5 Twin parallel harpoons!',
+  draw(ctx,w,h,st,t){
+   drawOcean(ctx,w,h,t,{scrollX:t*35});
+   const n=st===1?2:1,u=(t*1.7)%1,k=Math.floor(t*10)%8;
+   drawSprite(ctx,'fish'+k,w*0.62,h/2,30,30,-1.57,u>0.48&&u<0.62?0.6:1,u>0.48&&u<0.62?'#ff7766':null);
+   drawSprite(ctx,'shark'+k,w*0.80,h/2,40,40,-1.57,u>0.68&&u<0.82?0.6:1,u>0.68&&u<0.82?'#ff7766':null);
+   for(let i=0;i<n;i++){
+    const y=h/2+(i-(n-1)/2)*22,x=48+u*(w-70);
+    drawSprite(ctx,'trail',x-18,y,46,14,0,0.95);
+    drawSprite(ctx,'harpoon',x,y,32,21,0,1);
+   }
+  }
+ },
+ {
+  id:'broadside',badge:'PASSIVE WEAPON',name:'Broadside Cannon',role:'Multi-Ball Iron Volleys · Ranks 1–5',
+  states:['2-Ball Salvo','Rank 5 Piercing Broadside'],
+  stats:[['Damage','20 → 40 / ball'],['Volley','2 → 6 Cannonballs'],['Cooldown','1.15s → 0.75s'],['Rank 4+','Pierces 2 Enemies']],
+  yarn:'Deck-shaking iron 12-pounders rolled out the gunports whenever anything scaly wanders within 500 units.',
+  tactic:'<b>Boss Melter:</b> Point-blanking all six Rank 5 cannonballs into King Hermit or the Kraken deals monstrous single-volley burst.',
+  draw(ctx,w,h,st,t){
+   drawOcean(ctx,w,h,t,{scrollX:t*30});
+   drawSprite(ctx,'gunboat',74,h/2+4,66,66,0.3);
+   const n=st===1?6:2,u=(t*1.4)%1;
+   if(u<0.2)drawSprite(ctx,'smoke',102,h/2,54,54,t,1-u*5);
+   for(let i=0;i<n;i++){
+    const a=(i-(n-1)/2)*0.16,r=95+u*215;
+    drawSprite(ctx,'shot',55+cos(a)*r,h/2+sin(a)*r,30,22,a,1-u*0.2);
+   }
+  }
+ },
+ {
+  id:'barrels',badge:'PASSIVE WEAPON',name:'Powder Kegs',role:'Floating Wake Mines · Ranks 1–5',
+  states:['Bobbing Fuse','Chain Detonation!'],
+  stats:[['Blast Dmg','43 → 95 AoE'],['Blast Radius','54 → 90 u'],['Arm Time','0.45s (5s Fuse)'],['Drop Rate','1.85s → 1.25s']],
+  yarn:'Tarred oak casks of questionable black powder tossed cheerfully off the stern for tailgating sharks to chew on.',
+  tactic:'<b>Kiting Favorite:</b> Since enemies always chase your wake, dropping kegs while circling a boss turns your trail into a minefield.',
+  draw(ctx,w,h,st,t){
+   drawOcean(ctx,w,h,t,{scrollX:t*28});
+   if(st===0){
+    for(let i=0;i<3;i++){
+     const x=w*0.28+i*66,y=h/2+sin(t*4+i)*4;
+     drawSprite(ctx,'barrel',x,y,38,38,0.12*sin(t*4+i));
+     drawSprite(ctx,'shine',x,y-12,15,15,t*4,0.85,'#ffa630');
+    }
+   }else{
+    const u=(t*1.1)%1;
+    if(u<0.45){
+     const x=w/2,y=h/2;
+     drawSprite(ctx,'barrel',x,y,38,38,sin(t*22)*0.2);
+     drawSprite(ctx,'shine',x,y-12,20,20,t*8,1);
+    }else{
+     const eu=(u-0.45)/0.55,d=155*(1-(1-eu)**3);
+     drawSprite(ctx,'fuse',w/2,h/2,d,d,eu*2,1-eu);
+     drawSprite(ctx,'spray'+Math.min(7,Math.floor(eu*8)),w/2,h/2,d*1.3,d*1.3,0,1-eu);
+    }
+   }
+  }
+ },
+ {
+  id:'anchors',badge:'PASSIVE WEAPON',name:'Cursed Anchors',role:'Orbiting Melee Ward · Ranks 1–5',
+  states:['Twin Orbit (R1)','5-Anchor Blender (R5)'],
+  stats:[['Hit Tick','Every 0.23s'],['Damage','14 → 34 / tick'],['Orbit Count','2 → 5 Anchors'],['Orbit Ring','62 → 90 u']],
+  yarn:'Barnacle-hung phantom iron dredged from Davey Jones\'s own mooring locker; orbits your hull at blender speed with zero regard for physics.',
+  tactic:'<b>Swarm Shield:</b> Shreds reef piranhas and mantas before they ever touch your hull paint.',
+  draw(ctx,w,h,st,t){
+   drawOcean(ctx,w,h,t);
+   const cx=w/2,cy=h/2,n=st===1?5:2,r=st===1?66:52;
+   drawSprite(ctx,'ship1_'+(Math.floor(t*10)%4),cx,cy,46,46,Math.PI/2);
+   for(let i=0;i<n;i++){
+    const a=t*2.4+i*TAU/n;
+    for(let j=1;j<5;j++)drawSprite(ctx,'shine',cx+cos(a-j*.08)*r,cy+sin(a-j*.08)*r,16-j*2,16-j*2,a,0.9-j*0.18);
+    drawSprite(ctx,'anchor',cx+cos(a)*r,cy+sin(a)*r,34,34,a+Math.PI/2);
+   }
+  }
+ },
+ {
+  id:'lightning',badge:'PASSIVE WEAPON',name:'Storm Mast',role:'Multi-Target Chain Lightning · Ranks 1–5',
+  states:['2-Target Jump','6-Target Chain Storm'],
+  stats:[['Strike Dmg','26 → 58 / target'],['Chain Hops','2 → 6 Foes'],['Jump Range','220 u per hop'],['Cooldown','1.53s → 1.05s']],
+  yarn:'A copper lightning rod bolted rashly to the mainmast that Bottle-captures passing squalls and arcs 50,000 volts from fish to fish.',
+  tactic:'<b>Zero-Miss Precision:</b> Instant hitscan arcs never miss weaving Volt Eels or fast-banking Mantas.',
+  draw(ctx,w,h,st,t){
+   drawOcean(ctx,w,h,t,{storm:0.55});
+   const k=Math.floor(t*14)%8,pts=st===1?[[44,h/2],[104,52],[168,136],[232,48],[295,126]]:[[64,h/2],[165,58],[268,128]];
+   drawSprite(ctx,'electric',pts[0][0],pts[0][1],46,46,0);
+   const pulse=(t*1.6)%1;
+   for(let i=1;i<pts.length;i++){
+    drawSprite(ctx,'crab'+((k+i)%8),pts[i][0],pts[i][1],36,36,0,1,pulse<0.45?'#99ffff':null);
+    if(pulse<0.55){
+     const [x1,y1]=pts[i-1],[x2,y2]=pts[i],dx=x2-x1,dy=y2-y1;
+     drawSprite(ctx,'arc'+((k+i)%8),x1+dx/2,y1+dy/2,Math.hypot(dx,dy)+8,30,Math.atan2(dy,dx),1-pulse*1.4);
+     drawSprite(ctx,'shine',x2,y2,36*(1-pulse),36*(1-pulse),t*6,1);
+    }
+   }
+  }
+ }
+];
+
+// ============================================================================
+// CHAPTER V: BESTIARY OF THE DEEP (ALL 8 REGULAR ENEMIES, LIVE SIM.JS STATS)
+// ============================================================================
+const ENEMIES=[
+ {
+  type:'fish',arrive:'0:00+',name:'Reef Piranha',role:'Diving Shoal Swarmer',
+  states:['Surface Swarm','Submerged Dorsal Fin','Hit Flash'],
+  yarn:'Bright coral-orange nibblers with more teeth than brains. At a distance they dive under the chop showing only a telltale dorsal fin, popping up hungry right beside your planks.',
+  tactic:'<b>Watch the Fins:</b> Diving piranhas surface inside 55 units — early Flintlock shots or one rank of Cursed Anchors turns them into free level-2 gold.'
+ },
+ {
+  type:'shark',arrive:'0:45+',name:'Riptide Shark',role:'Burst-Speed Predator',
+  states:['Prowling','+65% Lunge Surge!','Hit Flash'],
+  yarn:'Blue-grey torpedo with golden eyes and a sinusoidal temper. Cruises casually until its tail kicks into a sudden +65% whitewater lunge straight at your rudder.',
+  tactic:'<b>Timing:</b> Sharks pulse between <b>100</b> and <b>165 u/s</b> — don\'t let a pack catch you mid-turn without Tailwind.'
+ },
+ {
+  type:'skiff',arrive:'1:45+',name:'Cutthroat Skiff',role:'Black-Sailed Ramming Raider',
+  states:['Full Sail','Ramming Wake','Hit Flash'],
+  yarn:'Stolen harbor longboats flying skull-and-crossbones canvas. Too cheap to buy cannonballs, their crews simply lash the tiller straight toward your hull and pray.',
+  tactic:'<b>Pierce Bait:</b> Skiffs sail in neat single-file pursuit lanes that line up five-deep for Whaler\'s Harpoons.'
+ },
+ {
+  type:'crab',arrive:'3:30+',name:'Ironclad Crab',role:'Armored Reef Bruiser',
+  states:['Scuttling','Pincer Guard','Hit Flash'],
+  yarn:'Barnacle-plated crimson Goliath crabs that walk sideways at 49 u/s and hit like a dropped church bell if you let them pinch your keel.',
+  tactic:'<b>High-Value Shell:</b> Tankiest early foe (<b>115 base HP</b>), dropping a chunky <b>6 gold</b> apiece to fund your Level 10 Sloop.'
+ },
+ {
+  type:'puffer',arrive:'4:15+',name:'Powder Puffer',role:'Volatile Chain-Reaction Bomb',
+  states:['Spiky Float','78u Death Explosion!','Hit Flash'],
+  yarn:'Indignant orange spike-ball stuffed with swamp gas and spite. Pops violently when sunk — blasting nearby ships AND vaporizing its own fish neighbors!',
+  tactic:'<b>Free Bombs:</b> Pop one Powder Puffer in the middle of an Ironclad Crab cluster to trigger a glorious chain-reaction wipe!'
+ },
+ {
+  type:'manta',arrive:'5:45+',name:'Devil-Wing Manta',role:'3-Ship V-Formation Glider',
+  states:['V-Squadron (×3)','Wide Banking Arc','Hit Flash'],
+  yarn:'Bioluminescent sapphire rays that always hunt in synchronized three-wing V-formations at a blistering <b>148 u/s</b> — faster than an un-upgraded ship\'s sharp turns!',
+  tactic:'<b>Sidestep, Don\'t Outrun:</b> Mantas turn slowly (<code>0.95 rad/s</code> banking inertia). Cut 90° perpendicular and watch the whole V-wing overshoot!'
+ },
+ {
+  type:'ghost',arrive:'6:30+',name:'Phantom Brig',role:'Island-Phasing Spectral Ship',
+  states:['Spectral Drift','Island Phase-Through!','Hit Flash'],
+  yarn:'Cursed cyan-glowing brigs crewed by sailors who forgot to check the tide tables. Solid coral islands mean nothing to them — they glide straight through rock and palm trees!',
+  tactic:'<b>No Hiding Behind Atolls:</b> Never use an island as a shield after 6:30; Phantom Brigs will sail right out of the coconut trees onto your deck.'
+ },
+ {
+  type:'eel',arrive:'7:15+',name:'Volt Eel',role:'Serpentine Aim-Dodger',
+  states:['Sine-Wave Slither','Charged Fang','Hit Flash'],
+  yarn:'Neon-emerald abyssal serpents with violet dorsal fins that weave side-to-side in wide sine curves, dodging straight-line Flintlock balls on their way to your hull.',
+  tactic:'<b>Counterplay:</b> Storm Mast lightning, Powder Kegs, and multi-ball Broadside spreads punish their weaving path effortlessly.'
+ }
+];
+
+function drawEnemyCard(ctx,w,h,e,st,t){
+ drawOcean(ctx,w,h,t,{storm:e.type==='ghost'||e.type==='eel'||e.type==='puffer'?0.45:0,scrollX:t*30});
+ const cx=w/2,cy=h/2+2,[hp,sp,dmg,r,xp]=window.TYPES[e.type];
+ const ship=e.type==='skiff'||e.type==='ghost';
+ const sz=Math.max(46,r*(ship?3.1:2.9)),f=Math.floor(t*(ship?6:12));
+ const hit=st===2&&(Math.floor(t*9)%2===0);
+
+ if(e.type==='fish'&&st===1){
+  const depth=0.5+0.45*sin(t*2.8),sub=depth*depth;
+  drawSprite(ctx,'fish'+(f%8),cx,cy,sz,sz,Math.PI/2,1-0.55*sub,'#3a7fa8');
+  if(sub>0.18)drawSprite(ctx,'fin',cx,cy,sz*1.2,sz*1.2,Math.PI/2,Math.min(1,sub*1.65));
+  drawSprite(ctx,'ripple'+(f%8),cx,cy+6,34,20,0,0.65);
+  return;
+ }
+ if(e.type==='shark'&&st===1){
+  const surge=Math.sin(t*3.6)*26;
+  drawSprite(ctx,'foam'+(f%8),cx-28+surge,cy,sz*1.1,sz*1.1,Math.PI/2,0.88);
+  drawSprite(ctx,'shark'+(f%8),cx+surge,cy,sz*1.08,sz*1.08,Math.PI/2);
+  return;
+ }
+ if(e.type==='puffer'&&st===1){
+  const u=(t*0.95)%1;
+  if(u<0.46){
+   const swell=1+u*0.45;
+   drawSprite(ctx,'puffer'+(f%8),cx+sin(t*40)*2,cy,sz*swell,sz*swell,0,1,'#ff9b73');
+  }else{
+   const eu=(u-0.46)/0.54,d=155*(1-(1-eu)**3);
+   drawSprite(ctx,'fuse',cx,cy,d,d,eu*2,1-eu);
+   drawSprite(ctx,'spray'+Math.min(7,Math.floor(eu*8)),cx,cy,d*1.35,d*1.35,0,1-eu);
+  }
+  return;
+ }
+ if(e.type==='manta'&&st===0){
+  for(const [ox,oy] of [[24,0],[-18,-34],[-18,34]]){
+   drawSprite(ctx,'foam'+(f%8),cx+ox-18,cy+oy,46,46,Math.PI/2,0.5);
+   drawSprite(ctx,'manta'+(f%8),cx+ox+sin(t*2)*6,cy+oy,48,48,Math.PI/2);
+  }
+  return;
+ }
+ if(e.type==='ghost'&&st===1){
+  drawSprite(ctx,'shore0',cx,cy,98,98,0,1);
+  drawSprite(ctx,'beach0',cx,cy,98,98,0,1);
+  drawSprite(ctx,'canopy0',cx,cy,98,98,0,1);
+  const gx=cx+sin(t*1.6)*62;
+  drawSprite(ctx,'ghost_'+(f%4),gx,cy,sz,sz,cos(t*1.6)>=0?Math.PI/2:-Math.PI/2,0.84);
+  return;
+ }
+ if(e.type==='eel'&&st===0){
+  const sl=sin(t*4.6)*28,ang=Math.PI/2+cos(t*4.6)*0.55;
+  drawSprite(ctx,'eel'+(f%8),cx,cy+sl,sz*1.1,sz*1.1,ang);
+  return;
+ }
+
+ if(ship||e.type==='shark'||e.type==='manta')drawSprite(ctx,'foam'+(f%8),cx-22,cy,sz,sz,Math.PI/2,st===1?0.85:0.46);
+ const wob=e.type==='crab'&&st===1?sin(t*12)*0.18:0;
+ const alpha=e.type==='ghost'?0.86+0.12*sin(t*4):1;
+ drawSprite(ctx,e.type+(ship?'_'+(f%4):f%8),cx,cy+sin(t*3)*3,sz,sz,Math.PI/2+wob,alpha,hit?'#ff7866':null);
+ if(hit)drawSprite(ctx,'shine',cx,cy,sz*0.8,sz*0.8,t*5,0.9);
+}
+
+// ============================================================================
+// CHAPTER VI: MINI-BOSSES & THE KRAKEN
+// ============================================================================
+const BOSS_LIST=[
+ {
+  type:'hermit',arrive:'5:00 MINI-BOSS',name:'King Hermit',role:'Gilded Shipwreck-Shell Leviathan',
+  states:['Prowling Galleon','! Charge Telegraph','255-Speed Coin Charge!','Cracked Spoils!'],
+  yarn:'An ancient crimson monster crab who outgrew every conch in the archipelago and jammed his hindquarters into an upside-down Spanish treasure galleon — brass cannon still sticking out the side!',
+  tactic:'<b>Jackpot Mechanic:</b> Watch for the flashing red <b>!</b> warning reticle, dodge sideways out of his <b>255 u/s</b> bull-rush, and <b>keep shooting him mid-charge</b> — every hit while he charges shakes bonus 2-gold doubloons out of his stolen hull! Drops a <b>Repair Crate + 32 Gold</b> when cracked.'
+ },
+ {
+  type:'flagship',arrive:'7:45 MINI-BOSS',name:'The Phantom Flagship',role:'Vortex Dreadnought & Ghost Summoner',
+  states:['245u Gravity Vortex','Summon 3 Ghost Brigs!','Banished Spoils!'],
+  yarn:'Amethyst-sailed spectral Man-o\'-War surrounded by a 245-unit whirlpool current that drags unwary sloops toward its cursed broadsides while materializing fresh squadrons of Phantom Brigs every 9.5 seconds.',
+  tactic:'<b>Escape Velocity:</b> Do not fight inside its glowing turquoise vortex ring without <i>Tailwind</i>! Skim the outer rim, clear its ghost escorts with piercing shots, and claim its <b>Repair Crate + 60 Gold</b> treasure ring before 9:00.'
+ },
+ {
+  type:'kraken',arrive:'9:00 FINAL BOSS',name:'The Kraken',role:'Eight-Armed Sovereign of the Deep',
+  states:['Rising Terror','! Tentacle Target Lock','Abyssal Slam!','Vanquished! (X_X Party)'],
+  yarn:'At nine minutes the storm goes dead quiet and 2,200+ HP of royal-violet cephalopod fury rises from the trench. No clock can save you — the voyage ends only when the Kraken sinks (or every ship in your armada goes under at once).',
+  tactic:'<b>Winning the Fight:</b> Every 4 seconds the Kraken locks a flashing <b>!</b> warning circle onto a ship\'s position and slams 1 second later for <b>30 base hull damage</b>. Keep moving perpendicular, coordinate co-op rescues outside slam rings, and sink it to trigger the <b>Sea-King Crown</b> eruption!'
+ }
+];
+
+function drawBossCard(ctx,w,h,b,st,t){
+ drawOcean(ctx,w,h,t,{storm:0.65,abyss:b.type==='kraken'?0.65:0.35,scrollX:t*26});
+ const cx=w/2,cy=h/2+4,f=Math.floor(t*10);
+
+ if(b.type==='hermit'){
+  if(st===0){
+   drawSprite(ctx,'hermit'+(f%8),cx,cy+sin(t*3)*4,116,116,Math.PI/2);
+  }else if(st===1){
+   drawSprite(ctx,'hermit'+(f%8),cx-48,cy,116,116,Math.PI/2);
+   drawSprite(ctx,'warning',cx+68,cy,112,112,0,0.78+0.22*cos(t*22));
+  }else if(st===2){
+   const u=(t*1.15)%1,hx=55+u*(w-110);
+   drawSprite(ctx,'foam'+(f%8),hx-38,cy,115,115,Math.PI/2,0.9);
+   drawSprite(ctx,'hermit'+(f%8),hx,cy,116,116,Math.PI/2,1,Math.floor(t*14)%2?'#ffb088':null);
+   for(let i=0;i<5;i++){
+    const cu=((u-i*0.12)+1)%1;
+    if(cu<0.75)drawSprite(ctx,'coin',hx-30-i*26,cy+sin(i*3+t*8)*16,18,18,t*4,1-cu);
+   }
+  }else{
+   const u=(t*0.7)%1;
+   if(u<0.35){const d=170*(1-(1-u/.35)**3);drawSprite(ctx,'fuse',cx,cy,d,d,u*3,1-u/.35)}
+   drawSprite(ctx,'crate',cx,cy+sin(t*4)*2,34,34,0);
+   for(let i=0;i<8;i++){const a=i*TAU/8+t*0.5,rr=46+(i%2)*18;drawSprite(ctx,'coin',cx+cos(a)*rr,cy+sin(a)*rr,20,20,0)}
+  }
+ }
+ else if(b.type==='flagship'){
+  if(st===0||st===1){
+   drawSprite(ctx,'surge',cx,cy,220,220,-t*1.3,0.34,'#7affef');
+   drawSprite(ctx,'foam'+(f%8),cx-36,cy,124,124,Math.PI/2,0.5);
+   drawSprite(ctx,'flagship_'+(f%4),cx,cy+sin(t*3)*3,128,128,Math.PI/2,0.92);
+   if(st===1){
+    const u=(t*0.85)%1;
+    drawSprite(ctx,'surge',cx,cy,60+u*160,60+u*160,t*2,1-u);
+    for(let i=0;i<3;i++){
+     const a=i*TAU/3+0.4;
+     drawSprite(ctx,'ghost_'+(f%4),cx+cos(a)*84,cy+sin(a)*68,54,54,Math.PI/2,Math.min(1,u*2));
+    }
+   }
+  }else{
+   const u=(t*0.7)%1;
+   if(u<0.35){const d=190*(1-(1-u/.35)**3);drawSprite(ctx,'fuse',cx,cy,d,d,u*3,1-u/.35)}
+   drawSprite(ctx,'crate',cx,cy+sin(t*4)*2,36,36,0);
+   for(let i=0;i<12;i++){const a=i*TAU/12+t*0.4,rr=50+(i%2)*22;drawSprite(ctx,'coin',cx+cos(a)*rr,cy+sin(a)*rr,20,20,0)}
+  }
+ }
+ else if(b.type==='kraken'){
+  if(st===0){
+   drawSprite(ctx,'whirlpool',cx,cy+10,190,190,-t*0.8,0.45);
+   drawSprite(ctx,'kraken'+(f%8),cx,cy+sin(t*2.4)*5,152,152,0);
+  }else if(st===1){
+   drawSprite(ctx,'kraken'+(f%8),cx-58,cy,140,140,0);
+   drawSprite(ctx,'warning',cx+72,cy+10,130,130,0,0.78+0.22*cos(t*22));
+  }else if(st===2){
+   drawSprite(ctx,'kraken'+(f%8),cx-58,cy,140,140,0);
+   const u=(t*1.3)%1,d=168*(1-(1-u)**2);
+   drawSprite(ctx,'surge',cx+72,cy+10,d,d,t*3,1-u);
+   drawSprite(ctx,'surge',cx+72,cy+10,d*0.78,d*0.78,-t*3,1-u,'#52eaff');
+  }else{
+   // Authentic comical X_X Kraken swell -> tentacle & gem/chest/crown explosion party!
+   const el=t%3.6;
+   if(el<1.25){
+    const u=el/1.25,swell=1+0.48*u*u,sq=0.12*sin(el*34),sz=140*swell;
+    drawSprite(ctx,'whirlpool',cx,cy,190*swell,190*swell,-el*4,0.55*u);
+    drawSprite(ctx,'kraken_ko'+(Math.floor(el*15)&1),cx+sin(el*60)*4*u,cy,sz*(1+sq),sz*(1-sq),sin(el*20)*0.2+u*u*1.8);
+    for(let i=0;i<5;i++){const a=el*6.5+i*TAU/5;drawSprite(ctx,'shine',cx+cos(a)*52*swell,cy-46*swell+sin(a)*16,24,24,el*8,0.95)}
+    for(let i=0;i<6;i++){
+     const pu=(el-i*0.18)/0.3;
+     if(pu>0&&pu<1){const a=i*2.4,d=74*(1-(1-pu)**3);drawSprite(ctx,'fuse',cx+cos(a)*32,cy+sin(a)*32,d,d,pu*3,1-pu)}
+    }
+   }else{
+    const pe=el-1.25;
+    drawSprite(ctx,'inkblot',cx,cy,195,195,0.4,Math.max(0,1-pe/1.8)*0.85);
+    if(pe<0.32){const u=pe/0.32;drawSprite(ctx,'fuse',cx,cy,210*u,210*u,u*2,1-u)}
+    for(let i=0;i<8;i++){
+     const dur=0.95,ta=i*TAU/8+0.2,dist=125+(i%2)*28;
+     if(pe<dur){const u=pe/dur;drawSprite(ctx,'tentacle',cx+cos(ta)*dist*u,cy+sin(ta)*dist*0.72*u-4*u*(1-u)*85,54,54,pe*(10-(i%2)*20)+i)}
+    }
+    const GEMS=['#ff4270','#3dffa3','#57e0ff'];
+    for(let i=0;i<12;i++){
+     const u=Math.min(1,pe/0.7),a=i*TAU/12,r=28+(i%3)*22,arc=pe<0.7?4*u*(1-u)*58:0;
+     drawSprite(ctx,i%3===0?'gem':'coin',cx+cos(a)*r*u,cy+sin(a)*r*0.75*u-arc,19,19,pe*5,1,i%3===0?GEMS[(i/3)|0]:null);
+    }
+    for(let i=0;i<3;i++){
+     const u=Math.min(1,pe/0.8),a=i*TAU/3+0.8,arc=pe<0.8?4*u*(1-u)*64:0;
+     drawSprite(ctx,'chest',cx+cos(a)*54*u,cy+sin(a)*40*u-arc,34,34,0);
+    }
+    const cu=Math.min(1,pe/1.0);
+    const cyC=cy-24-4*cu*(1-cu)*70;
+    drawSprite(ctx,'shine',cx,cyC,48,48,t*3,0.75);
+    drawSprite(ctx,'crown',cx,cyC,40,40,(1-cu)*TAU,1);
+   }
+  }
+ }
+}
+
+// ============================================================================
+// BUILD CARDS & VISIBILITY-CULLED 60 FPS ANIMATION LOOP
+// ============================================================================
+const stages=[]; // { canvas, ctx, w, h, state, drawFn, visible }
+const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e};
+
+function mountCard(parent,{cls='',canvasCls='',cw=360,ch=190,badges=[],states=[],title,role,stats=[],kitHtml='',yarn,tactic,searchText,drawFn}){
+ const card=el('article','tcard '+cls);
+ card.dataset.search=(searchText+' '+title+' '+role+' '+yarn+' '+tactic).toLowerCase();
+ const sw=el('div','stage-wrap');
+ const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;cv.className='stage-canvas '+canvasCls;
+ const brow=el('div','badge-row',badges.map(([txt,bcls])=>`<span class="badge ${bcls}">${txt}</span>`).join(''));
+ sw.append(cv,brow);
+
+ const stObj={canvas:cv,ctx:cv.getContext('2d'),w:cw,h:ch,state:0,drawFn,visible:false};
+ if(states.length){
+  const sbar=el('div','state-bar');
+  states.forEach((lbl,idx)=>{
+   const b=el('button','st-btn'+(idx===0?' active':''),lbl);
+   b.onclick=()=>{
+    stObj.state=idx;
+    sbar.querySelectorAll('.st-btn').forEach((x,j)=>x.classList.toggle('active',j===idx));
+    if(paused)stObj.drawFn(stObj.ctx,stObj.w,stObj.h,stObj.state,animTime);
+   };
+   sbar.append(b);
+  });
+  sw.append(sbar);
+ }
+
+ const body=el('div','card-body');
+ body.append(el('div','title-row',`<h3>${title}</h3><span class="role">${role}</span>`));
+ if(stats.length)body.append(el('div','stats',stats.map(([k,v])=>`<span class="stat">${k}: <b>${v}</b></span>`).join('')));
+ if(kitHtml)body.append(el('div','kit-list',kitHtml));
+ body.append(el('p','yarn',yarn),el('div','tactic',tactic));
+
+ card.append(sw,body);
+ parent.append(card);
+ stages.push(stObj);
+ return stObj;
+}
+
+// Populate Hero Summary Pills
+$('heroPills').innerHTML=[
+ ['Levels Charted','1 Live + 2 In Charting'],
+ ['Captains','1 Playable + 4 In Charting'],
+ ['Hull Stages','4 Evolutions (LV 1–15)'],
+ ['Enemies & Bosses',Object.keys(window.TYPES).length+' Animated Species'],
+ ['Online Armada','Up to 20 Ships']
+].map(([k,v])=>`<span class="spill">${k}: <b>${v}</b></span>`).join('');
+
+// 1. Mount Levels
+LEVELS.forEach(l=>mountCard($('levelsGrid'),{
+ cls:l.live?'':'upcoming',canvasCls:'level-canvas',cw:420,ch:210,
+ badges:[[l.badge,l.live?'live':'next'],[l.time,'time']],
+ states:l.states,title:l.name,role:l.role,stats:l.stats,yarn:l.yarn,tactic:l.tactic,
+ searchText:'level realm map waterfall storm '+l.states.join(' '),
+ drawFn:(ctx,w,h,st,t)=>l.draw(ctx,w,h,st,t)
+}));
+
+// 2. Mount Captains + Rumors
+CAPTAINS.forEach(c=>mountCard($('captainsGrid'),{
+ cls:c.live?'':'upcoming',cw:360,ch:195,
+ badges:[[c.badge,c.live?'live':'next']],
+ states:c.states,title:c.name,role:c.role,stats:[],
+ kitHtml:`<div><b>Primary:</b> ${c.primary}</div><div><b>Perk:</b> ${c.perk}</div><div><b>SPACE Super:</b> ${c.superDesc}</div>`+(c.wildcard?`<div class="wild">${c.wildcard}</div>`:''),
+ yarn:c.yarn,tactic:c.tactic,
+ searchText:'captain hero super '+c.primary+' '+c.superDesc+' '+c.wildcard,
+ drawFn:(ctx,w,h,st,t)=>drawCaptainPortrait(ctx,w,h,c.id,st,t)
+}));
+
+RUMORS.forEach(([ico,name,desc])=>{
+ const r=el('div','rumor tcard-rumor',`<i>${ico}</i><div><b>${name}</b><span>${desc}</span></div>`);
+ r.dataset.search=('captain rumor unlockable '+name+' '+desc).toLowerCase();
+ $('rumorsGrid').append(r);
+});
+
+// 3. Mount Ships + 20 Crew Color Swatches
+CREW_COLORS.forEach((clr,i)=>{
+ const b=document.createElement('button');
+ b.className='swatch'+(i===0?' on':'');
+ b.style.background=clr;b.style.color=clr;
+ b.title='Crew Captain #'+(i+1)+' ('+clr+')';
+ b.onclick=()=>{
+  selectedCrewColor=clr;
+  $('crewSwatches').querySelectorAll('.swatch').forEach((x,j)=>x.classList.toggle('on',j===i));
+ };
+ $('crewSwatches').append(b);
+});
+
+SHIPS.forEach(s=>mountCard($('shipsGrid'),{
+ cw:320,ch:185,
+ badges:[['STAGE '+(s.stage+1),'live'],[s.unlock.split(' (')[0],'time']],
+ states:SHIP_STATES,title:s.name,role:'Hull Stage '+(s.stage+1),
+ stats:[['Base Hull',s.hp+' HP'],['Speed','176 u/s'],['Radius',s.rad+' u'],['Broadsides',s.guns]],
+ yarn:s.yarn,tactic:s.tactic+' <br><small style="opacity:.8">Unlock: '+s.unlock+'</small>',
+ searchText:'ship hull boat stage evolution wreck crown '+s.unlock,
+ drawFn:(ctx,w,h,st,t)=>drawShipStage(ctx,w,h,s.stage,st,t)
+}));
+
+// 4. Mount Arsenal
+ARSENAL.forEach(w=>mountCard($('weaponsGrid'),{
+ cw:320,ch:175,
+ badges:[[w.badge,'live']],
+ states:w.states,title:w.name,role:w.role,stats:w.stats,yarn:w.yarn,tactic:w.tactic,
+ searchText:'weapon upgrade passive arsenal '+w.badge,
+ drawFn:(ctx,cw,ch,st,t)=>w.draw(ctx,cw,ch,st,t)
+}));
+
+// 5. Mount Bestiary (pulling live stats straight from window.TYPES!)
+ENEMIES.forEach(e=>{
+ const [hp,sp,dmg,r,xp]=window.TYPES[e.type];
+ mountCard($('enemiesGrid'),{
+  cw:320,ch:180,
+  badges:[['LIVE FOE','live'],['ARRIVES '+e.arrive,'time']],
+  states:e.states,title:e.name,role:e.role,
+  stats:[['Base HP',hp],['Speed',sp+' u/s'],['Contact Dmg',dmg],['Drop',xp+' Gold']],
+  yarn:e.yarn,tactic:e.tactic,
+  searchText:'enemy bestiary creature '+e.type+' '+e.arrive,
+  drawFn:(ctx,w,h,st,t)=>drawEnemyCard(ctx,w,h,e,st,t)
+ });
+});
+
+// 6. Mount Bosses (pulling live stats straight from window.TYPES!)
+BOSS_LIST.forEach(b=>{
+ const [hp,sp,dmg,r,xp]=window.TYPES[b.type];
+ mountCard($('bossesGrid'),{
+  cls:'boss-card',canvasCls:'boss-canvas',cw:420,ch:250,
+  badges:[[b.type==='kraken'?'FINAL BOSS':'MINI-BOSS','live'],[b.arrive,'time']],
+  states:b.states,title:b.name,role:b.role,
+  stats:[['Base HP',hp+' (×Crew)'],['Speed',sp+' u/s'],['Attack Dmg',dmg],['Bounty',xp+'+ Gold']],
+  yarn:b.yarn,tactic:b.tactic,
+  searchText:'boss miniboss leviathan '+b.type+' '+b.arrive,
+  drawFn:(ctx,w,h,st,t)=>drawBossCard(ctx,w,h,b,st,t)
+ });
+});
+
+// Visibility observer so off-screen canvases cost 0% CPU
+const io=new IntersectionObserver(entries=>{
+ for(const en of entries){
+  const st=stages.find(s=>s.canvas===en.target);
+  if(st)st.visible=en.isIntersecting;
+ }
+},{rootMargin:'120px'});
+
+let animTime=0,lastNow=performance.now(),paused=false,slow=false;
+for(const s of stages){
+ s.drawFn(s.ctx,s.w,s.h,s.state,0);
+ io.observe(s.canvas);
+}
+
+function tick(now){
+ const dt=Math.min(0.05,(now-lastNow)/1000);lastNow=now;
+ if(!paused){
+  animTime+=dt*(slow?0.35:1);
+  for(let i=0;i<stages.length;i++){
+   const s=stages[i];
+   if(s.visible)s.drawFn(s.ctx,s.w,s.h,s.state,animTime);
+  }
+ }
+ requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+// Controls: Slow-Mo, Pause, and Live Search Filter
+$('slowBtn').onclick=()=>{slow=!slow;$('slowBtn').classList.toggle('on',slow)};
+$('pauseBtn').onclick=()=>{
+ paused=!paused;
+ $('pauseBtn').classList.toggle('on',paused);
+ $('pauseBtn').textContent=paused?'▶ Play':'⏸ Pause';
+};
+$('search').oninput=e=>{
+ const q=e.target.value.trim().toLowerCase();
+ let shown=0;
+ document.querySelectorAll('.tcard, .tcard-rumor').forEach(c=>{
+  const ok=!q||c.dataset.search.includes(q);
+  c.style.display=ok?'':'none';
+  if(ok)shown++;
+ });
+ document.querySelectorAll('main > section').forEach(sec=>{
+  const any=[...sec.querySelectorAll('.tcard, .tcard-rumor')].some(c=>c.style.display!=='none');
+  sec.style.display=any?'':'none';
+ });
+ $('emptyMsg').style.display=shown?'none':'block';
+};
+})();
+</script>
+</body>
+</html>

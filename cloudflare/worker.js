@@ -193,7 +193,7 @@ const WORDS = (
 ).toUpperCase().split(/\s+/);
 
 const BANNED = new Set([
-  'INDEX','IDIOT','LOSER','DUMMY','SUCKS','NEGRO','SPERM','PUBIC','VULVA','SEMEN','VOMIT','POOPS',
+  'INDEX','TOME','IDIOT','LOSER','DUMMY','SUCKS','NEGRO','SPERM','PUBIC','VULVA','SEMEN','VOMIT','POOPS',
   'PORNO','BOOBS','BUTTS','CRAPS','DAMNS','HELLS','PISSY','SLUTS','WHORE','QUEER','GYPSY','FAIRY',
   'SISSY','WENCH','MAFIA','DEVIL','SATYR','ORGAN','LOINS','TEATS','UDDER','UNWED','OBESE','FECAL',
   'SLAVE','SQUAW','LYNCH','SICKO','WACKO','LOONY','TRAMP','STRIP','THONG','DRUNK','CRACK','FRAUD',
@@ -303,8 +303,13 @@ export default {
       return stub.fetch(new Request(forward.toString(), req));
     }
 
+    // Mariner's Tome compendium page (/tome)
+    if (/^\/tome\/?$/i.test(url.pathname) && env.ASSETS) {
+      return env.ASSETS.fetch(new Request(new URL('/tome.html', req.url), req));
+    }
+
     // Short invite links like https://kraken.barrand.app/SHARK serve index.html
-    if (/^\/(?!index\/?$)[A-Za-z0-9]{4,5}\/?$/i.test(url.pathname) && env.ASSETS) {
+    if (/^\/(?!index\/?$|tome\/?$)[A-Za-z0-9]{4,5}\/?$/i.test(url.pathname) && env.ASSETS) {
       return env.ASSETS.fetch(new Request(new URL('/index.html', req.url), req));
     }
 

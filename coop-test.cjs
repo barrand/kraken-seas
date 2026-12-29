@@ -9,7 +9,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));async function until(f,what,ms=6
  class Client{constructor(name,token){this.got=[];this.seq=0;this.bytes=0;this.ws=new WebSocket('ws://127.0.0.1:'+port+'/sea');this.ws.binaryType='arraybuffer';this.ws.onopen=()=>this.send({type:'join',name,token,primary:'harpoon',w:1280,h:720});this.ws.onmessage=e=>{if(typeof e.data==='string')this.got.push(JSON.parse(e.data));else{this.world=decodeWorld(e.data);this.bytes+=e.data.byteLength}}}
   send(o){this.ws.send(JSON.stringify(o))}last(t){return this.got.filter(m=>m.type===t).at(-1)}sail(x,y,s=false){this.ws.send(encodeInput(++this.seq,x,y,s))}}
  try{
-  for(const p of ['/','/sim.js','/coop.js','/net.js','/room.js','/rtc.js'])assert.equal((await get(p)).statusCode,200,p);
+  for(const p of ['/','/tome','/sim.js','/coop.js','/net.js','/room.js','/rtc.js'])assert.equal((await get(p)).statusCode,200,p);
   for(const p of ['/package.json','/.git/config','/server.cjs','/wrangler.toml','/cloudflare/worker.js','/..%2fpackage.json','/balance-reports/'])assert.equal((await get(p)).statusCode,404,p+' must not be served');
   const foreign=await new Promise(r=>{const s=net.connect(port,'127.0.0.1',()=>s.write('GET /sea HTTP/1.1\r\nHost: 127.0.0.1:'+port+'\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: AAAAAAAAAAAAAAAAAAAAAA==\r\nOrigin: http://elsewhere.example\r\n\r\n'));s.on('data',d=>r(String(d)))});assert.match(foreign,/^HTTP\/1.1 403/,'other web pages cannot join');
   const a=new Client('Ann<b>');await until(()=>a.last('seat'),'first join');assert.equal(room.seats[0].name,'Annb');a.send({type:'start'});await wait(60);assert.equal(room.state,'lobby','one captain cannot sail alone');

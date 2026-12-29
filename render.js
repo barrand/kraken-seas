@@ -592,5 +592,5 @@ ship(p,s,Q,P,k,m,many,time,winEl){
  Q('ship'+p.stage+'_'+(k%4),p.x,p.y+sin(t*4)-hop,sz,sz,a+Math.PI/2+wiggle,1,p.hit?.6:1,p.hit?.6:1)
 }
 }
-g.Renderer=Renderer;})(globalThis);
+g.Renderer=Renderer;g.seaAtlas={atlas,cells};})(globalThis);
 
