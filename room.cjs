@@ -2,7 +2,7 @@
 // One sea for a crew of two or three. The room owns the simulation; browsers send inputs and draw what they are sent.
 const {randomBytes,randomInt}=require('node:crypto'),{performance}=require('node:perf_hooks');
 const {Sim,CREW_BALANCE,PRIMARY}=require('./sim.js'),{NET,encodeWorld,decodeInput}=require('./net.js');
-const DT=1/NET.tickRate,GRACE=8000,SHARED=new Set(['boss','bossKilled','down','rescued']);
+const DT=1/NET.tickRate,GRACE=8000,SHARED=new Set(['boss','bossKilled','miniBoss','miniBossKilled','down','rescued']);
 const cleanName=v=>String(v??'').replace(/[\p{C}<>&"]/gu,'').trim().slice(0,14);
 const size=(v,d)=>Number.isFinite(v)?Math.max(400,Math.min(2200,v)):d;
 class Room{
@@ -43,7 +43,7 @@ class Room{
   if(seat.queue.length>8){const cut=seat.queue.splice(0,seat.queue.length-3);seat.ack=cut.at(-1).seq;if(cut.some(c=>c.super))seat.queue[0].super=true}}
  loop(){const now=performance.now(),dt=(now-this.last)/1000;this.last=now;if(this.state!=='playing')return;this.acc=Math.min(.25,this.acc+dt);while(this.acc>=DT&&this.state==='playing'){this.acc-=DT;this.tick()}}
  tick(){const s=this.sim;
-  const inputs=this.seats.map(q=>{const next=q.queue.shift();if(next){q.ack=next.seq;q.now=next;q.starved=0;return next}if(++q.starved>18)q.now={x:0,y:0};return{x:q.now.x,y:q.now.y,super:false}});
+  const inputs=this.seats.map(q=>{const next=q.queue.shift();if(next){q.ack=next.seq;q.now=next;q.starved=0;return{...next,viewW:q.w,viewH:q.h}}if(++q.starved>18)q.now={x:0,y:0};return{x:q.now.x,y:q.now.y,super:false,viewW:q.w,viewH:q.h}});
   s.step(DT,inputs);if(s.effects.length){this.fx.push(...s.effects);s.effects=[]}if(s.events.length){this.news.push(...s.events);s.events=[]}
   const done=s.status!=='playing';if(s.tick%NET.sendEvery&&!done)return;
   for(const q of this.seats){if(!q.conn)continue;const hw=q.w/2,hh=q.h/2,p=s.players[q.i];

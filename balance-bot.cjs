@@ -1,5 +1,5 @@
 'use strict';
-const {Sim}=require('./sim.js');
+const {Sim,WORLD_RADIUS}=require('./sim.js');
 const LIMIT=1200; // a simulated run that has not sunk the Kraken after 20 minutes counts as a loss
 const DT=1/60, VIEW_W=1280, VIEW_H=720;
 const DIRS=Array.from({length:8},(_,i)=>({x:Math.round(Math.cos(i*Math.PI/4)),y:Math.round(Math.sin(i*Math.PI/4))})).concat({x:0,y:0});
@@ -51,7 +51,8 @@ class Bot{
   let gx=0,gy=0,best=-Infinity;
   for(const c of s.loot){const dx=c.x-p.x,dy=c.y-p.y,d2=dx*dx+dy*dy;if(d2>Math.min(q.awareness+70,VIEW_H/2)**2)continue;const d=Math.sqrt(d2)||1;if(d<p.magnet*.65&&!c.heal)continue;const score=(c.heal? (1-p.hp/p.maxHp)*240:25+Math.min(c.value,10)*9)/(32+d);if(score>best){best=score;gx=dx/d;gy=dy/d}}
   if(best===-Infinity){let nearest=threats.reduce((a,b)=>!a||b.d<a.d?b:a,null);if(nearest&&nearest.d>150){gx=nearest.dx/nearest.d*.55;gy=nearest.dy/nearest.d*.55}else{this.wander+=(r()-.5)*.6;gx=Math.cos(this.wander)*.65;gy=Math.sin(this.wander)*.65}}
-  if(s.t>=540){const boss=s.enemies.find(e=>e.type==='kraken');if(boss){const dx=boss.x-p.x,dy=boss.y-p.y,d=Math.hypot(dx,dy)||1;if(d>240){gx=dx/d;gy=dy/d}}} // the Kraken has to be sunk to win
+  const bossGoal=s.enemies.find(e=>e.type==='kraken'&&!e.dead)||s.enemies.find(e=>(e.type==='flagship'||e.type==='hermit')&&!e.dead);
+  if(bossGoal){const dx=bossGoal.x-p.x,dy=bossGoal.y-p.y,d=Math.hypot(dx,dy)||1;if(d>240){gx=dx/d;gy=dy/d}} // close in on mini-bosses and the Kraken
   const crew=s.crewGoal?.();if(crew){gx=crew.x;gy=crew.y} // co-op only: rescue a wreck or rejoin the crew
   let preferred=DIRS[8],bestScore=-Infinity;const travel=176*p.speed*q.look;
   const localIslands=s.obstacles.filter(a=>Math.abs(a.x-p.x)<a.r+travel+50&&Math.abs(a.y-p.y)<a.r+travel+50);
@@ -60,11 +61,12 @@ class Bot{
     const ex=e.x-dx/d*e.speed*q.look*.65,ey=e.y-dy/d*e.speed*q.look*.65;
     const end=Math.hypot(ex-px,ey-py),mid=Math.hypot(e.x-dx/d*e.speed*q.look*.3-(p.x+ux*travel*.5),e.y-dy/d*e.speed*q.look*.3-(p.y+uy*travel*.5));
     const clearance=Math.min(end,mid)-e.r-s.radius;
-    risk+=Math.max(0,1-clearance/85)**2*(e.type==='kraken'?2:1);
+    risk+=Math.max(0,1-clearance/85)**2*(e.type==='kraken'||e.type==='hermit'||e.type==='flagship'?2:1);
     if(e.warn&&e.type==='kraken'&&Math.hypot(px-e.tx,py-e.ty)<95)risk+=4;
+    if((e.warn||e.charge>0)&&e.type==='hermit'&&Math.hypot(px-(e.x+e.cx*95),py-(e.y+e.cy*95))<95)risk+=3.5;
    }
    let obstacleRisk=0;for(const a of localIslands){const ax=a.x-p.x,ay=a.y-p.y,along=Math.max(0,Math.min(travel,ax*ux+ay*uy)),d=Math.hypot(ax-ux*along,ay-uy*along);if(d<a.r+s.radius+10)obstacleRisk+=Math.max(0,1-(d-a.r-s.radius)/30)}
-   if(Math.abs(px)>2415||Math.abs(py)>2415)obstacleRisk+=2;
+   if(Math.hypot(px,py)>WORLD_RADIUS-60)obstacleRisk+=2;
    let score=(ux*gx+uy*gy)*1.4-q.safety*risk-1.8*obstacleRisk+(dir.x===this.input.x&&dir.y===this.input.y?.10:0)+(r()-.5)*.10;
    if(!dir.x&&!dir.y)score-=this.stuck>1?.9:.25;if(score>bestScore){bestScore=score;preferred=dir}
   }

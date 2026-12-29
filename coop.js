@@ -37,7 +37,8 @@ class Coop{
   const t=Math.min(now+this.clock-NET.delay,this.snaps.at(-1).t);while(this.snaps.length>2&&this.snaps[1].t<=t)this.snaps.shift();
   const a=this.snaps[0],b=this.snaps[1]||a,u=b===a?0:Math.max(0,Math.min(1,(t-a.t)/(b.t-a.t))),latest=this.snaps.at(-1);v.t=Math.max(v.t,Math.min(t,b.t));
   const mix=k=>a[k].map(e=>{const n=b[k+'By'].get(e.id);return n?{...e,x:lerp(e.x,n.x,u),y:lerp(e.y,n.y,u),angle:e.angle===undefined?0:arc(e.angle,n.angle,u)}:e});
-  v.enemies=mix('enemies');for(const e of v.enemies){e.r=TYPES[e.type][3];e.phase=e.id*2.399963%TAU;if(e.type==='kraken'){e.hp=latest.boss;e.maxHp=1}}
+  v.enemies=mix('enemies');const tracked=v.enemies.find(e=>e.type==='kraken')||v.enemies.find(e=>e.type==='flagship'||e.type==='hermit');
+  for(const e of v.enemies){e.r=TYPES[e.type][3];e.phase=e.id*2.399963%TAU;if(tracked&&e.type===tracked.type){e.hp=latest.boss;e.maxHp=1}}
   v.shots=mix('shots');for(const e of v.shots){e.vx=Math.cos(e.angle);e.vy=Math.sin(e.angle)}
   v.loot=mix('loot');for(const e of v.loot)e.phase=e.id*2.399963%TAU;v.mines=mix('mines');
   v.players.forEach((p,i)=>{const n=latest.players[i],s=p===v.p?n:a.players[i],e=b.players[i];Object.assign(p,{dead:s.dead,gone:n.gone,stage:s.stage,hit:s.hit?.1:0,safe:s.safe?1:0,rescue:n.rescue*RESCUE.time,savior:n.savior,hull:n.hull,choosing:n.choosing});
@@ -45,7 +46,7 @@ class Coop{
   const fade=Math.exp(-dt*12);this.ox*=fade;this.oy*=fade;v.p.x=me.x+this.ox;v.p.y=me.y+this.oy;v.p.angle=me.angle;
   for(const e of v.effects)e.life-=dt;v.effects=v.effects.filter(e=>e.life>0);while(this.queue.length&&this.queue[0].t<=v.t+DT){const m=this.queue.shift();if(v.effects.length<350)v.effects.push(...m.f);for(const e of m.e)this.event(e)}
   this.drawHud();return v}
- event(e){const mine=e.player===this.view.p.i,name=this.crew[e.player]?.name;if(mine||e.type==='boss')this.ui.event(e);if(e.type==='bossKilled')this.ui.event(e);if(e.type==='down'&&!mine){this.ui.notify(name.toUpperCase()+' IS SUNK · FOLLOW THE RED ARROW');this.ui.sound('hurt')}if(e.type==='rescued'){this.ui.notify(mine?'BACK AFLOAT':name.toUpperCase()+' IS BACK AFLOAT');this.ui.sound('level')}}
+ event(e){const mine=e.player===this.view.p.i,name=this.crew[e.player]?.name;if(mine||['boss','bossKilled','miniBoss','miniBossKilled'].includes(e.type))this.ui.event(e);if(e.type==='down'&&!mine){this.ui.notify(name.toUpperCase()+' IS SUNK · FOLLOW THE RED ARROW');this.ui.sound('hurt')}if(e.type==='rescued'){this.ui.notify(mine?'BACK AFLOAT':name.toUpperCase()+' IS BACK AFLOAT');this.ui.sound('level')}}
  // Upgrade cards sit at the bottom of the screen; the sea does not stop for them.
  cards(list){const key=(list||[]).map(o=>o.id+o.rank).join()+(list?this.view.p.level:'');if(key===this.cardKey)return;this.cardKey=key;const box=$('cards');box.replaceChildren();if(!list)return;
   list.forEach((o,i)=>{const b=el('button','card');b.innerHTML=(g.seaIcons[o.icon]||'');const d=el('div');d.append(el('b','',o.name),el('span','',o.desc));b.append(el('kbd','',String(i+1)),d);b.onclick=()=>this.choose(i);box.append(b)})}

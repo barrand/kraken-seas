@@ -1,12 +1,12 @@
 // Wire format shared by the server and the browser. World snapshots are binary; lobby, HUD and events are JSON text.
 (function(g){'use strict';
-const KINDS=['fish','shark','skiff','crab','ghost','kraken'],SHOTS=['flintlock','harpoon','broadside'],TAU=Math.PI*2,POS=8;
+const KINDS=['fish','shark','skiff','crab','ghost','kraken','puffer','hermit','manta','eel','flagship'],SHOTS=['flintlock','harpoon','broadside'],TAU=Math.PI*2,POS=4;
 const NET={tickRate:60,sendEvery:2,delay:.08,maxCrew:3,port:8080};
 const pos=v=>Math.max(-32768,Math.min(32767,Math.round(v*POS))),turn=a=>Math.round((((a%TAU)+TAU)%TAU)/TAU*256)&255,unit=v=>Math.max(0,Math.min(255,Math.round(v*255)));
 // Everything within the given half-size of ship `me`, plus every ship in the crew and the Kraken (their arrows need them at any distance).
 function encodeWorld(s,me,ack,halfW,halfH){
  const p=s.players[me],near=(o,m)=>Math.abs(o.x-p.x)<halfW+m&&Math.abs(o.y-p.y)<halfH+m;
- const boss=s.enemies.find(e=>e.type==='kraken'&&!e.dead),enemies=s.enemies.filter(e=>!e.dead&&(e===boss||near(e,60))),shots=s.shots.filter(o=>near(o,60)),loot=s.loot.filter(o=>near(o,30)),mines=s.mines.filter(o=>near(o,30));
+ const boss=s.enemies.find(e=>e.type==='kraken'&&!e.dead)||s.enemies.find(e=>(e.type==='flagship'||e.type==='hermit')&&!e.dead),enemies=s.enemies.filter(e=>!e.dead&&(e===boss||near(e,60))),shots=s.shots.filter(o=>near(o,60)),loot=s.loot.filter(o=>near(o,30)),mines=s.mines.filter(o=>near(o,30));
  const b=new DataView(new ArrayBuffer(30+s.players.length*16+10+enemies.length*8+shots.length*8+loot.length*7+mines.length*6));let o=0;
  const u8=v=>{b.setUint8(o,v);o++},u16=v=>{b.setUint16(o,v&65535);o+=2},i16=v=>{b.setInt16(o,v);o+=2},f32=v=>{b.setFloat32(o,v);o+=4};
  u8(1);b.setUint32(o,s.tick);o+=4;f32(s.t);u16(ack);u8(me);u8(s.players.length);
