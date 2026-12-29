@@ -1,19 +1,22 @@
 'use strict';
 // End-to-end checks of the co-op server with real sockets: joining, sailing, rescue, reconnecting, and what it refuses.
 const assert=require('node:assert/strict'),http=require('node:http'),net=require('node:net');
-const {RESCUE}=require('./sim.js'),{decodeWorld,encodeWorld,encodeInput}=require('./net.js'),{createServer}=require('./server.cjs');
+const {RESCUE}=require('./sim.js'),{NET,decodeWorld,encodeWorld,encodeInput}=require('./net.js'),{createServer}=require('./server.cjs');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));async function until(f,what,ms=6000){const end=Date.now()+ms;while(Date.now()<end){const v=f();if(v)return v;await wait(10)}throw Error('Timed out: '+what)}
 (async()=>{
- const game=createServer({seed:42});await new Promise(r=>game.server.listen(0,'127.0.0.1',r));const port=game.server.address().port,room=game.room,get=(p,o={})=>new Promise((r,j)=>http.get({port,path:p,...o},x=>{x.resume();r(x)}).on('error',j));
+ assert.equal(NET.maxCrew,20,'default max crew is 20');
+ const game=createServer({seed:42,maxCrew:3});await new Promise(r=>game.server.listen(0,'127.0.0.1',r));const port=game.server.address().port,room=game.room,get=(p,o={})=>new Promise((r,j)=>http.get({port,path:p,...o},x=>{x.resume();r(x)}).on('error',j));
  class Client{constructor(name,token){this.got=[];this.seq=0;this.bytes=0;this.ws=new WebSocket('ws://127.0.0.1:'+port+'/sea');this.ws.binaryType='arraybuffer';this.ws.onopen=()=>this.send({type:'join',name,token,primary:'harpoon',w:1280,h:720});this.ws.onmessage=e=>{if(typeof e.data==='string')this.got.push(JSON.parse(e.data));else{this.world=decodeWorld(e.data);this.bytes+=e.data.byteLength}}}
   send(o){this.ws.send(JSON.stringify(o))}last(t){return this.got.filter(m=>m.type===t).at(-1)}sail(x,y,s=false){this.ws.send(encodeInput(++this.seq,x,y,s))}}
  try{
-  for(const p of ['/','/sim.js','/coop.js','/net.js'])assert.equal((await get(p)).statusCode,200,p);
-  for(const p of ['/package.json','/.git/config','/server.cjs','/..%2fpackage.json','/balance-reports/'])assert.equal((await get(p)).statusCode,404,p+' must not be served');
+  for(const p of ['/','/sim.js','/coop.js','/net.js','/room.js','/rtc.js'])assert.equal((await get(p)).statusCode,200,p);
+  for(const p of ['/package.json','/.git/config','/server.cjs','/wrangler.toml','/cloudflare/worker.js','/..%2fpackage.json','/balance-reports/'])assert.equal((await get(p)).statusCode,404,p+' must not be served');
   const foreign=await new Promise(r=>{const s=net.connect(port,'127.0.0.1',()=>s.write('GET /sea HTTP/1.1\r\nHost: 127.0.0.1:'+port+'\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: AAAAAAAAAAAAAAAAAAAAAA==\r\nOrigin: http://elsewhere.example\r\n\r\n'));s.on('data',d=>r(String(d)))});assert.match(foreign,/^HTTP\/1.1 403/,'other web pages cannot join');
   const a=new Client('Ann<b>');await until(()=>a.last('seat'),'first join');assert.equal(room.seats[0].name,'Annb');a.send({type:'start'});await wait(60);assert.equal(room.state,'lobby','one captain cannot sail alone');
   const b=new Client('Bo');await until(()=>a.last('lobby').crew.length===2,'second join');const c=new Client(''),d=new Client('Dee');await until(()=>c.last('busy')||d.last('busy'),'the fourth captain is turned away');const third=c.last('busy')?d:c;third.send({type:'leave'});await until(()=>room.seats.length===2,'leaving frees the seat');
+  b.send({type:'name',name:'Blackbeard<b>'});await until(()=>room.seats[1].name==='Blackbeardb'&&a.last('lobby')?.crew[1]?.name==='Blackbeardb','live captain rename in lobby');
   b.send({type:'weapon',primary:'flintlock'});b.send({type:'weapon',primary:'__proto__'});await until(()=>room.seats[1].primary==='flintlock','weapon choice');a.send({type:'start'});await until(()=>a.world&&b.world,'both receive the sea');
+  b.send({type:'name',name:'Mutiny'});await wait(40);assert.equal(room.seats[1].name,'Blackbeardb','cannot rename mid-voyage');
   const s=room.sim;assert.equal(s.players.length,2);assert.equal(a.last('start').seat,0);assert.equal(b.last('start').seat,1);assert.deepEqual(a.last('start').obstacles,s.obstacles);
   s.obstacles.length=0;const calm=setInterval(()=>{s.enemies=s.enemies.filter(e=>e.keep);for(const p of s.players){p.spawn=-1e9;p.shot=9}},5);
   const x0=s.p.x,y1=s.players[1].y;for(let i=0;i<60;i++){a.sail(1,0);await wait(16)}await until(()=>a.world.ack===a.seq,'inputs acknowledged');assert(s.p.x>x0+100,'input moves the right ship');assert(Math.abs(s.players[1].y-y1)<1,'and only that ship');await wait(500);const still=s.p.x;await wait(200);assert(Math.abs(s.p.x-still)<1,'a silent client stops instead of sailing on');
@@ -29,5 +32,27 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));async function until(f,what,ms=6
   a.ws.send(new Uint8Array(5000));await until(()=>!room.seats[0].conn,'an oversized message is cut off');
   console.log('Co-op server: serving, joining, input, upgrades, rescue, reconnect, end of run, refusals: passed ('+size+' bytes for a 650-enemy screen)');
  }finally{await game.close()}
+ // 20-captain armada test: default maxCrew=20, hostOnly start/harbor authority, 21st captain rejection, offline flag & reconnect.
+ const armada=createServer({seed:99,hostOnly:true,grace:15000});await new Promise(r=>armada.server.listen(0,'127.0.0.1',r));
+ const aport=armada.server.address().port;
+ class FleetClient{constructor(name,token){this.got=[];this.seq=0;this.ws=new WebSocket('ws://127.0.0.1:'+aport+'/sea');this.ws.binaryType='arraybuffer';this.ws.onopen=()=>this.send({type:'join',name,token,primary:'flintlock',w:1280,h:720});this.ws.onmessage=e=>{if(typeof e.data==='string')this.got.push(JSON.parse(e.data));else this.world=decodeWorld(e.data)}}send(o){this.ws.send(JSON.stringify(o))}last(t){return this.got.filter(m=>m.type===t).at(-1)}close(){this.ws.close()}}
+ try{
+  const ships=[];
+  for(let i=0;i<20;i++){const c=new FleetClient('Cap'+(i+1));ships.push(c);await until(()=>c.last('welcome'),'join '+(i+1))}
+  await until(()=>ships[0].last('lobby')?.crew.length===20,'all 20 in lobby');
+  const extra=new FleetClient('Cap21');await until(()=>extra.last('busy'),'21st captain turned away');extra.close();
+  ships[5].send({type:'start'});await wait(60);assert.equal(armada.room.state,'lobby','non-host cannot start hostOnly room');
+  ships[0].send({type:'start'});await until(()=>ships.every(c=>c.world),'all 20 receive world snapshots');
+  assert.equal(armada.room.sim.players.length,20);
+  const tok7=ships[7].last('welcome').token;ships[7].close();
+  await until(()=>ships[0].world?.players[7]?.offline,'dropped captain marked offline while in grace window');
+  const back7=new FleetClient('Cap8',tok7);ships[7]=back7;
+  await until(()=>back7.world&&!ships[0].world?.players[7]?.offline,'reconnected captain clears offline flag');
+  for(let i=0;i<500;i++)armada.room.sim.addEnemy('shark',armada.room.sim.p.x+(i%25-12)*40,armada.room.sim.p.y+(Math.floor(i/25)-10)*28);
+  const snap20=encodeWorld(armada.room.sim,0,0,720,440).byteLength;
+  assert(snap20<9500,'20-ship crowded snapshot stays compact: '+snap20);
+  for(const c of ships)c.close();
+  console.log('20-captain armada: 20 joins, 21st refused, hostOnly authority, offline badge & reconnect, '+snap20+'B snapshot: passed');
+ }finally{await armada.close()}
  process.exit(0);
 })().catch(e=>{console.error(e);process.exit(1)});

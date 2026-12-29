@@ -1,1 +1,4 @@
 balance-reports/
+cloudflare/public/
+.wrangler/
+.dev.vars*

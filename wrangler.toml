@@ -1,0 +1,32 @@
+name = "kraken-seas"
+account_id = "8b25cdee10fcb4adf39e1ea62a267426"
+main = "cloudflare/worker.js"
+compatibility_date = "2025-02-01"
+
+routes = [
+  { pattern = "kraken.barrand.app", custom_domain = true }
+]
+
+[vars]
+TURN_KEY_ID = "735c8550d51366fd3a3875080638b731"
+
+[assets]
+directory = "./cloudflare/public"
+binding = "ASSETS"
+run_worker_first = ["/signal", "/ice"]
+
+[durable_objects]
+bindings = [
+  { name = "SIGNAL_ROOMS", class_name = "SeaSignalRoom" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SeaSignalRoom"]
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
+

@@ -13,6 +13,8 @@
     "test:balance": "node balance-test.cjs",
     "bench:mp": "node mp-bench.cjs",
     "test:coop": "node coop-test.cjs",
-    "balance:coop": "node coop-lab.cjs"
+    "balance:coop": "node coop-lab.cjs",
+    "cf:stage": "node cloudflare/stage.cjs",
+    "cf:deploy": "npm run cf:stage && npx --yes wrangler deploy"
   }
 }
