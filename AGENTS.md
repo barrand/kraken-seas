@@ -22,6 +22,19 @@ Kraken Seas is a browser game in plain JavaScript, HTML and WebGL 1. It has no d
 - Do not commit or push unless asked.
 
 ## Pixel Art & Avoiding Mixels
-- **Never hand-code character portraits out of JS primitives** (`fillRect`/`ellipse` blocks). Generate character art (e.g. via `image-generator` on a flat solid background, 3/4 pose, no text/frames) and quantize it into indexed sprites.
-- **Lock to one virtual pixel grid**: render the entire scene (background, characters, enemies, rotated sprites, FX) onto a single low-res buffer (e.g. `184×104` for 16-bit SNES density) upscaled with `image-rendering: pixelated` so every element shares the exact same pixel size.
-- **Keep edges crisp & proportional**: strip background via flood-fill, downsample without soft anti-aliasing, quantize to a limited palette (~30 colors) with a uniform `1-virtual-pixel` `#071932` outline, and avoid mixing different sprite scales or per-sprite fractional scaling on the same canvas.
+One screen, card or icon uses one pixel size, and every art pixel covers a whole number of screen pixels. The grid depends on where the art is shown:
+
+| Where | Grid | Code |
+| --- | --- | --- |
+| Gameplay (pixel mode, the default) | about 640×360; 1 art pixel = 2 world units | `resizePixel()` in `render.js` |
+| Tome cards | same sprites and scale as gameplay; small creatures zoom the whole card | `fitCard()` in `tome.html` |
+| Captain portraits | sprite about 95×97, like Shella (the reference); up to 126 rows tall, where the card may crop the bottom. All five share one pixel size, picked to fit 97 rows | `PORTRAITS`, `fitCard()` in `tome.html` |
+| Menu and weapon icons | 20×20; the title Kraken is 40×40 | `icon()` in `render.js`, `artSizes()` in `game.js` |
+
+- **Never stretch or rotate a finished sprite.** Draw it at its final size in `bakeMini()`: `add()` bakes every facing of ships and creatures, `family()` bakes a set of fixed sizes for effects and islands, and the nearest one is used. Only deliberate swelling, sinking and oversized victory effects may scale.
+- **Keep edges crisp**: flat colors, no soft anti-aliasing, and a one-pixel `#071932` outline on ships, creatures, icons and objects. Water, light and fire effects have no outline; fade them with dithering or a few flat opacity steps.
+- **Snap to the grid**: tile sizes are even numbers, and sprite centers and the camera land on whole art pixels.
+- **Sprite sheet**: sprites share a 2048×4096 texture that is nearly full. If `Sprite sheet is full` is thrown, use fewer facings, frames or sizes; do not shrink the art.
+- **The tome reuses the game's sprites** through `mini.pick()`. Do not draw separate copies for it.
+- **Classic view** (P key) keeps the old 128×128 cells on purpose. Do not mix them into pixel mode.
+- **Never hand-code character portraits out of JS primitives** (`fillRect`/`ellipse` blocks). Generate the art (e.g. via `image-generator`: flat solid background, 3/4 pose, no text or frames), flood-fill the background away, downsample without smoothing, and quantize to 30–40 colors with the `#071932` outline. If the generated picture already has a pixel grid, find its exact pitch and read one color per cell instead of resizing.
