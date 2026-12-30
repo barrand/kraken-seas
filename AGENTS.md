@@ -20,3 +20,8 @@ Kraken Seas is a browser game in plain JavaScript, HTML and WebGL 1. It has no d
 - Run `npm test` after every change. Also run `npm run test:coop` for co-op changes and `npm run balance:quick` for difficulty or weapon changes.
 - Deploy to `kraken.barrand.app` with `npm run cf:deploy` (stages assets first, then runs `wrangler deploy`). Never modify other `barrand.app` DNS records or Workers (such as `sos.barrand.app` or `stage.sos.barrand.app`).
 - Do not commit or push unless asked.
+
+## Pixel Art & Avoiding Mixels
+- **Never hand-code character portraits out of JS primitives** (`fillRect`/`ellipse` blocks). Generate character art (e.g. via `image-generator` on a flat solid background, 3/4 pose, no text/frames) and quantize it into indexed sprites.
+- **Lock to one virtual pixel grid**: render the entire scene (background, characters, enemies, rotated sprites, FX) onto a single low-res buffer (e.g. `184×104` for 16-bit SNES density) upscaled with `image-rendering: pixelated` so every element shares the exact same pixel size.
+- **Keep edges crisp & proportional**: strip background via flood-fill, downsample without soft anti-aliasing, quantize to a limited palette (~30 colors) with a uniform `1-virtual-pixel` `#071932` outline, and avoid mixing different sprite scales or per-sprite fractional scaling on the same canvas.
