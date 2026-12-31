@@ -749,6 +749,51 @@ function*paintRim(cx,cy,ring){
  }
  return img
 }
+// ---- Hidden sights in Level 1: a man in stripes, a church, a pacing T-rex and two divers. Scenery only; the sim knows nothing of them.
+const EGG_INK={'#':'#071932',B:'#b8793a',D:'#8a4f28',L:'#ecc98c',W:'#ffffff',K:'#071932',R:'#d8382f',r:'#a32a2c',S:'#f3b987',s:'#c98455',H:'#6b3a22',Y:'#ffc64a',P:'#3a5fa8',p:'#294680',C:'#fff1d6',c:'#dcc3a0',G:'#ffd873',O:'#c9572f',o:'#96391f',T:'#a5662f',t:'#6e3f22'}
+const REX=['....................BBBBBBBB......','...................BBBBBBBBBBB....','...................BBWKBBBBBBBB...','...................BBWWBBBBBBBBB..','...................BBBBBBBBBBBBB..','...................BBBBBBWBWBWBW..','..................BBBBBRRRRRRRR...','..................BBBBLWRWRWRW....','.................BBBBBLLLLLLL.....','................BDBBBBB...........','D..............BBDBBBLL...........','BB............BBBBDBBLL...........','BBB..........BDBBBBBBLLBBB........','.BBB.......BBBDBBBBBBLL..B........','.BBBBB...BBBBBBDBBBBBLL...........','..BBBBBBBBDBBBBBBBBBLLL...........','...BBBBBBBBDBBBBBBBBLL............','.....BBBBBBBBBBBBBBLLL............','........BBBBBBBBBBBLL.............','..........BBBBBBBBBB..............']
+const MAN=['...R.....','..RRR....','..WWW....','..RRRR...','..HSSS...','..KWKW...','..SSSS...','...SS....','..RRRR...','.WWWWWW..','.RRRRRR..','.SWWWWS..','.SRRRRS..','..PPPP...','..P..P...','..P..P...','..p..p...','..tt.tt..']
+const DIVE={stand:['..HHH..','..HSS..','..SSS..','...S...','.SSSSS.','.S.S.S.','.S.S.S.','..TTT..','..T.T..','..S.S..','..S.S..'],up:['.S...S.','.SHHHS.','.SHSSS.','..SSS..','...S...','..SSS..','..SSS..','..TTT..','..T.T..','..S.S..','..S.S..'],swim:['..HHH..','S.HSS.S','.SSSSS.']}
+// Where each cell sits on the 256x128 sheet: x, y, width, height.
+const EGG={church:[0,0,40,60],rex0:[40,0,40,34],rex1:[80,0,40,34],rex2:[120,0,40,34],rex3:[160,0,40,34],board:[200,0,40,20],man0:[200,24,14,22],man1:[216,24,14,22]}
+for(let g=0;g<2;g++)['stand','up','swim'].forEach((k,i)=>EGG[k+g]=[(g*4+i)*16,72,16,16])
+function paintEggs(){
+ const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d'),box=(l,t,w,h,k)=>{x.fillStyle=EGG_INK[k];x.fillRect(l,t,w,h)}
+ const art=(name,rows,dx=1,dy=1,swap={})=>{const [l,t]=EGG[name];rows.forEach((row,j)=>[...row].forEach((k,i)=>{if(k!=='.')box(l+dx+i,t+dy+j,1,1,swap[k]||k)}))}
+ for(let f=0;f<4;f++){const [l]=EGG['rex'+f],leg=(X,shade,step,lift)=>{const q=l+X;box(q-1,18-lift,6,5,shade);box(q+step,23-lift,3,5,shade);box(q+step,28-lift,6,2,shade)}
+  const w=[[3,0],[0,0],[-3,0],[0,3]];leg(15,'D',...w[(f+2)%4]);art('rex'+f,REX,2,2);leg(12,'B',...w[f])}
+ art('man0',MAN,2,2);art('man1',MAN,2,2);{const [l,t]=EGG.man1;x.clearRect(l+9,t+13,1,2);box(l+9,t+6,1,5,'S')}
+ for(let g=0;g<2;g++)for(const k in DIVE)art(k+g,DIVE[k],4,k==='swim'?6:2,{T:g?'Y':'R',H:g?'t':'H'})
+ {const [l,t]=EGG.board;box(l+3,t+4,2,15,'T');box(l+9,t+4,2,15,'T');for(let j=7;j<18;j+=3)box(l+5,t+j,4,1,'G');box(l+2,t+2,30,2,'C');box(l+28,t+2,5,2,'R');box(l+2,t+4,12,1,'t')}
+ {// The church: steeple in front, nave behind it, warm stone and a terracotta roof.
+  const [l,t]=EGG.church,at=(X,Y,w,h,k)=>box(l+X,t+Y,w,h,k)
+  at(11,1,2,8,'G');at(9,3,6,2,'G')
+  for(let j=0;j<12;j++){const w=2+Math.floor(j*.95);at(12-Math.ceil(w/2),9+j,w,1,'O');at(12+Math.floor(w/2)-Math.max(1,w>>2),9+j,Math.max(1,w>>2),1,'o')}
+  for(let j=0;j<11;j++)at(17,27+j,10+Math.floor(j*1.05),1,j%3===2?'o':'O')
+  at(17,38,20,19,'C');at(17,38,20,2,'c');at(33,40,4,17,'c')
+  at(6,21,12,36,'C');at(15,21,3,36,'c');at(6,21,12,1,'t');at(6,33,12,1,'c')
+  at(10,24,4,6,'K');at(11,23,2,1,'K');at(11,26,2,3,'G')
+  at(9,47,6,10,'t');at(10,46,4,1,'t');at(10,48,4,9,'T');at(13,52,1,1,'G')
+  at(11,37,2,1,'P');at(10,38,4,4,'P');at(11,39,1,2,'G')
+  for(const X of [21,28]){at(X+1,43,2,1,'P');at(X,44,4,7,'P');at(X+1,45,1,5,'G')}
+  at(5,57,33,1,'c')}
+ // One dark outline around every shape.
+ const img=x.getImageData(0,0,256,128),d=img.data,solid=(i,j)=>i>=0&&j>=0&&i<256&&j<128&&d[(j*256+i)*4+3]>0,edge=[]
+ for(let j=0;j<128;j++)for(let i=0;i<256;i++)if(!solid(i,j)&&(solid(i-1,j)||solid(i+1,j)||solid(i,j-1)||solid(i,j+1)))edge.push((j*256+i)*4)
+ for(const k of edge)d.set([7,25,50,255],k)
+ return img}
+// Hiding places come from the map itself, so everyone aboard one voyage finds them in the same spots.
+const hidden=new WeakMap()
+function hideouts(list){let H=hidden.get(list);if(H)return H
+ const R=WORLD_RADIUS,sea=list.filter(o=>Math.hypot(o.x,o.y)<R-300),open=o=>sea.every(q=>q===o||Math.hypot(q.x-o.x,q.y-o.y)>q.r+o.r+130)
+ const find=(from,skip)=>sea.filter(o=>o!==skip&&o.r>68&&Math.hypot(o.x,o.y)>from&&open(o)).sort((a,b)=>Math.hypot(a.x,a.y)-Math.hypot(b.x,b.y))[0]
+ H={rex:{x:0,y:-R-68}};hidden.set(list,H);H.pool=find(1000);H.church=find(2000,H.pool)
+ // The man in stripes stands on the western grass, tucked against the trees.
+ const trees=[...list.filter(o=>Math.hypot(o.x,o.y)>R-60),...thicket(list)];let best=1e9
+ for(let a=2.85;a<3.6;a+=.004)for(let q=R+96;q<R+124;q+=6){const x=cos(a)*q,y=sin(a)*q,gap=Math.min(...trees.map(o=>Math.hypot(o.x-x,o.y-6-y)-o.r*.72)),miss=Math.abs(gap-12);if(miss<best){best=miss;H.man={x,y}}}
+ return H}
+// Trees stay off the T-rex's clearing.
+const cleared=(o,H)=>o.y<-WORLD_RADIUS-20&&Math.abs(o.x-H.rex.x)<215
 // A small chart of the channels around (x,y), for the corner of the screen.
 g.drawChart=(ctx,T,x,y,cx,cy,rad,range)=>{for(let j=-rad;j<rad;j+=2)for(let i=-rad;i<rad;i+=2){if(Math.hypot(i+1,j+1)>rad)continue;const wx=x+(i+1)/rad*range,wy=y+(j+1)/rad*range;ctx.fillStyle=Math.hypot(wx,wy)>WORLD_RADIUS?'#3b1d63':T.depth(wx,wy)>0?'#2b6e48':'#b08a66';ctx.fillRect(cx+i,cy+j,2,2)}}
 const STORM_GLSL="uniform float stormTime;\nfloat hsh(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}\nfloat nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hsh(i),hsh(i+vec2(1.,0.)),f.x),mix(hsh(i+vec2(0.,1.)),hsh(i+vec2(1.,1.)),f.x),f.y);}\nvec2 spin(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(c*p.x-s*p.y,s*p.x+c*p.y);}\nvoid storm(){\n vec2 g=floor(wp.xy*.5),q=g*2.+1.;\n float r=length(q*.01)*100.,R=wp.z,T=stormTime;\n if(r<R-190.)discard;\n float a=atan(q.y,q.x),dth=mod(mod(g.x,2.)*2.+mod(g.y,2.)*3.,4.)/4.;\n float swell=sin(a*90.+T*1.9)*22.+sin(a*151.-T*2.7)*13.+sin(a*47.+T*1.1)*28.;\n float n1=nz(spin(q,T*.021)/130.),n2=nz(spin(q,-T*.034)/57.+19.);\n float e=r-R+swell+(n1-.5)*90.+(n2-.5)*45.;\n if(e<-62.)discard;\n if(e<-34.){if(dth>(e+62.)/28.||n2<.45)discard;gl_FragColor=vec4(.55,.42,.85,.85);return;}\n vec3 col;\n if(e<30.){\n  float churn=nz(spin(q,T*.09)/17.)+(dth-.5)*.25;\n  col=e<-12.?(churn>.5?vec3(.98,.93,1.):vec3(.80,.66,.98)):(churn>.62?vec3(.94,.86,1.):churn>.38?vec3(.66,.47,.91):vec3(.47,.27,.73));\n }else{\n  float far=e-30.;\n  vec2 warp=vec2(nz(spin(q,T*.05)/240.+7.),nz(spin(q,-T*.04)/240.+31.))-.5;\n  float roll=nz((spin(q,T*.028)+warp*260.)/150.),curl=nz((spin(q,-T*.046)-warp*190.)/66.+3.);\n  float wave=sin(far/34.-T*2.2+roll*9.+sin(a*63.+T*.8)*1.6);\n  float v=roll*.55+curl*.45+wave*.17-far/900.+(dth-.5)*.09;\n  col=v>.72?vec3(.71,.42,.93):v>.60?vec3(.52,.27,.77):v>.49?vec3(.37,.17,.60):v>.38?vec3(.25,.11,.45):v>.27?vec3(.16,.07,.31):vec3(.08,.04,.18);\n  if(wave>.93&&curl>.55&&far<420.)col=vec3(.86,.62,1.);\n }\n gl_FragColor=vec4(col,1.);\n}\n"
@@ -934,6 +979,39 @@ chunks(key,make,ox,oy,sc,w,h,c=[1,1,1]){
  gl.bindTexture(gl.TEXTURE_2D,this.atlasTex)
 }
 flush(){if(this.n)this.end();this.n=0}
+// Draws whichever hidden sights are in view. Quarter turns and mirrors only, so their pixels stay whole.
+sights(H,ox,oy,sc,w,h,t,Q,c){
+ const seen=p=>p&&Math.abs(p.x*sc+ox-w/2)<w/2+260*sc&&Math.abs(p.y*sc+oy-h/2)<h/2+260*sc
+ if(![H.rex,H.man,H.pool,H.church].some(seen))return
+ const gl=this.gl,d=this.data,splash=[];this.flush()
+ if(!this.eggTex){this.eggTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.eggTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,paintEggs());for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
+ gl.bindTexture(gl.TEXTURE_2D,this.eggTex)
+ // x is the middle of the picture and y its foot. turn counts quarter turns.
+ const put=(name,x,y,flip=false,turn=0)=>{if(this.n>=d.length-48)return
+  const [l,v,n,k]=EGG[name],X=Math.round(x/2-n/2)*2*sc+ox,Y=Math.round(y/2-k)*2*sc+oy
+  for(let i=0;i<6;i++){const right=i===1||i===2||i===4,down=i===2||i>=4;let a=right?1:0,b=down?1:0;for(let q=((turn%4)+4)%4;q;q--)[a,b]=[b,1-a];if(flip)a=1-a
+   let z=this.n;d[z++]=X+(right?n*2*sc:0);d[z++]=Y+(down?k*2*sc:0);d[z++]=(l+a*n)/256;d[z++]=(v+b*k)/128;d[z++]=c[0];d[z++]=c[1];d[z++]=c[2];d[z++]=1;this.n=z}}
+ if(seen(H.church))put('church',H.church.x,H.church.y+52)
+ if(seen(H.man))put(t%7<1.4&&Math.floor(t*5)&1?'man1':'man0',H.man.x,H.man.y)
+ if(seen(H.rex)){
+  // Stomp across, stop for a look, turn round and stomp back.
+  const walk=6,rest=1.3,lap=(t%(2*(walk+rest))),back=lap>=walk+rest,u=back?lap-walk-rest:lap,going=u<walk,x=-130+260*Math.min(1,u/walk),f=going?Math.floor(t*6)%4:1
+  put('rex'+f,H.rex.x+(back?-x:x),H.rex.y-(going?(f&1)*2:Math.sin((u-walk)/rest*Math.PI)>.5?2:0),back)}
+ if(seen(H.pool))for(let g=0;g<2;g++){
+  const o=H.pool,side=g?-1:1,flip=side<0,foot=o.y+12,deck=foot-32,X=v=>o.x+side*v,start=o.r-6,tip=start+42,land=tip+38,water=foot+12,u=(t+g*3.4)%7
+  put('board',X(start+22),foot,flip)
+  const man=(k,v,y,turn=0)=>put(k+g,X(v),y,flip,side*turn)
+  if(u<1)man('stand',start+(tip-start)*u,deck+4)
+  else if(u<1.9){const b=(u-1)/.9*2,j=b%1;man(j<.5?'up':'stand',tip,deck+4-Math.sin(j*Math.PI)*(b<1?10:18))}
+  else if(u<3){const q=(u-1.9)/1.1,y=deck+4+(water-deck)*q-4*54*q*(1-q),v=tip+(land-tip)*q
+   // Two and a half somersaults, so he goes in hands first.
+   man('up',v,y+q*6,Math.min(10,Math.max(0,Math.floor((q-.08)/.074))))}
+  else if(u<5.5){if(u<3.55)splash.push([X(land),water-4,(u-3)/.55]);if(u>3.4){const q=(u-3.4)/2.1;man('swim',land+(start+14-land)*q,water+6+Math.round(Math.sin(u*7))*2)}}
+  else if(u<6.3)man('up',start+4,foot+(deck+4-foot)*(u-5.5)/.8)
+  else man(Math.floor(u*8)&1?'up':'stand',start,deck+4)}
+ gl.uniform1f(this.plain,1);this.flush();gl.uniform1f(this.plain,0);gl.bindTexture(gl.TEXTURE_2D,this.atlasTex)
+ for(const [x,y,q] of splash)Q('spray'+Math.min(7,Math.floor(q*8)),x,y,64,64,0,...SEA,1-q*.4)
+}
 stormWall(w,h,t){const gl=this.gl,d=this.data;this.flush();for(let i=0;i<6;i++){const right=i===1||i===2||i===4,down=i===2||i>=4;let n=this.n;d[n++]=right?w:0;d[n++]=down?h:0;d[n++]=0;d[n++]=0;d[n++]=1;d[n++]=1;d[n++]=1;d[n++]=1;this.n=n}gl.uniform1f(this.plain,2);gl.uniform1f(this.stormTime,t%600);this.flush();gl.uniform1f(this.plain,0)}
 draw(s,time){
  this.begin()
@@ -1024,8 +1102,10 @@ draw(s,time){
  if(!T&&Math.hypot(camX,camY)>WORLD_RADIUS-Math.hypot(w,h)/sc-280)this.chunks(s.obstacles,()=>{const ring=s.obstacles.filter(o=>Math.hypot(o.x,o.y)>WORLD_RADIUS-60);return(cx,cy)=>paintRim(cx,cy,ring)},ox,oy,sc,w,h,[1-m*.3,1-m*.28,1-m*.1])
  // Spray leaps where the falls meet the mist.
  if(!T&&(h-oy)/sc>2400)for(let i=Math.floor(-ox/sc/46)-1;i<(w-ox)/sc/46+1;i++){const x=i*46+field[i&65535]*30,y=Math.sqrt(Math.max(0,WORLD_RADIUS**2-x*x)),beat=(t*.9+field[(i*7)&65535])%1;if(y&&gapAt(Math.atan2(y,x))>.03)Q('spray'+Math.min(7,Math.floor(beat*8)),x,y+172+field[(i*3)&65535]*22-beat*14,64,64,0,...SEA,1-beat*.7)}
- if(!T)for(const o of thicket(s.obstacles))Q('canopy'+o.style,o.x,o.y,o.r*2.42,o.r*2.42,0,1-m*.3,1-m*.28,1-m*.1)
- for(let o of s.obstacles){let d=o.r*2.42;Q('canopy'+o.style,o.x,o.y,d,d,0,1-m*.3,1-m*.28,1-m*.1)}
+ const nooks=T?null:hideouts(s.obstacles)
+ if(!T)for(const o of thicket(s.obstacles))if(!cleared(o,nooks))Q('canopy'+o.style,o.x,o.y,o.r*2.42,o.r*2.42,0,1-m*.3,1-m*.28,1-m*.1)
+ for(let o of s.obstacles){if(nooks&&cleared(o,nooks))continue;let d=o.r*2.42;Q('canopy'+o.style,o.x,o.y,d,d,0,1-m*.3,1-m*.28,1-m*.1)}
+ if(nooks)this.sights(nooks,ox,oy,sc,w,h,t,Q,[1-m*.3,1-m*.28,1-m*.1])
  for(let l of s.loot){let f=sin(time*5+l.phase),sz=l.heal?30:l.value>4?19:14;Q(l.heal?'crate':'coin',l.x,l.y+f*1.5,sz*(l.heal?1:.77+.23*f),sz);if(f>.95)Q('shine',l.x+3,l.y-2,9,9)}
  for(let b of s.mines){Q('barrel',b.x,b.y,31,31,.1*sin(t*4));Q('shine',b.x,b.y-9,12,12,0,1,.55,.1,.75)}
  if(T)this.deepLayer(s,ox,oy,sc,w,h,t)
