@@ -226,6 +226,7 @@ footer{
   <a href="#arsenal">IV. Arsenal</a>
   <a href="#bestiary">V. Bestiary</a>
   <a href="#bosses">VI. Bosses</a>
+  <a href="#deep">VII. Drained Deep</a>
  </nav>
  <div class="tools">
   <input id="search" class="search" type="search" placeholder="Filter tome…" autocomplete="off">
@@ -316,6 +317,18 @@ footer{
    </div>
   </div>
   <div class="grid-bosses" id="bossesGrid"></div>
+ </section>
+
+ <section id="deep">
+  <div class="sec-head">
+   <div>
+    <div class="kicker">Chapter VII · Level 2</div>
+    <h2>The Drained Deep</h2>
+    <p>Opens once you have sunk the Kraken. Nothing here can cross the dry rock, you included, so the walls are part of every fight.</p>
+   </div>
+  </div>
+  <div class="grid-enemies" id="deepGrid"></div>
+  <div class="grid-bosses" id="deepBossGrid"></div>
  </section>
 </main>
 
@@ -607,84 +620,24 @@ const LEVELS=[
   }
  },
  {
-  id:'lvl2',live:false,badge:'LEVEL 2 · IN CHARTING',time:'UPCOMING REALM',
-  name:'The Maelstrom Shoals',role:'Eye of the Mega-Storm & Shipwreck Reef',
-  states:['Hurricane Eye Wall','Sunken Galleon Reef','Tempest Sky-Bolts'],
-  stats:[['Rim A','Swirling Hurricane Wall'],['Rim B','Wreck-Wedged Coral Shoals'],['Hazard','Elastic Gale Gusts'],['Status','Next Level Concept']],
-  yarn:'A graveyard of Spanish treasure galleons wedged into razor-sharp coral shoals at the calm eye of a category-six super-typhoon. Sail too close to the ink-black cloud rim and roaring gales hurl your ship back toward the center.',
-  tactic:'<b>Design Notes:</b> Pairs two zero-invisible-wall boundary techniques — the <b>Eye of the Mega-Storm</b> elastic wind wall and jagged <b>Shipwreck Reefs</b> that funnel enemy packs through narrow treasure-strewn channels.',
+  id:'lvl2',live:true,badge:'LEVEL 2 · SINK THE KRAKEN TO OPEN',time:'9:00',
+  name:'The Drained Deep',role:'A Seabed Maze Inside the Storm Wall',
+  states:['The Channels','Pike Ambush','The Undertow'],
+  stats:[['Walls','Dry Seabed'],['Edge','Purple Storm'],['Foes','8 New'],['Bosses','3 New']],
+  yarn:'The storm has pulled the sea away. Huge plates of seabed stand dry, strewn with broken galleons and the bones of bigger things, and water is left only in the channels between them.',
+  tactic:'<b>Use the walls:</b> anything that charges you can be led into rock, and Lampreys scrape off on it.',
   draw(ctx,w,h,st,t){
-   drawOcean(ctx,w,h,t,{storm:0.88,scrollX:t*42});
-   const k=Math.floor(t*11)%8;
+   drawDeepSea(ctx,w,h,t);
    if(st===0){
-    // Swirling dark hurricane wall along right side pushing ship inward
-    for(let i=0;i<6;i++){
-     const y=20+i*36;
-     drawSprite(ctx,'whirlpool',w-28+sin(t*2+i)*8,y,130,130,-t*2.4+i,0.72);
-     drawSprite(ctx,'smoke',w-18,y,95,95,t+i,0.75);
-    }
-    drawSprite(ctx,'surge',w-74,h*0.5,140,140,-t*3,0.45,'#6ef5ff');
-    const push=Math.abs(sin(t*2.2))*34;
-    drawSprite(ctx,'ship2_'+(k%4),w*0.54-push,h*0.52+sin(t*4)*5,58,58,1.57-0.25*sin(t*2.2));
+    for(let i=0;i<5;i++)drawDeep(ctx,'glass',(t*60+i*30)%(w+60)-30,h*0.3+sin(t*3+i)*10,t*2.6+i*.17,0,0);
+    drawDeep(ctx,'jelly',w*0.7,h*0.62+sin(t*4)*4,t*.8,0,-1.2);
+    drawDeep(ctx,'roller',w*0.3,h*0.7,t*1.6,0,0);
+    drawSprite(ctx,'ship2_'+(Math.floor(t*8)%4),w*0.5,h*0.55,58,58,1.57);
    }else if(st===1){
-    for(const [x,y,ang] of [[w*0.24,h*0.36,-0.3],[w*0.76,h*0.64,0.45],[w*0.72,h*0.28,-0.5]]){
-     drawSprite(ctx,'lagoon',x,y,130,130,0,0.55);
-     drawSprite(ctx,'shore2',x,y,78,78,0,0.9);
-     drawSprite(ctx,'wreck',x,y,76,76,ang,1);
-    }
-    drawSprite(ctx,'chest',w*0.5,h*0.36+sin(t*4)*2,32,32,0);
-    drawSprite(ctx,'ship2_'+(k%4),w*0.46+sin(t*1.6)*22,h*0.62,58,58,0.6);
-   }else{
-    drawSprite(ctx,'ship3_'+(k%4),w*0.36,h*0.58,66,66,0.9);
-    const flash=(t*1.4)%1;
-    drawSprite(ctx,'warning',w*0.66,h*0.52,100,100,0,1-flash);
-    if(flash>0.55){
-     drawSprite(ctx,'arc'+k,w*0.66,h*0.24,115,32,1.57,1);
-     drawSprite(ctx,'surge',w*0.66,h*0.52,95,95,t*3,0.9);
-    }
-   }
-  }
- },
- {
-  id:'lvl3',live:false,badge:'LEVEL 3 · IN CHARTING',time:'UPCOMING REALM',
-  name:"The World-Serpent's Trench",role:'Coiled Horizon Leviathan & Star-Abyss',
-  states:['Sleeping World-Serpent','Abyssal Star-Void','Bioluminescent Deep'],
-  stats:[['Rim A','Coiled World-Serpent'],['Rim B','Abyssal Void Waterfalls'],['Bounce','Rubbery Scale Rebound'],['Status','Future Level Concept']],
-  yarn:'At the bottom of the forgotten charts, a continent-sized sea serpent sleeps coiled around the horizon. Brushing its barnacled scales earns a low rumble and a rubbery bounce right back into bioluminescent hunting grounds.',
-  tactic:'<b>Design Notes:</b> Combines a living, breathing perimeter hazard (<b>The Sleeping World-Serpent</b>) with pitch-dark deep-trench lighting where angler lures, lightning arcs, and phantom sails light up the sea.',
-  draw(ctx,w,h,st,t){
-   if(st===1){
-    const cuv=cells.cosmos;ctx.drawImage(atlas,cuv[0]*2048,cuv[1]*2048,512,512,0,0,1024,1024);
-    ctx.save();ctx.beginPath();ctx.arc(w*0.5,0,h*0.78,0,Math.PI);ctx.clip();
-    drawOcean(ctx,w,h,t,{abyss:0.8,storm:0.4});ctx.restore();
-    const wf='fall'+(Math.floor(t*9)%4);
-    for(let a=0.2;a<2.95;a+=0.09){
-     const rx=w*0.5+cos(a)*h*0.76,ry=sin(a)*h*0.76;
-     drawFall(ctx,wf,rx-14,ry-8,28,h);
-    }
-    drawSprite(ctx,'ship3_'+(Math.floor(t*10)%4),w*0.5,h*0.38+sin(t*3)*4,64,64,0);
-    return;
-   }
-   drawOcean(ctx,w,h,t,{abyss:0.88,storm:0.45});
-   const k=Math.floor(t*10)%8;
-   if(st===0){
-    // Breathing emerald-violet World-Serpent coils arcing across the northern rim!
-    for(let i=0;i*46<w+20;i++){
-     const cx=28+i*46,cy=36+sin(t*2+i*0.8)*8;
-     drawSprite(ctx,'froth',cx,cy+22,36,16,0,0.55);
-     drawDisc(ctx,cx,cy,26,'#071932');drawDisc(ctx,cx,cy,24,i%2?'#1b6b5c':'#238873');
-     ctx.fillStyle='#57f2c2';ctx.fillRect(Math.round(cx/2)*2-8,Math.round(cy/2)*2-12,16,4);
-    }
-    const bounce=Math.abs(sin(t*2.6))*36;
-    drawSprite(ctx,'ship2_'+(k%4),w*0.5,82+bounce,58,58,3.14);
-    if(bounce<6)drawSprite(ctx,'spray2',w*0.5,64,74,74,0,0.9);
-   }else{
-    for(let i=0;i<4;i++){
-     const ex=70+i*88,ey=h*0.5+sin(t*2.5+i)*28;
-     drawSprite(ctx,'shine',ex,ey,54,54,t,0.35);
-     drawSprite(ctx,'eel'+((k+i*2)%8),ex,ey,48,48,sin(t*3+i)*0.5);
-    }
-   }
+    const u=(t*.6)%1;
+    drawDeep(ctx,'pike',u<.4?w*0.2:w*0.2+(u-.4)*w,h*0.5,t*1.5,u<.4?1:2,0);
+    drawSprite(ctx,'ship2_'+(Math.floor(t*8)%4),w*0.62,h*0.5-sin(Math.max(0,u-.4)*5)*40,58,58,-1.57);
+   }else drawSerpent(ctx,w*0.66,h*0.5,w*0.5,t,0);
   }
  }
 ];
@@ -1283,6 +1236,54 @@ function drawBossCard(ctx,w,h,b,st,t){
 }
 
 // ============================================================================
+// LEVEL 2: THE DRAINED DEEP
+// ============================================================================
+// Level 2 creatures come from their own sheet, one canvas per tile.
+const deepTiles=new Map(),deepPick=minis.deep((img,x,y)=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').putImageData(img,0,0);deepTiles.set(x+','+y,c)});
+function drawDeep(ctx,name,x,y,phase,state,angle,alpha=1){
+ const q=deepPick(name,phase,state,angle);if(!q)return;
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=alpha;
+ ctx.drawImage(deepTiles.get(Math.round(q.uv[0]*2048)+','+Math.round(q.uv[1]*4096)),Math.round(x/2)-q.n/2,Math.round(y/2)-q.n/2);
+ ctx.restore();
+}
+function drawDeepSea(ctx,w,h,t){
+ ctx.fillStyle='#0d3529';ctx.fillRect(0,0,w,h);ctx.fillStyle='#1f5c3f';
+ for(let i=0;i<26;i++){const x=(i*97+t*(8+i%5*3))%(w+40)-20,y=(i*53)%h+sin(t+i)*6;ctx.fillRect(Math.round(x/2)*2,Math.round(y/2)*2,8+i%4*6,2)}
+}
+function drawSerpent(ctx,x,y,len,t,state){
+ for(let i=13;i>0;i--)drawDeep(ctx,'coil',x-i*len/15,y+sin(t*2.4-i*.55)*22,t*1.1-i*.09,0,sin(t*2.4-i*.55+1.57)*.35);
+ drawDeep(ctx,'undertow',x+12,y+sin(t*2.4)*22,t*.8,state,sin(t*2.4+1.57)*.25);
+}
+// Each card: the buttons pick what the creature is doing. [button label, e.state]
+const SWIM=['Swimming',0],ANTIC=['Antic',5],DEEP_FOES=[
+ ['glass','0:00+','Glasslings','Clear Schooling Fry',[SWIM,['Barrel Roll',5]],'Little see-through fish that travel in fives, each carrying its last meal where anyone can see it.','<b>Sweep them:</b> one hit kills, so splash and piercing weapons pay off early.'],
+ ['pike','0:45+','Snaggle Pike','Darting Ambusher',[SWIM,['Eyes Flash',1],['Dart',2],['Stunned',3],['Jaw Snap',5]],'Mostly underbite. It stops, stares, and launches itself in a dead straight line.','<b>Sidestep by a wall:</b> it stuns itself on the rock and takes double damage.'],
+ ['roller','1:45+','Roller','Giant Sea Woodlouse',[SWIM,['Rolling',2],['Stretch',5]],'Curls into a ball and ricochets down the channels with great enthusiasm and no steering.','<b>Watch the angles:</b> it bounces off rock, so narrow cracks are risky.'],
+ ['lurker','3:30+','Wall Lurker','Worm in the Cliff',[['Watching',0],['Ready',1],['Lunge',2],['Tongue',5]],'Two eyes in a hole. It never travels; it waits for you to.','<b>Keep to the middle,</b> or shoot it before you pass.'],
+ ['jelly','4:15+','Bloom Jelly','Stinging Drifter',[SWIM,['Puff Up',5]],'A violet bell that leaves a sting behind it, and splits into two little ones when popped.','<b>Don’t double back</b> through your own battlefield.'],
+ ['lobber','5:45+','Ink Lobber','Shelled Squid Artillery',[SWIM,['Winding Up',1],['Juggling',5]],'Hangs back behind the walls and throws ink onto a marked circle.','<b>Leave the circle,</b> then go and find the thrower.'],
+ ['shield','6:30+','Shield Crab','Temple-Tile Bruiser',[['Scuttling',0],['Claws Up',5]],'Holds a slab of sunken temple in front of itself and turns it toward you, slowly.','<b>Get behind it,</b> or use kegs, anchors or lightning.'],
+ ['lamprey','7:15+','Lampreys','Ring-Mouthed Hangers-On',[SWIM,['Loop',5]],'They latch on, sip at your hull and slow you down. Three at once is a crawl.','<b>Scrape them off</b> against any rock wall.']];
+const DEEP_BOSSES=[
+ ['marrow','5:00 MINI-BOSS','Marrowback','A Whale That Would Not Stay Dead',[SWIM,['Lining Up',1],['Charge',2],['Stuck!',3],['Roar',5]],'Bones enough to fill a channel, still swimming out of habit.','<b>Lead it into a wall:</b> it sticks fast and takes double damage.'],
+ ['pearl','7:45 MINI-BOSS','Mother Pearl','Galleon-Sized Clam',[['Shut',0],['About to Open',1],['Open',2],['Yawn',5]],'She does not chase anyone. She has something better than you in her mouth.','<b>Strike while she is open;</b> her pearls bounce off the walls.'],
+ ['undertow','9:00 FINAL BOSS','The Undertow','Serpent of the Last Channel',[['Hunting',0],['Roar',5]],'Long enough that you meet its tail some time after its teeth. It dives, resurfaces, and finally tries to coil you in.','<b>Hit the head.</b> The body passes on very little damage and blocks your way. Sink it to win.']];
+function deepCard(grid,[type,arrive,name,role,states,yarn,tactic],boss){
+ const [hp,speed,dmg,,xp]=window.TYPES[type];
+ mountCard($(grid),{cls:boss?'boss-card':'',canvasCls:boss?'boss-canvas':'',cw:boss?420:320,ch:boss?250:175,zoom:1,
+  badges:[[boss?(type==='undertow'?'FINAL BOSS':'MINI-BOSS'):'LEVEL 2','live'],[arrive,'time']],
+  states:states.map(s=>s[0]),title:name,role,stats:[['Base HP',hp],['Speed',speed+' u/s'],['Damage',dmg],['Bounty',xp]],yarn,tactic,
+  searchText:'level 2 drained deep enemy boss '+type+' '+arrive,
+  drawFn:(ctx,w,h,st,t)=>{const state=states[st][1];drawDeepSea(ctx,w,h,t);
+   if(type==='undertow'){drawSerpent(ctx,w*0.72,h*0.5,w*0.62,t,state);return}
+   const fast=state===2?2.2:1,phase=state===5?(t*.8)%1:t*({glass:2.6,lamprey:2,roller:1.6,pike:1.5,pearl:.45,lurker:.5}[type]||1)*fast;
+   drawDeep(ctx,type,w/2+(state===1?sin(t*40)*2:0),h/2+(type==='pearl'?0:sin(t*2)*5),phase,state,0);
+  }});
+}
+
+
+
+// ============================================================================
 // BUILD CARDS & VISIBILITY-CULLED 60 FPS ANIMATION LOOP
 // ============================================================================
 const stages=[]; // { canvas, ctx, w, h, state, drawFn, visible }
@@ -1342,10 +1343,10 @@ function paint(s,t){
 
 // Populate Hero Summary Pills
 $('heroPills').innerHTML=[
- ['Levels Charted','1 Live + 2 In Charting'],
+ ['Levels Charted','2 Live'],
  ['Captains','5 Playable'],
  ['Hull Stages','4 Evolutions (LV 1–15)'],
- ['Enemies & Bosses',Object.keys(window.TYPES).length+' Animated Species'],
+ ['Enemies & Bosses',Object.keys(window.TYPES).length-2+' Animated Species'],
  ['Online Armada','Up to 20 Ships']
 ].map(([k,v])=>`<span class="spill">${k}: <b>${v}</b></span>`).join('');
 
@@ -1445,6 +1446,9 @@ BOSS_LIST.forEach(b=>{
   drawFn:(ctx,w,h,st,t)=>drawBossCard(ctx,w,h,b,st,t)
  });
 });
+
+DEEP_FOES.forEach(f=>deepCard('deepGrid',f));
+DEEP_BOSSES.forEach(b=>deepCard('deepBossGrid',b,true));
 
 // Visibility observer so off-screen canvases cost 0% CPU
 const io=new IntersectionObserver(entries=>{

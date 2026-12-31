@@ -519,38 +519,71 @@ function bakeMini(upload){
  ]
  mini.prop=(n,art)=>bake(n,0,art)
  // Level 2's creatures and hazards are too many for the main sheet, so they are baked on first sight into a sheet of their own.
- // [tile size, facings, art(frame 0|1, state)]. Art faces +x; states: 1 winding up, 2 attacking, 3 stunned.
- const eye=(x,y,state)=>[x,y,state===1?'#ffffff':state===3?'#6b6b7a':'#ffe359']
+ // [tile size, facings, frames, art(phase, state)]. Art faces +x and loops once over phase 0..TAU.
+ // States: 0 swimming, 1 winding up, 2 attacking, 3 stunned, 5 an antic (something it does for fun now and then).
+ const eye=(x,y,state,p=0)=>[x,y,state===1?'#ffffff':state===3?'#6b6b7a':'#ffe359']
+ const S=Math.sin,C=Math.cos,up=p=>Math.max(0,S(p))
  const deepArt={
-  glass:[14,16,f=>{poly([[-3,0],[-6,-2.6-f*.6],[-6,2.6+f*.6]],'#7fd6c8');el(0,0,4.6,2.6,'#bdf3e8');el(-.4,0,2,1.2,'#ffb03a');line([[-1,-1.6],[2,-1.8]],'#ffffff',.8);return[[3,-1,ink],[3,1,ink]]}],
-  pike:[26,16,(f,st)=>{poly([[-6,0],[-11.6,-4.6+f],[-9.6,0],[-11.6,4.6-f]],'#8aa07a');el(0,0,9.4,3.4,'#b9c99a');poly([[4,-3],[12,-.6],[5,.4]],'#d8e2b6');poly([[3,1.2],[11.8,2.2],[5,3.8]],'#8aa07a');for(const x of [-5,-2,1])line([[x,-2.6],[x-1,2.6]],'#5f7358',.9);poly([[-2,-3],[1,-6.4],[3,-3]],'#8aa07a');for(const x of [6,8,10])box(x,.6,1,1.4,'#ffffff');return[eye(4,-1.6,st),eye(4,2,st)]}],
-  roller:[24,16,(f,st)=>{if(st===2){el(0,0,9.6,9.6,'#8d6f9e');for(let i=-2;i<=2;i++)line([[i*3.4+f*1.6,-8.6+Math.abs(i)*1.6],[i*3.4+f*1.6,8.6-Math.abs(i)*1.6]],'#5a4470',1.1);el(-2.6,-3,3,2,'#b99cc9');return[]}
-   for(const j of [-1,1])for(let i=0;i<4;i++)line([[-5+i*3.6,j*5],[-6+i*3.6+f*j,j*10]],'#c89a7a',1.2);el(0,0,10,7.4,'#8d6f9e');for(const x of [-5,-1,3])line([[x,-6.6],[x+.6,6.6]],'#5a4470',1);el(7.6,0,3,4,'#b99cc9');line([[9,-2],[11.4,-4.4]],'#c89a7a',.9);line([[9,2],[11.4,4.4]],'#c89a7a',.9);return[eye(8,-2,st),eye(8,2,st)]}],
-  lurker:[28,16,(f,st)=>{if(!st){el(0,0,11,10,'#2b1c33');el(0,0,8,7,'#160c1d');return[[3,-3,'#ff5f7a'],[3,2,'#ff5f7a'],...(f?[[4,-3,'#ffd0d8']]:[[4,2,'#ffd0d8']])]}
-   el(-7,f-.5,6,5,'#8c3552');el(-2,.5-f,6,5.6,'#a83f5c');el(3,0,7,6.6,'#c7516a');poly([[6,-5.6],[13,-3.4],[7,-1.6]],'#f2e6c4');poly([[6,5.6],[13,3.4],[7,1.6]],'#f2e6c4');el(7,0,2.6,2,'#2b1c33');return[eye(4,-3.4,st),eye(4,3.4,st)]}],
-  jelly:[28,8,f=>{for(let i=-2;i<=2;i++)line([[-2,i*3],[-7,i*3+(f?1.4:-1.4)],[-12,i*3.4-(f?1:-1)]],'#c58bff',1.1);el(2,0,8-f,9+f*.6,'#9a5fe0');el(3,0,6-f,6.6,'#c99cff');el(5,-2,1.6,2,'#f0dcff');return[[2,3,'#ffffff'],[1,-4,'#ffffff']]}],
-  jellyling:[16,8,f=>{for(let i=-1;i<=1;i++)line([[-1,i*2.4],[-6.4,i*3+(f?1:-1)]],'#c58bff',.9);el(1,0,4.4-f*.4,5,'#9a5fe0');el(2,0,2.6,3,'#c99cff');return[[2,-1,'#ffffff']]}],
-  lobber:[28,16,(f,st)=>{for(let i=0;i<5;i++){const y=(i-2)*2.6;line([[4,y*.6],[9,y+(f?1:-1)],[12,y*1.3]],'#e8875f',1.6)}el(-3,0,9,8.4,'#d9a24e');el(-4,0,6,5.6,'#a86b32');el(-4.6,0,3.2,3,'#d9a24e');el(-5,0,1.4,1.4,'#6d3f1c');el(5,0,3.6,4.6,'#f3a579');return[eye(6,-3,st),eye(6,3,st)]}],
-  shield:[36,32,f=>{for(const j of [-1,1]){for(let i=0;i<3;i++)line([[-7+i*3.6,j*6],[-9+i*4+f*j,j*13]],'#c9613f',1.8);line([[2,j*7],[8,j*11]],'#a8492e',2.6)}el(-2,0,8.6,9,'#d97a4a');el(-3,0,5,6,'#b35a36');poly([[7,-14],[12,-12],[14,0],[12,12],[7,14],[9,0]],'#a9b8a6');line([[10,-9],[11.6,0],[10,9]],'#6f8578',1.4);box(9,-2,3,4,'#d9b45a');return[[3,-4,ink],[3,4,ink]]}],
-  lamprey:[22,16,f=>{line([[-10,f?2.4:-2.4],[-5,f?-1.6:1.6],[0,f?1:-1],[5,0]],'#6d7f4a',3.8);line([[-9,f?2:-2],[-4,f?-1:1],[1,0]],'#94a864',1.2);el(6,0,3.6,3.8,'#8c9e5c');el(7.4,0,2.2,2.4,'#e0566a');el(7.6,0,.9,1,'#3a0f18');return[[5,-2,'#ffe359'],[5,2,'#ffe359']]}],
-  marrow:[88,16,(f,st)=>{const bone='#e8e0c4',dim='#a89f86';line([[-40,f?4:-4],[-28,0],[18,0]],dim,5);poly([[-32,0],[-43,-12+f*3],[-37,0],[-43,12+f*3]],bone);
-   for(let i=0;i<6;i++){const x=-24+i*7.4,w=13+Math.sin(i*.6+.4)*9;for(const j of [-1,1])line([[x,0],[x+3,j*w*.7],[x-2,j*w]],bone,2.6);el(x,0,2.8,2.6,bone)}
-   poly([[14,-15],[32,-10],[42,-2],[42,2],[32,10],[14,15],[19,0]],bone);poly([[24,-6],[40,-1],[24,-1]],dim);poly([[24,6],[40,1],[24,1]],dim);for(const j of [-1,1]){el(22,j*8,4,4.4,ink);el(23,j*8,1.8,2,st===3?'#6b6b7a':st?'#ff5f46':'#7affd0')}return[]}],
-  pearl:[80,1,(f,st)=>{const lip=(y,d,a,b)=>{poly([[-34,y],[-30,y+d*18],[-18,y+d*14],[-7,y+d*25],[5,y+d*15],[17,y+d*24],[27,y+d*13],[34,y],[20,y+d*3],[-20,y+d*3]],a);for(let i=-2;i<=2;i++)line([[i*5,y+d*3],[i*12,y+d*16]],b,1.6)}
-   if(st===2){lip(-10,-1,'#c98fb6','#8d5f86');el(0,0,28,15,'#4a1f45');el(0,3,22,11,'#e8779c');el(0,2,11,10,'#fdf6ff');el(-3,-1,4,3.6,'#ffffff');el(3,5,3,2.4,'#cdbbe8');lip(12,1,'#b47aa8','#8d5f86');return[[-15,-2,ink],[15,-2,ink],[-15,-3,'#ffe359'],[15,-3,'#ffe359']]}
-   const gap=st===1?3:0;lip(gap?-3:-1,-1,'#c98fb6','#8d5f86');lip(gap?3:1,1,'#a86f9c','#7a4f74');if(gap)el(0,0,26,2.4,'#ffd0f0');else line([[-33,0],[33,0]],ink,1.4);return[]}],
-  undertow:[64,32,(f,st)=>{const hide='#2f6f8f',pale='#7fd0d8';for(const j of [-1,1]){poly([[-10,j*13],[-28,j*24],[-16,j*8]],'#c95f8a');poly([[-2,j*15],[-14,j*29],[4,j*13]],'#e0799f')}
-   el(-8,0,18,15,hide);el(6,0,17,12,hide);poly([[10,-11],[28,-4],[28,4],[10,11]],hide);poly([[16,-3],[29,-1.6],[29,1.6],[16,3]],'#14334a');for(const j of [-1,1]){for(const x of [18,22,26])poly([[x,j*(5.6-(x-16)*.22)],[x+2,j*(5-(x-16)*.22)],[x+1,j*1.4]],'#f2fff5');line([[18,j*8],[30,j*(13+f*2)],[31,j*(19+f*2)]],pale,1.6);el(8,j*7.4,4.6,3.6,ink);el(9,j*7.4,2.8,2.2,'#ffd045');box(9,j*7.4-1.6,1,3.2,ink)}
-   line([[-22,0],[2,0]],pale,3);for(const x of [-18,-10,-2])line([[x,-7],[x+3,0],[x,7]],'#1f4f6c',1.4);return[]}],
-  coil:[36,16,f=>{for(const j of [-1,1])poly([[-4,j*11],[-9-f,j*17],[5,j*10]],'#c95f8a');el(0,0,14,13,'#2f6f8f');el(0,0,9,8.4,'#3b86a3');line([[-12,0],[12,0]],'#7fd0d8',3);line([[-6,-9],[-2,0],[-6,9]],'#1f4f6c',1.4);return[]}],
-  orb:[12,1,()=>{el(0,0,4.4,4.4,'#f3e9ff');el(-1,-1,1.6,1.6,'#ffffff');el(1.4,1.6,2,1.6,'#c9a8e8');return[]}],
-  rib:[22,8,()=>{line([[-8,5],[-4,-5],[4,-6],[8,3]],'#e8e0c4',3);el(-8,5,2,2,'#e8e0c4');el(8,3,2,2,'#e8e0c4');return[]}],
-  sting:[18,1,f=>{for(const [x,y,r] of [[-3,1,4],[3,-2,3.6],[2,4,2.6],[-1,-4,2]])el(x+(f?1:0),y,r,r*.8,'#7b3fb0');el(-2,0,1.6,1.4,'#c58bff');el(3,-2,1,1,'#f0dcff');return[]}],
-  inkbomb:[18,1,f=>{el(0,0,6.6,6.6,'#3b1550');el(-2,-2,2,2,'#9a5fe0');el(4+f,4,1.6,1.6,'#3b1550');return[]}]
+  glass:[18,16,8,(p,st)=>{const w=S(p)*(st===5?3:1.8),gut=1.5+.7*up(p*2);poly([[-3,w*.3],[-7.4,w-2.8],[-6,w],[-7.4,w+2.8]],'#7fd6c8');el(0,0,4.8,2.8,'#bdf3e8');el(-.4,0,gut,gut*.8,'#ffb03a');for(const j of [-1,1])line([[0,j*2],[-2.4,j*(3.6+up(p+j))]],'#7fd6c8',1);line([[-1,-1.6],[2,-1.8]],'#ffffff',.8);return[[3,-1,ink],[3,1,ink]]}],
+  pike:[30,16,8,(p,st)=>{const a=st===2?.6:st===1?.25:1,y=x=>S(p+x*.42)*2.2*a*(8-x)/16,jaw=st===5?up(p*2)*3.6:st===1?3:st===3?2.6:up(p)*1.2,pts=[-9,-6,-3,0,3,6];
+   poly([[-7,y(-7)],[-13.4,y(-12)-4.6],[-10.6,y(-10)],[-13.4,y(-12)+4.6]],'#8aa07a');for(let i=0;i<pts.length;i++)el(pts[i],y(pts[i]),2.8,[1.6,2.4,3,3.4,3.4,3][i],'#b9c99a')
+   for(const x of [-5,-2,1])line([[x,y(x)-2.4],[x-1,y(x)+2.4]],'#5f7358',.9);poly([[-2,y(-2)-3],[1,y(1)-6.6-up(p)],[3,y(3)-3]],'#8aa07a')
+   poly([[5,y(5)-2.6],[13.6,y(6)-.6-jaw*.5],[6,y(5)]],'#d8e2b6');poly([[4,y(4)+.6],[13.4,y(6)+1.4+jaw],[5,y(5)+3.4]],'#8aa07a');for(const x of [7,9,11])box(x,y(6)+.4-jaw*.2,1,1.4,'#ffffff');return[eye(5,y(5)-2,st),eye(5,y(5)+2,st)]}],
+  roller:[30,16,8,(p,st)=>{if(st===2){el(0,0,10,10,'#8d6f9e');for(let i=0;i<5;i++){const x=((i*4+p/TAU*4)%20)-10,h=Math.sqrt(Math.max(0,96-x*x));line([[x,-h],[x+1.6,0],[x,h]],'#5a4470',1.2)}el(-2.6,-3,3,2,'#b99cc9');return[]}
+   const curl=st===5?up(p)*3:0,w=10-curl*.8
+   for(const j of [-1,1])for(let i=0;i<4;i++){const k=S(p*2+i*1.7+(j<0?0:2)),x=-5+i*3.6;line([[x,j*5],[x+k*2,j*(9.6+(st===3?0:up(p*2+i))*1.4-curl)]],'#c89a7a',1.3)}
+   el(0,0,w,7.4+curl*.6,'#8d6f9e');for(const x of [-5,-1,3])line([[x*w/10,-6.6],[x*w/10+.6+S(p+x)*.6,6.6]],'#5a4470',1);el(w-2.4,0,3,4,'#b99cc9');for(const j of [-1,1]){const feel=S(p*(st===5?3:1)+j*1.6)*2.6;line([[w-1,j*2],[w+2.2,j*4.4+feel],[w+3.6,j*3.4+feel*1.6]],'#c89a7a',.9)}
+   return st===5&&S(p*2)>.7?[]:[eye(w-2,-2,st),eye(w-2,2,st)]}],
+  lurker:[32,16,8,(p,st)=>{if(!st||st===5){el(0,0,12,11,'#2b1c33');el(0,0,9,8,'#160c1d');const look=S(p)*2.4,shut=S(p*2)>.93
+    if(st===5){line([[2,0],[8+up(p)*5,S(p*3)*3]],'#e0566a',2);el(9+up(p)*5,S(p*3)*3,1.6,1.6,'#e0566a')}
+    return shut?[]:[[3,Math.round(-3+look),'#ff5f7a'],[4,Math.round(-3+look),'#ffd0d8'],[3,Math.round(3+look),'#ff5f7a'],[4,Math.round(3+look),'#ffd0d8']]}
+   const sway=S(p*2)*1.6,gape=st===2?S(p*2)*2+3.4:st===1?up(p*3)*2+1:1.4
+   el(-9,sway,6,5,'#8c3552');el(-3,-sway*.6,6,5.6,'#a83f5c');for(const x of [-9,-3])for(const j of [-1,1])line([[x,j*4],[x-2,j*(7+up(p*3+x))]],'#c7516a',1);el(3,sway*.4,7,6.6,'#c7516a')
+   poly([[5,-4],[13.6,-gape-1.6],[6,-.6]],'#f2e6c4');poly([[5,4],[13.6,gape+1.6],[6,.6]],'#f2e6c4');el(7,sway*.4,3,1+gape*.5,'#2b1c33');return[eye(4,-3.4,st),eye(4,3.4,st)]}],
+  jelly:[34,8,8,(p,st)=>{const beat=S(p),long=8-beat*1.8+(st===5?2.5:0),wide=9+beat*1.8+(st===5?up(p)*2:0)
+   for(let i=-2;i<=2;i++){const pts=[];for(let k=0;k<5;k++)pts.push([-k*3.2+(k?-beat:0),i*3+S(p-k*1.1+i)*k*.8]);line(pts,i&1?'#e0a8ff':'#a866e8',1.2)}
+   el(2,0,long,wide,'#9a5fe0');el(3,0,long-2,wide*.7,'#c99cff');for(let i=0;i<3;i++)el(1+C(p+i*2.1)*3,S(p+i*2.1)*4,1.3,1.3,'#ff9ee0');el(4.6,-2,1.4,2,'#f0dcff');return S(p+2)>.3?[[2,3,'#ffffff'],[1,-4,'#ffffff']]:[]}],
+  jellyling:[20,8,8,(p,st)=>{const beat=S(p);for(let i=-1;i<=1;i++){const pts=[];for(let k=0;k<4;k++)pts.push([-k*2.4,i*2.4+S(p-k*1.3+i)*k*.7]);line(pts,'#c58bff',.9)}el(1,0,4.4-beat,5+beat,'#9a5fe0');el(2,0,2.6-beat*.5,3,'#c99cff');return[[2,-1,'#ffffff'],...(st===5?[[2,1,'#ffffff']]:[])]}],
+  lobber:[34,16,8,(p,st)=>{const wind=st===1?up(p*2)*2:0,dy=S(p)*.8
+   for(let i=0;i<5;i++){const y=(i-2)*2.6,reach=st===5?S(p+i*1.3)*4:S(p+i)*1.8;line([[3,y*.6],[8+reach*.4,y+reach],[11+reach*.7,y*1.3-reach*.8]],'#e8875f',1.6)}
+   el(-3-wind,dy,9.4,8.8,'#d9a24e');el(-4-wind,dy,6.4,6,'#a86b32');const turn=st===5?p:st===2?p*2:0;el(-4.6-wind+C(turn),dy+S(turn),3.6,3.4,'#d9a24e');el(-5-wind,dy,1.4,1.4,'#6d3f1c');el(5,dy*.5,3.6,4.6+up(p)*.6,'#f3a579')
+   if(st===5){const k=up(p);el(12,-7+k*4,2.6,2.6,'#3b1550');el(12,7-k*4,2.2,2.2,'#3b1550')}else if(st===1||st===0&&S(p)>.9)el(11,0,1.4+wind,1.4+wind,'#3b1550')
+   return S(p*1+4)>.95?[]:[eye(6,-3,st),eye(6,3,st)]}],
+  shield:[42,32,8,(p,st)=>{const step=S(p*2),raise=st===5?up(p)*5:0,push=S(p)*1.2
+   for(const j of [-1,1]){for(let i=0;i<3;i++){const k=(i&1?step:-step)*j*2;line([[-7+i*3.6,j*6],[-9+i*4+k,j*(12.6+up(p*2+i)*1.2)]],'#c9613f',1.9)}
+    const cx=8-raise*1.6,cy=j*(11+raise),snap=st===5?up(p*3)*2.6:up(p+j)*1.2;line([[2,j*7],[cx,cy]],'#a8492e',2.6);el(cx+1,cy,3,2.6,'#e86a45');line([[cx+2,cy-1],[cx+5.6,cy-1.4-snap]],'#e86a45',1.6);line([[cx+2,cy+1],[cx+5.6,cy+1.4+snap]],'#e86a45',1.6)}
+   el(-2,0,8.6,9+step*.4,'#d97a4a');el(-3,0,5,6,'#b35a36');const o=push;poly([[8+o,-13],[13+o,-11],[15+o,0],[13+o,11],[8+o,13],[10+o,0]],'#a9b8a6');line([[11+o,-9],[12.6+o,0],[11+o,9]],'#6f8578',1.4);box(10+o,-2,3,4,S(p)>.6?'#fff3b0':'#d9b45a')
+   for(const j of [-1,1])line([[3,j*2.6],[5.6,j*(4+S(p*2+j))]],'#d97a4a',1.4);return[[6,Math.round(-4-S(p*2-1)*.6),ink],[6,Math.round(4+S(p*2+1)*.6),ink]]}],
+  lamprey:[30,16,8,(p,st)=>{const amp=st===5?4:st===3?1:2.8,y=x=>S(p+x*.45)*amp*(9-x)/20,pts=[];for(let x=-13;x<=5;x+=2)pts.push([x,y(x)])
+   line(pts,'#6d7f4a',3.8);line(pts.slice(2,-2).map(q=>[q[0],q[1]-.8]),'#94a864',1.2);const suck=1+up(p*2)*.7;el(6,y(6),3.6,3.8,'#8c9e5c');el(7.6,y(6),2*suck,2.2*suck,'#e0566a');el(7.8,y(6),.8*suck,.9*suck,'#3a0f18');return[[5,y(5)-2,'#ffe359'],[5,y(5)+2,'#ffe359']]}],
+  marrow:[96,16,6,(p,st)=>{const bone='#e8e0c4',dim='#a89f86',a=st===2?3:st===3?1.5:6,y=x=>S(p+x*.07)*a*(20-x)/50,jaw=st===5?up(p)*9:st===1?7:st===3?4:up(p)*3,spine=[];for(let x=-38;x<=16;x+=6)spine.push([x,y(x)])
+   line(spine,dim,5);const tail=y(-42)*1.5;poly([[-34,y(-34)],[-46,tail-12],[-39,tail],[-46,tail+12]],bone)
+   for(let i=0;i<6;i++){const x=-24+i*7.4,w=13+S(i*.6+.4)*9+S(p*2-i*.7)*1.6;for(const j of [-1,1])line([[x,y(x)],[x+3,y(x)+j*w*.7],[x-2-up(p-i)*2,y(x)+j*w]],bone,2.6);el(x,y(x),2.8,2.6,bone)}
+   for(const j of [-1,1])line([[0,y(0)+j*8],[-4+S(p+j)*5,y(0)+j*24],[-14+S(p+j)*7,y(0)+j*30]],dim,2.6)
+   const h=y(20);poly([[14,h-15],[32,h-10],[44,h-2-jaw*.6],[30,h-1],[19,h]],bone);poly([[14,h+15],[32,h+10],[44,h+2+jaw*.6],[30,h+1],[19,h]],bone);poly([[20,h],[34,h-jaw*.5],[34,h+jaw*.5]],ink);for(const x of [30,35,40])for(const j of [-1,1])poly([[x,h+j*(1+jaw*.5)],[x+2,h+j*(1+jaw*.5)],[x+1,h+j*Math.max(0,jaw*.5-2)]],'#ffffff')
+   const glow=1.8+up(p*2)*.6;for(const j of [-1,1]){el(22,h+j*8,4,4.4,ink);el(23,h+j*8,glow,glow*1.1,st===3?'#6b6b7a':st?'#ff5f46':'#7affd0')}return[]}],
+  pearl:[84,1,8,(p,st)=>{const lip=(y,d,a,b,wave)=>{poly([[-34,y],[-30,y+d*(18+wave)],[-18,y+d*14],[-7,y+d*(25+wave)],[5,y+d*15],[17,y+d*(24+wave)],[27,y+d*13],[34,y],[20,y+d*3],[-20,y+d*3]],a);for(let i=-2;i<=2;i++)line([[i*5,y+d*3],[i*12,y+d*16]],b,1.6)}
+   if(st===2){const b=S(p);lip(-10-b,-1,'#c98fb6','#8d5f86',b);el(0,0,28,15+b,'#4a1f45');for(let i=-3;i<=3;i++)line([[i*7,8],[i*8+S(p+i)*3,15+S(p*2+i)*2]],'#c95f8a',2.4);el(0,3,22,11,'#e8779c');el(0,2+b*1.4,11+up(p*2),10,'#fdf6ff');el(-3+C(p)*3,-1+b*2,4,3.6,'#ffffff');el(3,5,3,2.4,'#cdbbe8');lip(12+b,1,'#b47aa8','#8d5f86',b)
+    return[...[-15,15].flatMap(x=>[[x,-2+Math.round(b),ink],[x,-3+Math.round(b),'#ffe359'],[x+1,-3+Math.round(b),'#ffe359']])]}
+   const gap=st===1?2+up(p*3)*4:st===5?up(p)*7:up(p)*1.6,dx=st===1?S(p*4)*1.4:0;el(dx,0,26,gap,'#4a1f45');if(gap>2.5){el(dx+S(p)*6,0,Math.min(7,gap),Math.min(4,gap*.7),'#fdf6ff')}lip(-gap*.7-1,-1,'#c98fb6','#8d5f86',0);lip(gap*.7+1,1,'#a86f9c','#7a4f74',0);if(gap<1)line([[-33,0],[33,0]],ink,1.4)
+   const glint=Math.floor(p/TAU*8);return glint<3?[[-20+glint*14,-9,'#ffffff'],[-19+glint*14,-9,'#ffffff'],[-20+glint*14,-10,'#ffffff']]:[]}],
+  undertow:[72,32,6,(p,st)=>{const hide='#2f6f8f',pale='#7fd0d8',jaw=st===5?up(p)*10:st===2?5+S(p*2)*3:up(p)*3,flap=S(p)*4
+   for(const j of [-1,1]){poly([[-10,j*13],[-30,j*(23+flap)],[-16,j*8]],'#c95f8a');poly([[-2,j*15],[-15,j*(28+S(p+1.4)*5)],[4,j*13]],'#e0799f')}
+   el(-8,0,18,15,hide);el(6,0,17,12,hide);for(const j of [-1,1]){poly([[10,j*11],[30,j*(4+jaw*.6)],[30,j*(1+jaw*.5)],[14,j*1]],hide);for(const x of [19,23,27])poly([[x,j*(1.4+jaw*.45)],[x+2,j*(1.4+jaw*.45)],[x+1,j*Math.max(.2,jaw*.45-2.6)]],'#f2fff5')}
+   poly([[14,-1],[30,-jaw*.5],[30,jaw*.5],[14,1]],'#14334a');if(jaw>2.5){const flick=S(p*3)*2.4;line([[16,0],[28,flick],[33,flick-1.6]],'#e0566a',1.4);line([[28,flick],[33,flick+1.6]],'#e0566a',1.2)}
+   for(const j of [-1,1]){line([[18,j*8],[29,j*(13+S(p+j)*3)],[31+S(p)*3,j*(20+S(p*2)*2)]],pale,1.6);el(8,j*7.4,4.6,3.6,ink);el(9,j*7.4,2.8,st!==5&&S(p+3)>.92?.6:2.2,st===3?'#6b6b7a':'#ffd045');box(9,j*7.4-1.6,1,3.2,ink)}
+   line([[-22,0],[2,0]],pale,3);for(const [i,x] of [-18,-10,-2].entries()){line([[x,-7],[x+3,0],[x,7]],'#1f4f6c',1.4);if(S(p-i*1.6)>.5)el(x+1,0,1.6,1.6,'#e8ffff')}return[]}],
+  coil:[40,16,8,(p,st)=>{const fin=S(p)*4;for(const j of [-1,1])poly([[-4,j*11],[-10-fin,j*(17+up(p+j)*2)],[5,j*10]],'#c95f8a');el(0,0,14,13+S(p)*.7,'#2f6f8f');el(0,0,9,8.4,'#3b86a3');line([[-12,0],[12,0]],'#7fd0d8',3);line([[-6,-9],[-2,0],[-6,9]],'#1f4f6c',1.4);if(S(p)>.55)el(2,0,2.4,2.4,'#e8ffff');return[]}],
+  orb:[12,1,1,()=>{el(0,0,4.4,4.4,'#f3e9ff');el(-1,-1,1.6,1.6,'#ffffff');el(1.4,1.6,2,1.6,'#c9a8e8');return[]}],
+  bubble:[10,1,1,()=>{el(0,0,3.4,3.4,'#8fd8cf');el(0,0,2,2,'#1d5a4a');el(-1,-1,.9,.9,'#ffffff');return[]}],
+  rib:[22,8,1,()=>{line([[-8,5],[-4,-5],[4,-6],[8,3]],'#e8e0c4',3);el(-8,5,2,2,'#e8e0c4');el(8,3,2,2,'#e8e0c4');return[]}],
+  sting:[18,1,8,p=>{for(const [i,[x,y,r]] of [[-3,1,4],[3,-2,3.6],[2,4,2.6],[-1,-4,2]].entries())el(x+C(p+i*2),y+S(p+i*1.4),r*(1+S(p+i)*.18),r*.8,'#7b3fb0');el(-2,S(p),1.6,1.4,'#c58bff');el(3,-2,1,1,'#f0dcff');return[]}],
+  inkbomb:[20,1,8,p=>{el(0,0,6.6+S(p)*.8,6.6-S(p)*.8,'#3b1550');el(-2,-2,2,2,'#9a5fe0');el(C(p)*7,S(p)*7,1.6,1.6,'#3b1550');el(C(p+3)*7,S(p+3)*7,1.2,1.2,'#3b1550');return[]}]
  }
  mini.deep=send=>{const made=new Map();let x=0,y=0,row=0
-  return(name,frame=0,state=0,angle=0)=>{const d=deepArt[name];if(!d)return null;const [n,turns,art]=d,i=((Math.round(angle/TAU*turns)%turns)+turns)%turns,key=name+frame+state+'_'+i;let t=made.get(key)
-   if(!t){if(x+n>2048){x=0;y+=row;row=0}if(y+n>2048){made.clear();x=y=row=0}t={n,uv:[x/2048,y/2048,(x+n)/2048,(y+n)/2048]};send(bake(n,i/turns*TAU,()=>art(frame,state),name==='sting'),x,y);x+=n;row=Math.max(row,n);made.set(key,t)}
+  // phase: how far round the loop, 0..1.
+  return(name,phase=0,state=0,angle=0)=>{const d=deepArt[name];if(!d)return null;const [n,turns,frames,art]=d,i=((Math.round(angle/TAU*turns)%turns)+turns)%turns,frame=((Math.floor(phase*frames)%frames)+frames)%frames,key=name+frame+state+'_'+i;let t=made.get(key)
+   if(!t){if(x+n>2048){x=0;y+=row;row=0}if(y+n>4096){made.clear();x=y=row=0}t={n,uv:[x/2048,y/4096,(x+n)/2048,(y+n)/4096]};send(bake(n,i/turns*TAU,()=>art(frame/frames*TAU,state),name==='sting'),x,y);x+=n;row=Math.max(row,n);made.set(key,t)}
    return t}}
  // Lagoons go in the first corner, where the shader clips them at the edge of the world. Then biggest first, so the rows pack tightly.
  const pools=mini.lagoon.fam.flatMap(f=>f.tiles)
@@ -762,7 +795,7 @@ drowned(T,ox,oy,sc,w,h,t){
 // Level 2's hazards and creatures, from their own sheet. Body coils go down first, then small foes, then the Undertow's head.
 deepLayer(s,ox,oy,sc,w,h,t){
  const gl=this.gl,pixel=this.px,d=this.data
- if(!this.deepTex){const tex=this.deepTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,2048,2048,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v)
+ if(!this.deepTex){const tex=this.deepTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,2048,4096,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v)
   this.deepPick=this.mini.deep((img,x,y)=>{gl.bindTexture(gl.TEXTURE_2D,tex);gl.texSubImage2D(gl.TEXTURE_2D,0,x,y,gl.RGBA,gl.UNSIGNED_BYTE,img)})}
  this.flush();gl.bindTexture(gl.TEXTURE_2D,this.deepTex);gl.uniform1f(this.plain,1)
  const put=(name,x,y,frame=0,state=0,angle=0,c=[1,1,1],a=1,lift=0)=>{
@@ -770,19 +803,45 @@ deepLayer(s,ox,oy,sc,w,h,t){
   const q=this.deepPick(name,frame,state,angle);if(!q)return
   const z=q.n*2*sc;X=Math.round(X/(2*sc))*2*sc;Y=Math.round(Y/(2*sc))*2*sc
   for(let i=0;i<6;i++){const right=i===1||i===2||i===4,down=i===2||i>=4;let n=this.n;d[n++]=X+(right?z/2:-z/2);d[n++]=Y+(down?z/2:-z/2);d[n++]=q.uv[right?2:0];d[n++]=q.uv[down?3:1];d[n++]=c[0];d[n++]=c[1];d[n++]=c[2];d[n++]=a;this.n=n}}
- for(const o of s.hazards||[]){const f=Math.floor(t*3+o.id)&1
+ for(const o of s.hazards||[]){const f=t*1.3+o.id*.37,blink=Math.floor(t*6+o.id)&1
   if(o.kind==='sting')put('sting',o.x,o.y,f,0,0,[1,1,1],Math.min(1,o.t/o.max*3)*.8)
   else if(o.kind==='pearl')put('orb',o.x,o.y)
-  else if(o.kind==='rib')put('rib',o.x,o.y,0,0,o.id*2.4,[1,1,1],o.t/o.max<.2&&f?.4:1)
+  else if(o.kind==='rib')put('rib',o.x,o.y,0,0,o.id*2.4,[1,1,1],o.t/o.max<.2&&blink?.4:1)
   else{const u=Math.max(0,Math.min(1,o.t/o.max)),n=Math.round(o.r/4),spin=t*1.5
    for(let i=0;i<n;i++){const a=i/n*TAU+spin;put('orb',o.x+Math.cos(a)*o.r,o.y+Math.sin(a)*o.r,0,0,0,[.62,.3,.85],.9)}
    put('inkbomb',o.x,o.y,f,0,0,[1,1,1],1,u*u*150)}}
  const order=e=>e.type==='coil'?0:e.type==='undertow'?2:1
+ // Loops per second while swimming, and how often an antic comes round (seconds).
+ const PACE={glass:2.6,pike:1.5,roller:1.6,lurker:.5,jelly:.8,jellyling:1.2,lobber:.8,shield:1.1,lamprey:2,marrow:.9,pearl:.45,undertow:.8,coil:1.1}
+ const EVERY={glass:5,pike:4.5,roller:5.5,lurker:4,jelly:5,jellyling:4,lobber:5,shield:6,lamprey:4.5,marrow:7,pearl:6,undertow:8}
+ const bubble=(x,y,k,size=1)=>{if(size)put('bubble',x+Math.sin(k*9)*3,y-k*24,0,0,0,[1,1,1],(1-k)*.9)}
  for(const e of s.enemies.filter(e=>e.deep&&!e.dead&&e.state!==4&&!e.under).sort((a,b)=>order(a)-order(b)||b.id-a.id)){
-  const beat=e.type==='pearl'?0:Math.floor(t*(e.state===2?12:6)+e.id)&1,shake=e.state===1?Math.sin(t*40+e.id)*2:0
+  let state=e.state||0,phase=t*(PACE[e.type]||1)*(state===2?2.2:state===3?.4:1)+e.id*.173,x=e.x,y=e.y,angle=e.angle,lift=0
+  const every=EVERY[e.type],clock=every?(t+e.id*1.71)%every:9,antic=state===0&&clock<1.2&&!iced(e),u=clock/1.2
+  if(antic){state=5;phase=u*.999}
+  if(iced(e))phase=e.id*.173
+  if(e.type==='coil')phase=t*1.1-e.id*.09
+  // How each one carries itself.
+  if(e.type==='glass'){if(antic)angle+=u*TAU;lift=Math.sin(t*5+e.id)*2}
+  else if(e.type==='pike'){if(!state)angle+=Math.sin(t*3+e.id)*.12}
+  else if(e.type==='roller'){if(e.state===2)lift=Math.abs(Math.sin(t*11+e.id))*5;else if(antic)angle+=Math.sin(u*TAU*3)*.45}
+  else if(e.type==='jelly'||e.type==='jellyling'){lift=Math.sin(t*(e.type==='jelly'?5:7.5)+e.id)*3+(antic?Math.sin(u*Math.PI)*9:0)}
+  else if(e.type==='lobber'){lift=Math.sin(t*2+e.id)*3;if(e.state===1)x+=Math.sin(t*30)*1.5}
+  else if(e.type==='shield'){if(antic)lift=Math.abs(Math.sin(u*TAU*2))*5}
+  else if(e.type==='lamprey'){if(antic&&e.latch===undefined)angle+=u*TAU;else if(!state)angle+=Math.sin(t*8+e.id)*.25}
+  else if(e.type==='pearl')lift=Math.sin(t*1.4)*2
+  if(e.state===1){x+=Math.sin(t*40+e.id)*2}
+  if(e.state===3&&e.type!=='lurker')angle+=Math.sin(t*9+e.id)*.3
   const c=e.hit>0?[1,.45,.45]:iced(e)?[.55,.85,1]:e.state===3?[.7,.7,.85]:[1,1,1]
-  put(e.type,e.x+shake,e.y,beat,e.state||0,e.angle,c,e.type==='glass'?.88:1)
-  if(e.state===3)for(let i=0;i<3;i++){const a=t*5+i*TAU/3;put('orb',e.x+Math.cos(a)*14,e.y-e.r+Math.sin(a)*5,0,0,0,[1,.9,.4])}}
+  // A charge leaves ghosts of itself and a froth of bubbles behind.
+  if(e.state===2&&(e.type==='pike'||e.type==='marrow'||e.type==='roller'))for(let i=3;i;i--){const back=i*(e.r*.7+6),bx=x-Math.cos(angle)*back,by=y-Math.sin(angle)*back;put(e.type,bx,by,phase-i*.12,state,angle,[.6,1,.9],.34-i*.08,lift);bubble(bx,by,(t*3+i*.33+e.id)%1)}
+   put(e.type,x,y,phase,state,angle,c,e.type==='glass'?.88:1,lift)
+  if(e.type==='jelly'&&antic||e.type==='pearl'&&e.state!==1&&clock<3)for(let i=0;i<4;i++)bubble(x+(i-1.5)*9,y-e.r*.5,(t*1.4+i*.27)%1)
+  if(e.type==='marrow'&&antic)for(let i=0;i<5;i++)bubble(x+Math.cos(angle)*58+(i-2)*7,y+Math.sin(angle)*58,(t*2+i*.21)%1)
+  if(e.type==='undertow'&&antic)for(let i=0;i<14;i++){const a=angle+(i/14-.5)*2.2,d=60+u*70;put('bubble',x+Math.cos(a)*d,y+Math.sin(a)*d,0,0,0,[1,1,1],1-u)}
+  if(e.type==='lobber'&&e.state===1)put('inkbomb',x,y,t*3,0,0,[1,1,1],1,26)
+  if((e.type==='glass'||e.type==='pike'||e.type==='lamprey')&&(e.id+Math.floor(t*2))%11===0)bubble(x+Math.cos(angle)*e.r,y+Math.sin(angle)*e.r,(t*2)%1)
+  if(e.state===3&&e.type!=='lurker')for(let i=0;i<3;i++){const a=t*5+i*TAU/3;put('orb',x+Math.cos(a)*(e.r*.8+4),y-e.r+Math.sin(a)*5,0,0,0,[1,.9,.4])}}
  this.flush();gl.uniform1f(this.plain,0);gl.bindTexture(gl.TEXTURE_2D,this.atlasTex)
 }
 // Draws the seabed chunks in view, painting any that are new. Sixty-four of them fit one 2048 texture; the least recently seen is replaced.
