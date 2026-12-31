@@ -59,7 +59,7 @@ class Coop{
   case'end':this.over=m;this.clearHud();this.ui.end(m);break}}
  begin(m){this.lobby=null;this.over=null;this.crew=m.crew;this.seat=m.seat;const v=this.view=new Sim(m.seed,m.crew[0].primary,{players:m.crew.map(c=>c.primary),headless:true,level:m.level});v.obstacles=m.obstacles;v.indexObstacles?.();v.p=v.players[m.seat];
   this.me={...v.p};this.snaps=[];this.queue=[];this.sent=[];this.seq=0;this.acc=0;this.clock=null;this.ox=this.oy=0;this.cardKey='';this.rosterOpen=m.crew.length<=4;this.buildHud();this.ui.started(v)}
- hud(m){const v=this.view;if(!v)return;const {type,kills,boss,pending,...mine}=m;Object.assign(v.p,mine);v.p.pending=pending;v.kills=kills;v.bossSpawn=boss;this.me.speed=m.speed;this.cards(pending)}
+ hud(m){const v=this.view;if(!v)return;const {type,kills,boss,spoils,pending,...mine}=m;v.spoils=spoils;Object.assign(v.p,mine);v.p.pending=pending;v.kills=kills;v.bossSpawn=boss;this.me.speed=m.speed;this.cards(pending)}
  snapshot(w){const v=this.view;if(!v||this.over)return;const now=performance.now()/1000,off=w.t-now;if(this.clock===null||Math.abs(off-this.clock)>.5)this.clock=off;else this.clock+=(off-this.clock)*(off>this.clock?.05:.02);
   for(const k of ['enemies','shots','loot','mines','hazards']){const map=new Map(),arr=w[k];for(let i=0;i<arr.length;i++)map.set(arr[i].id,arr[i]);w[k+'By']=map}
   this.snaps.push(w);while(this.snaps.length>40)this.snaps.shift();

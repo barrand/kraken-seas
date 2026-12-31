@@ -574,10 +574,11 @@ function bakeMini(upload){
    for(const j of [-1,1]){line([[18,j*8],[29,j*(13+S(p+j)*3)],[31+S(p)*3,j*(20+S(p*2)*2)]],pale,1.6);el(8,j*7.4,4.6,3.6,ink);el(9,j*7.4,2.8,st!==5&&S(p+3)>.92?.6:2.2,st===3?'#6b6b7a':'#ffd045');box(9,j*7.4-1.6,1,3.2,ink)}
    line([[-22,0],[2,0]],pale,3);for(const [i,x] of [-18,-10,-2].entries()){line([[x,-7],[x+3,0],[x,7]],'#1f4f6c',1.4);if(S(p-i*1.6)>.5)el(x+1,0,1.6,1.6,'#e8ffff')}return[]}],
   coil:[40,16,8,(p,st)=>{const fin=S(p)*4;for(const j of [-1,1])poly([[-4,j*11],[-10-fin,j*(17+up(p+j)*2)],[5,j*10]],'#c95f8a');el(0,0,14,13+S(p)*.7,'#2f6f8f');el(0,0,9,8.4,'#3b86a3');line([[-12,0],[12,0]],'#7fd0d8',3);line([[-6,-9],[-2,0],[-6,9]],'#1f4f6c',1.4);if(S(p)>.55)el(2,0,2.4,2.4,'#e8ffff');return[]}],
+  alert:[22,1,1,()=>{for(const [w,h,c] of [[7,19,ink],[4,16,'#ff5a46']])box(-w/2,-h/2,w,h,c);box(-2,3,4,2,ink);return[]}],
   orb:[12,1,1,()=>{el(0,0,4.4,4.4,'#f3e9ff');el(-1,-1,1.6,1.6,'#ffffff');el(1.4,1.6,2,1.6,'#c9a8e8');return[]}],
   bubble:[10,1,1,()=>{el(0,0,3.4,3.4,'#8fd8cf');el(0,0,2,2,'#1d5a4a');el(-1,-1,.9,.9,'#ffffff');return[]}],
   rib:[22,8,1,()=>{line([[-8,5],[-4,-5],[4,-6],[8,3]],'#e8e0c4',3);el(-8,5,2,2,'#e8e0c4');el(8,3,2,2,'#e8e0c4');return[]}],
-  sting:[18,1,8,p=>{for(const [i,[x,y,r]] of [[-3,1,4],[3,-2,3.6],[2,4,2.6],[-1,-4,2]].entries())el(x+C(p+i*2),y+S(p+i*1.4),r*(1+S(p+i)*.18),r*.8,'#7b3fb0');el(-2,S(p),1.6,1.4,'#c58bff');el(3,-2,1,1,'#f0dcff');return[]}],
+  sting:[18,1,8,p=>{for(const [i,[x,y,r]] of [[-3,1,4],[3,-2,3.6],[2,4,2.6],[-1,-4,2]].entries())el(x+C(p+i*2),y+S(p+i*1.4),r*(1+S(p+i)*.18),r*.8,'#d9303c');el(-2,S(p),1.6,1.4,'#ff8a6a');el(3,-2,1,1,'#ffd0b8');return[]}],
   inkbomb:[20,1,8,p=>{el(0,0,6.6+S(p)*.8,6.6-S(p)*.8,'#3b1550');el(-2,-2,2,2,'#9a5fe0');el(C(p)*7,S(p)*7,1.6,1.6,'#3b1550');el(C(p+3)*7,S(p+3)*7,1.2,1.2,'#3b1550');return[]}]
  }
  mini.deep=send=>{const made=new Map();let x=0,y=0,row=0
@@ -807,8 +808,11 @@ deepLayer(s,ox,oy,sc,w,h,t){
   if(o.kind==='sting')put('sting',o.x,o.y,f,0,0,[1,1,1],Math.min(1,o.t/o.max*3)*.8)
   else if(o.kind==='pearl')put('orb',o.x,o.y)
   else if(o.kind==='rib')put('rib',o.x,o.y,0,0,o.id*2.4,[1,1,1],o.t/o.max<.2&&blink?.4:1)
-  else{const u=Math.max(0,Math.min(1,o.t/o.max)),n=Math.round(o.r/4),spin=t*1.5
-   for(let i=0;i<n;i++){const a=i/n*TAU+spin;put('orb',o.x+Math.cos(a)*o.r,o.y+Math.sin(a)*o.r,0,0,0,[.62,.3,.85],.9)}
+  else{const u=Math.max(0,Math.min(1,o.t/o.max)),n=Math.round(o.r/3.4),spin=t*1.5
+   // A red ring marks where the ink will land, a second one closes in as it falls, and a ! sits in the middle.
+   for(let i=0;i<n;i++){const a=i/n*TAU+spin;put('orb',o.x+Math.cos(a)*o.r,o.y+Math.sin(a)*o.r,0,0,0,[1,.24,.18])}
+   for(let i=0;i<n;i+=2){const a=i/n*TAU-spin,r=o.r*(.3+.7*u);put('orb',o.x+Math.cos(a)*r,o.y+Math.sin(a)*r,0,0,0,[1,.7,.2],.85)}
+   put('alert',o.x,o.y,0,0,0,[1,1,1],blink?1:.65)
    put('inkbomb',o.x,o.y,f,0,0,[1,1,1],1,u*u*150)}}
  const order=e=>e.type==='coil'?0:e.type==='undertow'?2:1
  // Loops per second while swimming, and how often an antic comes round (seconds).
@@ -874,8 +878,8 @@ draw(s,time){
  let win=this.wins.get(s);if(!win)this.wins.set(s,win={kx:p.x,ky:p.y-120,at:0})
  for(let e of s.enemies)if(e.type==='kraken'){win.kx=e.x;win.ky=e.y}
  if(s.krakenPos){win.kx=s.krakenPos[0];win.ky=s.krakenPos[1]}
- if(s.bossKilled&&!win.at)win.at=time
- const winEl=s.bossKilled?Math.max(0,time-win.at):-1
+ if(s.bossKilled&&!(s.spoils>0)&&!win.at)win.at=time
+ const winEl=s.bossKilled&&!(s.spoils>0)?Math.max(0,time-win.at):-1
  if(winEl>1.1)m*=Math.max(0,1-(winEl-1.1)/1.2)
  let camX=p.x,camY=p.y,pst=this.ships.get(p)
  if(p.dead&&pst&&!pst.dead){pst.dead=true;pst.sunkAt=time}
@@ -949,7 +953,7 @@ draw(s,time){
  for(let o of s.obstacles){let r=o.r,d=r*2.42,surf=r*(2.49+.105*sin(t*2+o.x));if(this.px)Q('shore'+o.style,o.x,o.y,d+14,d+14,0,.77,1,1,.28+.22*sin(t*2+o.x));else Q('shore'+o.style,o.x,o.y,surf,surf,0,.77,1,1,.44);Q('shore'+o.style,o.x,o.y,d,d,0,1-m*.3,1-m*.28,1-m*.1)}
  for(let o of s.obstacles){let d=o.r*2.42;Q('beach'+o.style,o.x,o.y,d,d,0,1-m*.3,1-m*.28,1-m*.1)}
  for(let o of s.obstacles){let d=o.r*2.42;Q('canopy'+o.style,o.x,o.y,d,d,0,1-m*.3,1-m*.28,1-m*.1)}
- for(let l of s.loot){let f=sin(time*5+l.phase),sz=l.heal?30:l.value>4?19:14;Q(l.heal?'crate':'coin',l.x,l.y+f*1.5,sz*(l.heal?1:.77+.23*f),sz);if(f>.95)Q('shine',l.x+3,l.y-2,9,9)}
+ for(let l of s.loot){let f=sin(time*5+l.phase),sz=l.heal?30:l.value>4?19:14;if(s.spoils>0&&!l.heal&&l.id%3)Q('gem',l.x,l.y+f*3,22,22,f*.2,...[[1,.26,.44],[.24,1,.64],[.34,.88,1]][(l.id>>2)%3],1);else Q(l.heal?'crate':'coin',l.x,l.y+f*1.5,sz*(l.heal?1:.77+.23*f)*(s.spoils>0?1.4:1),sz*(s.spoils>0?1.4:1));if(f>.95)Q('shine',l.x+3,l.y-2,9,9)}
  for(let b of s.mines){Q('barrel',b.x,b.y,31,31,.1*sin(t*4));Q('shine',b.x,b.y-9,12,12,0,1,.55,.1,.75)}
  if(T)this.deepLayer(s,ox,oy,sc,w,h,t)
  for(let e of s.enemies){if(e.deep)continue;
@@ -1015,51 +1019,21 @@ krakenParty(kx,ky,camX,camY,p,s,el,Q,time){
  if(el<1.25){
   let u=el/1.25,swell=1+.58*u*u,sq=.13*sin(el*34),sz=148*swell,ang=sin(el*22)*.24+u*u*2.2,fl=.5+.5*sin(el*44*u)
   Q('whirlpool',kx,ky,210*swell,210*swell,-el*4,.9,.4,1,.55*u)
-  Q('kraken_ko'+(Math.floor(el*15)&1),kx+sin(el*65)*5*u,ky+cos(el*59)*5*u,sz*(1+sq),sz*(1-sq),ang,1,.55+.45*(1-u*fl),.8+.2*(1-u))
+  if(s.level!==2)Q('kraken_ko'+(Math.floor(el*15)&1),kx+sin(el*65)*5*u,ky+cos(el*59)*5*u,sz*(1+sq),sz*(1-sq),ang,1,.55+.45*(1-u*fl),.8+.2*(1-u))
   for(let i=0;i<5;i++){let a=el*6.5+i*TAU/5;Q('shine',kx+cos(a)*56*swell,ky-52*swell+sin(a)*18,28,28,el*8,1,.9,.35,.95)}
   for(let i=0;i<11;i++){let start=i*.105,pu=(el-start)/.28;if(pu>0&&pu<1){let a=i*2.399,r=(24+(i%4)*18)*swell,px=kx+cos(a)*r,py=ky+sin(a)*r,d=82*(1-(1-pu)**3)
    Q('fuse',px,py,d,d,pu*3,1,.75,.95,1-pu);Q('shine',px,py,52*(1-pu),52*(1-pu),el*5,1,1,.6,1-pu)}}
-  // A few loose coins already shake free as the Kraken thrashes!
-  for(let i=0;i<6;i++){let ce=el-.2-i*.15;if(ce>0&&ce<.7){let u=ce/.7,a=i*1.1+.4,cx=kx+cos(a)*58*u,cy=ky+sin(a)*44*u-4*u*(1-u)*48;Q('coin',cx,cy,18*Math.abs(cos(ce*16+i)),18,ce*4,1,1,1,1-u*.3)}}
+
  }else{
   const pe=el-1.25
   if(pe<.32){let u=pe/.32,d=250*(1-(1-u)**3);Q('fuse',kx,ky,d,d,u*2,1,.85,1,1-u);Q('shine',kx,ky,290*(1-u),290*(1-u),pe*4,1,.95,.7,1-u)}
   // 8 flying comical purple tentacles arcing across the sky and splashing into the sea.
-  for(let i=0;i<8;i++){
+  for(let i=0;s.level!==2&&i<8;i++){
    let dur=.92+(i%3)*.17,ta=i*TAU/8+.22,dist=175+(i%3)*58
    if(pe<dur){let u=pe/dur,tx=kx+cos(ta)*dist*u,ty=ky+sin(ta)*dist*u-4*u*(1-u)*(120+(i%2)*36)
     Q('tentacle',tx,ty,66,66,pe*(11-(i%2)*22)+i,1,1,1,1)
    }else if(pe<dur+.48){let su=(pe-dur)/.48,tx=kx+cos(ta)*dist,ty=ky+sin(ta)*dist
     Q('spray'+Math.min(7,Math.floor(su*8)),tx,ty,92,92,i,1,.85,1,1-su);Q('ripple'+(Math.floor(time*10+i)%8),tx,ty,58*(.5+su),34*(.5+su),0,.95,.75,1,(1-su)*.85)}
-  }
-  // Small pirate treasure eruption: gold doubloons, overflowing treasure chests, and ruby/emerald/sapphire gems!
-  const GEMS=[[1,.26,.44],[.24,1,.64],[.34,.88,1]]
-  for(let i=0;i<24;i++){
-   let lag=(i%8)*.045,te=pe-lag;if(te<=0)continue
-   let dur=.62+(i%4)*.1,ca=i*2.39996+.3,dist=18+(i%6)*16,h=64+(i%5)*13,u=Math.min(1,te/dur),cx=kx+cos(ca)*dist*u,cy=ky+sin(ca)*dist*.78*u
-   if(te<dur){let arc=4*u*(1-u)*h,spin=.32+.68*Math.abs(cos(te*16+i))
-    Q('coin',cx,cy-arc,21*spin,21,te*3,1,1,1,1);if(spin>.9)Q('shine',cx,cy-arc,18,18,te*6,1,.96,.55,.9)
-   }else{let la=te-dur,hop=la<.36?Math.sin(la/.36*Math.PI)*13:0,bob=sin(time*5.5+i)*2
-    if(la<.28){let su=la/.28;Q('ripple'+(Math.floor(time*10+i)%8),cx,cy,28*(.5+su),16*(.5+su),0,1,1,1,(1-su)*.75)}
-    Q('coin',cx,cy-hop+bob,18*(.78+.22*sin(time*4+i)),18,0,1,1,1,1);if((i+Math.floor(time*9))%6===0)Q('shine',cx+3,cy-hop+bob-3,14,14,time*3,1,1,.72,.9)}
-  }
-  for(let i=0;i<9;i++){
-   let lag=.06+(i%5)*.05,te=pe-lag;if(te<=0)continue
-   let dur=.68+(i%3)*.11,ga=i*TAU/9+.55,dist=30+(i%4)*19,h=74+(i%3)*15,u=Math.min(1,te/dur),gx=kx+cos(ga)*dist*u,gy=ky+sin(ga)*dist*.78*u,clr=GEMS[i%3]
-   if(te<dur){let arc=4*u*(1-u)*h
-    Q('gem',gx,gy-arc,22,22,te*(9-(i%2)*18)+i,...clr,1);Q('shine',gx,gy-arc,18,18,te*8,...clr,.65)
-   }else{let la=te-dur,hop=la<.34?Math.sin(la/.34*Math.PI)*11:0,bob=sin(time*5+i*2)*2
-    if(la<.26){let su=la/.26;Q('spray'+Math.min(7,Math.floor(su*8)),gx,gy,36,36,i,1,1,1,(1-su)*.8)}
-    Q('gem',gx,gy-hop+bob,19,19,sin(time*2.5+i)*.18,...clr,1);if((i+Math.floor(time*10))%4===0)Q('shine',gx+2,gy-hop+bob-3,16,16,time*4,1,1,1,.92)}
-  }
-  for(let i=0;i<4;i++){
-   let lag=.04+i*.07,te=pe-lag;if(te<=0)continue
-   let dur=.76+(i%2)*.1,ta=i*TAU/4+.78,dist=36+(i%2)*24,h=76+(i%2)*14,u=Math.min(1,te/dur),tx=kx+cos(ta)*dist*u,ty=ky+sin(ta)*dist*.75*u,spr=i<3?'chest':'crate',sz=i<3?38:30
-   if(te<dur){let arc=4*u*(1-u)*h
-    Q(spr,tx,ty-arc,sz,sz,sin(te*11+i)*.28,1,1,1,1);Q('shine',tx,ty-arc-4,24,24,te*5,1,.92,.45,.75)
-   }else{let la=te-dur,hop=la<.42?Math.sin(la/.42*Math.PI)*15:0,bob=sin(time*4.2+i*1.7)*2.4
-    if(la<.38){let su=la/.38;Q('spray'+Math.min(7,Math.floor(su*8)),tx,ty,62,62,i,1,.96,.75,1-su);Q('ripple'+(Math.floor(time*10+i)%8),tx,ty,46*(.5+su),26*(.5+su),0,1,1,1,(1-su)*.85)}
-    Q(spr,tx,ty-hop+bob,sz*.94,sz*.94,sin(time*2.4+i)*.1,1,1,1,1);if((i+Math.floor(time*7))%3===0)Q('shine',tx+5,ty-hop+bob-7,18,18,time*3,1,.95,.55,.95)}
   }
   // Giant comical rising bubbles where the Kraken sank.
   if(pe<2.2)for(let i=0;i<16;i++){
