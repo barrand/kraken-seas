@@ -23,6 +23,24 @@ Kraken Seas is a browser game in plain JavaScript, HTML and WebGL 1. It has no d
 - Deploy to `kraken.barrand.app` with `npm run cf:deploy` (stages assets first, then runs `wrangler deploy`). Never modify other `barrand.app` DNS records or Workers (such as `sos.barrand.app` or `stage.sos.barrand.app`).
 - Do not commit or push unless asked.
 
+## Color: Warm Friends, Cool Foes
+In a late surge a player must tell at a glance what helps and what hurts. Hue says which side something is on, and every new or changed asset follows this. `npm test` checks the sprites in `render.js`.
+
+| Side | What | Hues |
+| --- | --- | --- |
+| Friend: warm | crew ships, weapons, shots, explosions, supers, pickups, weapon icons | red, orange, gold, brown, cream (hue 325 to 75) |
+| Foe: cool | monsters, bosses, raiders, and everything they attack with: warnings, projectiles, stings, blasts, shockwaves | green, teal, blue, violet, orchid (hue 135 to 312) |
+| World: neither | sea, islands, seabed, weather, wakes, splashes | keep today's colors; do not recolor the sea |
+
+- **Near-black, white and grey** are allowed on foes. On friends, metal is brass or gold, not steel.
+- **Danger is violet with ice white, never red or orange.** That includes eyes, spots and warning marks on foes.
+- **Every monster needs its own look.** Compare a new one with all the others in its level, at game size and on that level's water. It must differ in main hue or in lightness (pale, bright or dark), and a two-tone body or bright accent helps. Do not make another mid-blue monster: it sinks into the sea.
+- **Shared effects** (`surge`, `spray`, `bubble`, `whirlpool`) are drawn in greys and tinted when used: `WARM` for the crew, `COOL` for foes, `SEA` for plain water. A new sim effect that hurts players must be added to `foeFx()` in `render.js`.
+- **A struck foe flashes bright**, not red. **Frozen foes stay icy.**
+- **Crew colors** in `coop.js` and `tome.html` are warm too, and the two lists match.
+- **When generating art**, put the side and its hues in the prompt, for example "enemy, cool palette only: violet body, ice-white accents, no red, orange or yellow". After quantizing, replace any stray color from the other side.
+- Captain portraits are exempt.
+
 ## Pixel Art & Avoiding Mixels
 One screen, card or icon uses one pixel size, and every art pixel covers a whole number of screen pixels. The grid depends on where the art is shown:
 

@@ -50,7 +50,7 @@ const head=s.addEnemy('undertow',200,0);s.raiseBody(head);const coil=s.enemies.f
 s.hazard('pearl',0,90,2,10,5,{vx:1,vy:0});const w=W.decodeWorld(W.encodeWorld(s,0,0,700,500));assert(w.enemies.some(e=>e.type==='undertow')&&w.enemies.some(e=>e.type==='coil')&&w.enemies.some(e=>e.type==='pearl'&&e.state===2));assert.strictEqual(w.hazards[0].kind,'pearl');
 s.damage(head,1e9,'x');for(let i=0;i<1300;i++)s.step(1/60,{});assert.strictEqual(s.status,'won');assert(!s.enemies.some(e=>e.type==='coil'),'body goes with the head');
 const l=new Sim(99,'flintlock',{level:2,headless:true}),p=l.p,eel=l.addEnemy('lamprey',5,0);p.spawn=-1e9;p.shot=1e9;for(let i=0;i<3;i++)l.step(1/60,{});assert(eel.latch===0&&p.drag===1,'lamprey latches and slows');
-l.terrain.depth=()=>5;l.step(1/60,{});assert(eel.dead,'scraped off on rock');
+for(let i=0;i<200;i++){p.hp=p.maxHp;l.step(1/60,{})}assert(eel.dead&&!p.drag,'a full lamprey lets go by itself');
 const r=new Sim(7812,'broadside',{level:2,headless:true}),seen=new Set();for(let i=0;i<60*600&&r.status==='playing';i++){r.step(1/60,{x:Math.cos(i/90),y:Math.sin(i/130)});if(r.pending)r.choose(r.pending[0].id);r.p.hp=r.p.maxHp;for(const e of r.enemies){assert(Number.isFinite(e.x+e.y+e.hp),e.type);seen.add(e.type)}}
 for(const t of DEEP)if(t!=='lamprey'&&t!=='coil'&&t!=='undertow')assert(seen.has(t),'never appeared: '+t);
 console.log('Level 2 creatures: damage rules, wire format, latching and the Undertow: passed')}
@@ -60,3 +60,16 @@ for(const [level,type] of [[1,'kraken'],[2,'undertow']]){const assert=require('a
 let s=run(),n=0;const before=s.p.totalGold;while(s.status==='playing'&&n++<1500){const c=s.loot.find(c=>c.bounty),d=c?Math.hypot(c.x-s.p.x,c.y-s.p.y)||1:1;s.step(1/60,c?{x:(c.x-s.p.x)/d,y:(c.y-s.p.y)/d}:{})}assert.equal(s.status,'won');assert(s.p.totalGold-before>=180,'level '+level+' bounty gathered '+(s.p.totalGold-before));assert(!s.p.pending);
 s=run();for(let i=0;i<1300;i++)s.step(1/60,{});assert.equal(s.status,'won','time runs out')}
 console.log('Boss bounty on both levels: passed');
+
+// Color rule (AGENTS.md): in pixel mode every foe and foe attack uses cool colors only, and every crew ship and weapon warm ones.
+{const assert=require('assert'),src=require('fs').readFileSync(require('path').join(__dirname,'render.js'),'utf8'),mini=src.slice(src.indexOf('function bakeMini'),src.indexOf('mini.deep=send')),lines=mini.split('\n');
+const hue=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),M=Math.max(r,g,b),d=M-Math.min(r,g,b),l=M-d/2;if(d<.09||l<.12||l>.96)return null;return((M===r?(g-b)/d:M===g?(b-r)/d+2:(r-g)/d+4)*60+360)%360};
+const cool=h=>h===null||h>=135&&h<=312,warm=h=>h===null||h<=75||h>=325;
+const check=(start,ok,side)=>{const i=lines.findIndex(l=>l.startsWith(start));assert(i>=0,'not found: '+start);const pad=start.match(/^ */)[0].length;let j=i+1;while(j<lines.length&&lines[j].search(/\S/)>pad)j++;for(const h of lines.slice(i,j).join('').match(/#[0-9a-f]{6}/g)||[])assert(ok(hue(h)),start.trim()+' is on the '+side+' side but uses '+h)};
+for(const n of ['fish','shark','puffer','crab','manta','eel','hermit','skiff_','ghost_','flagship_','kraken','kraken_ko'])check(" add('"+n+"'",cool,'cool');
+for(const n of [' const raider=',' const arm=',' const krakenArt='," family('tentacle'"," family('warning'"," family('fusecold'"])check(n,cool,'cool');
+const deep=mini.slice(mini.indexOf('const deepArt={')).match(/^  [a-z]+:\[/gm);assert(deep.length>15);for(const n of deep)if(n!=='  bubble:[')check(n,cool,'cool');
+for(const n of ['ship0_','anchor','harpoon','barrel'])check(" add('"+n+"'",warm,'warm');
+for(const n of [' const crewShip='," family('fuse'"," family('trail'"," family('plank'"," icon('gun'"," icon('iconHarpoon'"," icon('gunboat'"," icon('iconBarrel'"," icon('iconAnchor'"," icon('electric'"," icon('defense'"," icon('iconSail'"])check(n,warm,'warm');
+const list=f=>require('fs').readFileSync(require('path').join(__dirname,f),'utf8').match(/COLORS=\[([^\]]*)\]/)[1].match(/#[0-9a-f]{6}/g);assert.deepStrictEqual(list('coop.js'),list('tome.html'));for(const h of list('coop.js'))assert(warm(hue(h)),'crew color '+h);
+console.log('Color rule: foes cool, crew warm: passed')}

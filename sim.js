@@ -104,7 +104,7 @@ skip(s){let t=null,best=210**2;this.grid.near(s.x,s.y,210,e=>{const d=(e.x-s.x)*
 drop(e){if(this.terrain){e={x:e.x,y:e.y,xp:e.xp};this.terrain.push(e,14)}if(this.multi){let k=this.cell(e.x,e.y),c=this.pile[k],cap=this.players.length>8?16:32;if((this.coinDense[k]>=cap||this.loot.length>=2400)&&c&&!c.dead){c.value+=e.xp;return}if(this.loot.length>=2400){this.loot[this.loot.length-1].value+=e.xp;return}this.coinDense[k]++;this.loot.push(this.pile[k]={id:++this.itemId,x:e.x,y:e.y,value:e.xp,phase:this.rand()*TAU});return}if(this.loot.length<1200)this.loot.push({id:++this.itemId,x:e.x,y:e.y,value:e.xp,phase:this.rand()*TAU});else this.loot[this.loot.length-1].value+=e.xp}
 damage(e,d,kind){if(e.dead||e.under)return;
  if(e.type==='coil'){e.hit=.1;if(e.head&&!e.head.dead)this.damage(e.head,d*(kind==='super'?.03:.14),kind);return}
- if(e.type==='pearl'){if(e.state!==2)d*=.08;else if(e.coinTick<=0){e.coinTick=.3;this.drop({x:e.x,y:e.y+e.r,xp:2});this.stats.drop+=2}}if(e.state===3&&(e.type==='pike'||e.type==='marrow'))d*=2;e.hp-=d;e.hit=.10;this.stats.damage+=d;this.stats.byWeapon[kind]=(this.stats.byWeapon[kind]||0)+d;if(e.type==='hermit'&&e.charge>0&&e.hp>0&&e.coinTick<=0){e.coinTick=.22;this.drop({x:e.x-e.cx*28,y:e.y-e.cy*28,xp:2});this.stats.drop+=2}if(e.hp<=0){e.dead=true;this.kills++;this.stats.drop+=e.xp;this.drop(e);this.effect('splash',e.x,e.y,.32,{r:e.r});if(e.type==='puffer'&&kind!=='super'&&!(e.frozen>0)&&!e.calm){const blast=34*(1+Math.pow(this.t/600,1.6)*1.8)*this.balance.enemyHp;this.effect('explosion',e.x,e.y,.36,{r:78});this.area(e.x,e.y,78,blast,'puffer',65);for(let q of this.players)if(!q.dead&&q.hit===0&&!(q.safe>0)&&H(q.x-e.x,q.y-e.y)<48){q.hp-=7*this.balance.enemyDamage;q.lastDamage=this.lastDamage={type:'puffer',attack:'pop',time:this.t};q.hit=.45;this.effect('hurt',q.x,q.y,.3);this.emit('hurt',{player:q.i})}}if(e.type==='jelly')for(const k of [-1,1])this.addEnemy('jellyling',e.x+k*18,e.y,e.chase);if(MINIS.has(e.type)){const small=e.type==='hermit'||e.type==='marrow',n=small?8:12,val=small?4:5;if(this.loot.length<1200*this.players.length)this.loot.push({id:++this.itemId,x:e.x,y:e.y,value:0,heal:true,phase:0});for(let i=0;i<n;i++){let a=i/n*TAU,rr=28+(i%2)*20;this.drop({x:e.x+Math.cos(a)*rr,y:e.y+Math.sin(a)*rr,xp:val});this.stats.drop+=val}this.effect('explosion',e.x,e.y,.55,{r:95});this.emit('miniBossKilled',{kind:e.type})}if(this.kills%95===0&&this.loot.length<1200*this.players.length)this.loot.push({id:++this.itemId,x:e.x+12,y:e.y+12,value:0,heal:true,phase:0});if(FINALS.has(e.type)){for(const c of this.enemies)if(c.head===e&&!c.dead){c.dead=true;this.effect('splash',c.x,c.y,.5,{r:c.r})}this.bossKilled=true;this.krakenPos=[e.x,e.y];this.dropBounty(e);this.emit('bossKilled',{x:Math.round(e.x),y:Math.round(e.y)})}}}
+ if(e.type==='pearl'){if(e.state!==2)d*=.08;else if(e.coinTick<=0){e.coinTick=.3;this.drop({x:e.x,y:e.y+e.r,xp:2});this.stats.drop+=2}}if(e.state===3&&e.type==='marrow')d*=2;e.hp-=d;e.hit=.10;this.stats.damage+=d;this.stats.byWeapon[kind]=(this.stats.byWeapon[kind]||0)+d;if(e.type==='hermit'&&e.charge>0&&e.hp>0&&e.coinTick<=0){e.coinTick=.22;this.drop({x:e.x-e.cx*28,y:e.y-e.cy*28,xp:2});this.stats.drop+=2}if(e.hp<=0){e.dead=true;this.kills++;this.stats.drop+=e.xp;this.drop(e);this.effect('splash',e.x,e.y,.32,{r:e.r});if(e.type==='puffer'&&kind!=='super'&&!(e.frozen>0)&&!e.calm){const blast=34*(1+Math.pow(this.t/600,1.6)*1.8)*this.balance.enemyHp;this.effect('explosion',e.x,e.y,.36,{r:78});this.area(e.x,e.y,78,blast,'puffer',65);for(let q of this.players)if(!q.dead&&q.hit===0&&!(q.safe>0)&&H(q.x-e.x,q.y-e.y)<48){q.hp-=7*this.balance.enemyDamage;q.lastDamage=this.lastDamage={type:'puffer',attack:'pop',time:this.t};q.hit=.45;this.effect('hurt',q.x,q.y,.3);this.emit('hurt',{player:q.i})}}if(e.type==='jelly')for(const k of [-1,1])this.addEnemy('jellyling',e.x+k*18,e.y,e.chase);if(MINIS.has(e.type)){const small=e.type==='hermit'||e.type==='marrow',n=small?8:12,val=small?4:5;if(this.loot.length<1200*this.players.length)this.loot.push({id:++this.itemId,x:e.x,y:e.y,value:0,heal:true,phase:0});for(let i=0;i<n;i++){let a=i/n*TAU,rr=28+(i%2)*20;this.drop({x:e.x+Math.cos(a)*rr,y:e.y+Math.sin(a)*rr,xp:val});this.stats.drop+=val}this.effect('explosion',e.x,e.y,.55,{r:95});this.emit('miniBossKilled',{kind:e.type})}if(this.kills%95===0&&this.loot.length<1200*this.players.length)this.loot.push({id:++this.itemId,x:e.x+12,y:e.y+12,value:0,heal:true,phase:0});if(FINALS.has(e.type)){for(const c of this.enemies)if(c.head===e&&!c.dead){c.dead=true;this.effect('splash',c.x,c.y,.5,{r:c.r})}this.bossKilled=true;this.krakenPos=[e.x,e.y];this.dropBounty(e);this.emit('bossKilled',{x:Math.round(e.x),y:Math.round(e.y)})}}}
 area(x,y,r,d,kind,knock=0){this.grid.near(x,y,r+70,e=>{let dx=e.x-x,dy=e.y-y,dist=H(dx,dy);if(dist<r+e.r){this.damage(e,d,kind);if(knock&&dist){e.x+=dx/dist*knock;e.y+=dy/dist*knock}}})}
 // SPACE supers, one per captain. Bosses cannot be frozen, scared or lured, so those supers hurt them instead.
 // SPACE supers, one per captain. Bosses cannot be frozen, scared or lured, so those supers hurt them instead.
@@ -192,33 +192,21 @@ Object.assign(Sim.prototype,{
   const set=(state,time)=>{e.state=state;e.st=time},aim=()=>{e.cx=ux;e.cy=uy},run=v=>{e.angle=Math.atan2(e.cy,e.cx);return[e.cx,e.cy,v]},wall=()=>T.depth(e.x+e.cx*(e.r+10),e.y+e.cy*(e.r+10))<Math.min(e.r,42)*.9;
   switch(e.type){
   case'glass':{const s=Math.sin(this.t*2.2+Math.floor(e.id/5))*.5,x=mx-my*s,y=my+mx*s,m=H(x,y)||1;e.angle=Math.atan2(y,x);return[x/m,y/m,sp]}
-  case'pike':
-   if(e.state===1){e.angle=Math.atan2(e.cy,e.cx);if(e.st<=0)set(2,1.1);return[mx,my,0]}
-   if(e.state===2){if(wall()){set(3,1.4);return run(0)}if(e.st<=0){set(0,0);e.attack=2.2}return run(430)}
-   if(e.state===3){if(e.st<=0){set(0,0);e.attack=1.6}return[mx,my,0]}
-   if(e.attack<=0&&d<340&&T.clear(e.x,e.y,p.x,p.y,e.r)){aim();set(1,.65)}return[mx,my,sp];
-  case'roller':
-   if(e.state===2){const step=e.r+8;if(T.depth(e.x+e.cx*step,e.y+e.cy*step)<e.r*.85){let gx=T.depth(e.x+16,e.y)-T.depth(e.x-16,e.y),gy=T.depth(e.x,e.y+16)-T.depth(e.x,e.y-16),m=H(gx,gy)||1;gx/=m;gy/=m;const dot=e.cx*gx+e.cy*gy;if(dot<0){e.cx-=2*dot*gx;e.cy-=2*dot*gy}}if(e.st<=0){set(0,0);e.attack=1.8}return run(230)}
-   if(e.attack<=0&&d<430&&T.clear(e.x,e.y,p.x,p.y,e.r)){aim();set(2,3.2)}return[mx,my,sp];
   case'lurker':{const hx=e.hx-e.x,hy=e.hy-e.y,back=H(hx,hy);
    if(e.state===1){e.angle=Math.atan2(e.cy,e.cx);if(e.st<=0){set(2,.42);e.dmgOut=true}return[0,0,0]}
    if(e.state===2){if(e.st<=0){set(3,.7)}return run(440)}
    if(e.state===3){if(back<8||e.st<=-1){set(0,0);e.attack=1.5;return[0,0,0]}e.angle=Math.atan2(uy,ux);return[hx/back,hy/back,150]}
    e.angle=Math.atan2(uy,ux);if(e.attack<=0&&d<210){aim();set(1,.5)}return[0,0,0]}
   case'jelly':if(e.attack<=0){e.attack=.55;this.hazard('sting',e.x,e.y,3.2,15,e.dmg*.6)}return[mx,my,sp*(.6+.8*Math.max(0,Math.sin(this.t*2+e.phase)))];
-  case'lobber':
-   // No more than three marked circles at once, however many squid there are.
-   if(e.attack<=0&&d<640&&this.hazards.filter(h=>h.kind==='ink').length<3){e.attack=5;const lead=.4;let x=p.x+p.vx*lead,y=p.y+p.vy*lead;if(T.depth(x,y)<20){x=p.x;y=p.y}this.hazard('ink',x,y,1.35,66,e.dmg,{fx:e.x,fy:e.y})}
-   e.angle=Math.atan2(uy,ux);return d<250?[-ux,-uy,sp]:d<430?[0,0,0]:[mx,my,sp];
   case'shield':{const want=Math.atan2(uy,ux);if(e.face===undefined)e.face=want;const turn=Math.atan2(Math.sin(want-e.face),Math.cos(want-e.face));e.face+=Math.max(-1.5*dt,Math.min(1.5*dt,turn));e.angle=e.face;return[mx,my,sp]}
   case'lamprey':{
    if(e.state===3){if(e.st<=0){set(0,0)}return[0,0,0]}
    if(e.latch!==undefined){const q=this.players[e.latch];
-    // Scraping along the rock knocks it off.
+    // It drinks for a few seconds, then drops off full and sinks away.
     if(!q||q.dead||q.dash>0){e.latch=undefined;set(3,1.5);return[0,0,0]}
-    if(T.depth(q.x,q.y)<this.radiusOf(q)+5){e.latch=undefined;this.effect('splash',e.x,e.y,.3,{r:e.r});this.damage(e,e.hp,'scrape');return[0,0,0]}
+    if(e.st<=0){e.dead=true;this.effect('splash',e.x,e.y,.3,{r:e.r});return[0,0,0]}
     q.latched=(q.latched||0)+1;const a=e.phase,rr=this.radiusOf(q)+4;e.x=q.x+Math.cos(a)*rr;e.y=q.y+Math.sin(a)*rr;e.angle=a+Math.PI;if(!(q.safe>0))q.hp-=2.2*this.balance.enemyDamage*dt;if(q.hp<=0)q.lastDamage=this.lastDamage={type:'lamprey',attack:'drain',time:this.t};return[0,0,0]}
-   if(d<e.r+R&&!(p.dash>0)&&!(p.safe>0)&&(p.latched||0)<3){e.latch=p.i;e.phase=Math.atan2(e.y-p.y,e.x-p.x)}
+   if(d<e.r+R&&!(p.dash>0)&&!(p.safe>0)&&(p.latched||0)<3){e.latch=p.i;set(0,3);e.phase=Math.atan2(e.y-p.y,e.x-p.x)}
    const s=Math.sin(this.t*7+e.phase)*.6,x=mx-my*s,y=my+mx*s,m=H(x,y)||1;e.angle=Math.atan2(y,x);return[x/m,y/m,sp]}
   case'marrow':
    if(e.state===1){e.angle=Math.atan2(e.cy,e.cx);if(e.st<=0){set(2,2.1);e.rib=.3}return[mx,my,0]}
@@ -230,12 +218,9 @@ Object.assign(Sim.prototype,{
    if(e.st<=0){if(e.state===2){set(0,3.2)}else if(e.state===1){set(2,3);e.volley=0}else set(1,.7)}
    if(e.state===2&&d<900){const due=e.st<1.5?2:1;if(e.volley<due){e.volley++;const n=12,off=this.rand()*TAU;for(let i=0;i<n;i++){const a=off+i*TAU/n;this.hazard('pearl',e.x+Math.cos(a)*40,e.y+Math.sin(a)*40,3.6,10,e.dmg,{vx:Math.cos(a)*170,vy:Math.sin(a)*170})}}}
    return[0,0,0];
-  case'undertow':{const third=e.hp/e.maxHp;
-   if(e.state===4){if(e.st<=0){e.under=false;set(0,0);const q=this.spot(p,300,460,90,1e4);if(q){e.x=q[0];e.y=q[1]}this.raiseBody(e);this.effect('wave',e.x,e.y,.7,{r:120})}return[0,0,0]}
-   if(third<.667&&!e.dived){e.dived=true;e.under=true;set(4,2.6);for(const c of this.enemies)if(c.head===e)c.under=true;this.effect('wave',e.x,e.y,.7,{r:120});return[0,0,0]}
-   // In the last third it circles to coil the ship in.
-   if(third<.334&&d<520){const a=Math.atan2(e.y-p.y,e.x-p.x)+.75,x=p.x+Math.cos(a)*210-e.x,y=p.y+Math.sin(a)*210-e.y,m=H(x,y)||1;if(T.clear(e.x,e.y,e.x+x,e.y+y,30)){e.angle=Math.atan2(y,x);return[x/m,y/m,sp*2.1]}}
-   e.angle=Math.atan2(my,mx);return[mx,my,sp*(1+.5*Math.max(0,Math.sin(this.t*.9)))]}
+  // The Undertow has one trick: once it is near, it circles the ship and its body shuts the way out.
+  case'undertow':{if(d<520){const a=Math.atan2(e.y-p.y,e.x-p.x)+.75,x=p.x+Math.cos(a)*210-e.x,y=p.y+Math.sin(a)*210-e.y,m=H(x,y)||1;if(T.clear(e.x,e.y,e.x+x,e.y+y,30)){e.angle=Math.atan2(y,x);return[x/m,y/m,sp*2.1]}}
+   e.angle=Math.atan2(my,mx);return[mx,my,sp]}
   case'coil':{if(e.under)return[0,0,0];for(const q of this.players){if(q.dead||q.dash>0)continue;const x=q.x-e.x,y=q.y-e.y,dd=H(x,y),rr=e.r+this.radiusOf(q);if(dd>0&&dd<rr){this.hurtShip(q,e.dmg,'undertow','coil');q.x=e.x+x/dd*rr;q.y=e.y+y/dd*rr;this.collideIsland(q,this.radiusOf(q))}}return[0,0,0]}
   }
   return[mx,my,sp]},
@@ -245,7 +230,6 @@ Object.assign(Sim.prototype,{
   for(const e of this.enemies){if(e.type!=='undertow'||e.dead||e.under)continue;const tr=e.trail;if(H(e.x-tr[0][0],e.y-tr[0][1])>8){tr.unshift([e.x,e.y]);if(tr.length>160)tr.pop()}
    for(const c of this.enemies){if(c.head!==e||c.dead)continue;let want=38+c.n*30,i=0,x=e.x,y=e.y;while(i<tr.length){const l=H(tr[i][0]-x,tr[i][1]-y);if(l>=want){x+=(tr[i][0]-x)*want/l;y+=(tr[i][1]-y)*want/l;want=0;break}want-=l;x=tr[i][0];y=tr[i][1];i++}c.angle=Math.atan2(c.y-y,c.x-x)+Math.PI;c.x=x;c.y=y;c.r=c.n>COILS-6?28-(c.n-COILS+6)*3:28}}
   for(const h of this.hazards){h.t-=dt;
-   if(h.kind==='ink'){if(h.t<=0){for(const q of P)if(H(q.x-h.x,q.y-h.y)<h.r)this.hurtShip(q,h.dmg,'lobber','ink');this.effect('slam',h.x,h.y,.4,{r:h.r})}continue}
    if(h.kind==='pearl'){const x=h.x+h.vx*dt,y=h.y+h.vy*dt;if(T.depth(x,h.y)<6)h.vx=-h.vx;else h.x=x;if(T.depth(h.x,y)<6)h.vy=-h.vy;else h.y=y}
    for(const q of P){if(q.dead)continue;const x=q.x-h.x,y=q.y-h.y,dd=H(x,y),rr=h.r+this.radiusOf(q)*.8;if(dd>=rr)continue;if(this.hurtShip(q,h.dmg,h.kind==='pearl'?'pearl':h.kind==='rib'?'marrow':'jelly',h.kind)&&h.kind==='pearl')h.t=0;if(h.kind==='rib'&&dd>0&&!(q.dash>0)){q.x=h.x+x/dd*rr;q.y=h.y+y/dd*rr;this.collideIsland(q,this.radiusOf(q))}}}
   compact(this.hazards,h=>h.t>0)}

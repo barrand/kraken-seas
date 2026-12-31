@@ -2,9 +2,9 @@
 
 Built as described below (The Undertow, not the Drowned King). Differences after tuning with practice bots:
 
-- Ink Lobbers are rarer than first tried, hit softer, and no more than three circles are marked at once.
+- Shell Squid are rarer than first tried and hit softer.
 - Shield Crabs are a little weaker.
-- Lampreys are knocked off by touching any rock, which destroys them.
+- Latched Lampreys drop off by themselves after 3 seconds.
 
 The section "What it takes to build" is the original estimate.
 
@@ -18,13 +18,13 @@ Arrival times match Level 1, so the run keeps the same pace.
 | Arrives | Name | Looks like | What it does | What you do about it |
 |---|---|---|---|---|
 | 0:00 | **Glasslings** | Clear little fish with a glowing gut | Swim in tight schools of 6 that turn together. One hit kills. | Splash and piercing weapons pay off early. |
-| 0:45 | **Snaggle Pike** | Long bony fish, underbite | Stops, eyes flash, then darts in a straight line until it hits a wall and is stunned. | Sidestep near a wall. |
-| 1:45 | **Roller** | Giant sea woodlouse | Curls up and rolls, bouncing off the rock like a pinball. | Watch the angles; narrow cracks are risky. |
+| 0:45 | **Snaggle Pike** | Long bony fish, underbite | Swims straight up and bites. | Shoot it on the way in. |
+| 1:45 | **Spike Urchin** | Sea urchin | Creeps up and pokes your hull. | Keep your distance. |
 | 3:30 | **Wall Lurker** | Worm in a hole in the cliff | Never moves. Its eyes show in the rock face, and it lunges when you pass. | Keep to the middle, or shoot it first. |
 | 4:15 | **Bloom Jelly** | Violet jellyfish | Drifts slowly and leaves a stinging trail. Splits into two small ones when killed. | Don't circle back through your own battlefield. |
-| 5:45 | **Ink Lobber** | Spiral-shelled squid | Hangs back and lobs ink bombs over the walls onto marked circles. | Move when marked; go and find it. |
+| 5:45 | **Shell Squid** | Spiral-shelled squid | Creeps toward you and bumps your hull. | Keep your distance. |
 | 6:30 | **Shield Crab** | Crab holding a sunken temple tile | Blocks shots from the front. | Get behind it, or use splash, lightning or anchors. |
-| 7:15 | **Lampreys** | Ring-mouthed eels | Latch on and slow you (up to 3). | Scrape along a rock wall to knock them off. |
+| 7:15 | **Lampreys** | Ring-mouthed eels | Latch on and slow you (up to 3). | Shoot them off, or wait for them to drop. |
 
 ## Mini-bosses
 
@@ -34,7 +34,7 @@ Arrival times match Level 1, so the run keeps the same pace.
 
 ## Final boss
 
-**9:00 — The Undertow (recommended).** A sea serpent long enough to fill a channel. It follows you through the maze, and its body becomes a moving wall that can cut off your way out. Only the head takes full damage. At two thirds health it dives and surfaces in a new channel; at one third it starts circling to coil you in. Sinking it wins.
+**9:00 — The Undertow (recommended).** A sea serpent long enough to fill a channel. Its one move is to circle you, so that its body becomes a moving wall that cuts off your way out. Only the head takes full damage.
 
 **Alternative — The Drowned King.** The giant stone head from the seabed wakes in an open basin. It stays put and fights with sweeping currents that drag you toward it, falling crown spikes and summoned guards. Simpler to build, but it uses the maze much less.
 

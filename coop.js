@@ -2,10 +2,10 @@
 (function(g){'use strict';
 const DT=1/60,TAU=Math.PI*2,$=id=>document.getElementById(id);
 const COLORS=[
- '#ffd166','#5ee6ff','#ff8ad8','#7bf1a8','#ff9f68',
- '#b892ff','#f4f186','#64dfdf','#ff6b8b','#a5f3fc',
- '#f9a8d4','#bef264','#fdba74','#c4b5fd','#6ee7b7',
- '#fca5a5','#93c5fd','#fde047','#5eead4','#f0abfc'
+ '#ffd166','#ff5a4d','#ff7fb5','#ff9a3c','#fff0c2',
+ '#c9783a','#ffb3a0','#e8436f','#f4f186','#b5532e',
+ '#ffc2d4','#d9a21b','#ff7a68','#a86f45','#ffe98a',
+ '#f25f8a','#ffb86b','#d98c6a','#ffdccb','#e0762a'
 ];
 const lerp=(a,b,u)=>a+(b-a)*u,arc=(a,b,u)=>a+((((b-a+Math.PI)%TAU)+TAU)%TAU-Math.PI)*u,behind=(a,b)=>((a-b)&65535)>32767||a===b;
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};

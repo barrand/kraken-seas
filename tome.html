@@ -343,14 +343,16 @@ footer{
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const {atlas,cells,bakeMini}=window.seaAtlas;
+const {atlas,cells,bakeMini,FX}=window.seaAtlas;
+// The game's effect tints as CSS colors. HIT adds light instead: struck foes flash bright, never red.
+const [WARM,COOL,SEA]=[FX.WARM,FX.COOL,FX.SEA].map(c=>'rgb('+c.map(v=>Math.round(v*255))+')'),HIT='+#8c8ca0',GLOW='#ffcc66';
 const sin=Math.sin,cos=Math.cos,TAU=Math.PI*2;
 
 const CREW_COLORS=[
- '#ffd166','#5ee6ff','#ff8ad8','#7bf1a8','#ff9f68',
- '#b892ff','#f4f186','#64dfdf','#ff6b8b','#a5f3fc',
- '#f9a8d4','#bef264','#fdba74','#c4b5fd','#6ee7b7',
- '#fca5a5','#93c5fd','#fde047','#5eead4','#f0abfc'
+ '#ffd166','#ff5a4d','#ff7fb5','#ff9a3c','#fff0c2',
+ '#c9783a','#ffb3a0','#e8436f','#f4f186','#b5532e',
+ '#ffc2d4','#d9a21b','#ff7a68','#a86f45','#ffe98a',
+ '#f25f8a','#ffb86b','#d98c6a','#ffdccb','#e0762a'
 ];
 let selectedCrewColor=CREW_COLORS[0];
 
@@ -370,7 +372,7 @@ function tinted(tile,tint){
  if(!tint)return tile.src;
  if(tile.tints[tint])return tile.tints[tint];
  const c=document.createElement('canvas'),x=c.getContext('2d');c.width=tile.src.width;c.height=tile.src.height;
- x.drawImage(tile.src,0,0);x.globalCompositeOperation='multiply';x.fillStyle=tint;x.fillRect(0,0,c.width,c.height);
+ x.drawImage(tile.src,0,0);x.globalCompositeOperation=tint[0]==='+'?'lighter':'multiply';x.fillStyle=tint.replace('+','');x.fillRect(0,0,c.width,c.height);
  x.globalCompositeOperation='destination-in';x.drawImage(tile.src,0,0);
  return tile.tints[tint]=c;
 }
@@ -390,7 +392,7 @@ function pixelBolt(ctx,x0,y0,x1,y1,k,alpha){
  const len=Math.hypot(x1-x0,y1-y0)||1,nx=-(y1-y0)/len,ny=(x1-x0)/len,segs=Math.max(2,Math.round(len/24)),pts=[];
  for(let i=0;i<=segs;i++){const q=i&&i<segs?sin(i*12.9+k*7.3)*14:0;pts.push([x0+(x1-x0)*i/segs+nx*q,y0+(y1-y0)*i/segs+ny*q])}
  ctx.save();ctx.setTransform(1,0,0,1,0,0);
- for(const [size,clr] of [[5,'rgba(115,76,255,.5)'],[2,'#ebfaff']]){
+ for(const [size,clr] of [[5,'rgba(255,128,31,.5)'],[2,'#fff2b3']]){
   ctx.fillStyle=clr;ctx.globalAlpha=Math.max(0,Math.min(1,alpha));
   for(let i=1;i<pts.length;i++){const [ax,ay]=pts[i-1],[bx,by]=pts[i],n=Math.ceil(Math.hypot(bx-ax,by-ay)/2/(size*.75));for(let j=0;j<n;j++)ctx.fillRect(Math.round((ax+(bx-ax)*j/n-size)/2),Math.round((ay+(by-ay)*j/n-size)/2),size,size)}
  }
@@ -419,8 +421,8 @@ function drawSprite(ctx,name,x,y,w,h,angle=0,alpha=1,tint=null){
   tintCtx.clearRect(0,0,128,128);
   tintCtx.globalCompositeOperation='source-over';
   tintCtx.drawImage(atlas,sx,sy,sw,sh,0,0,128,128);
-  tintCtx.globalCompositeOperation='multiply';
-  tintCtx.fillStyle=tint;tintCtx.fillRect(0,0,128,128);
+  tintCtx.globalCompositeOperation=tint[0]==='+'?'lighter':'multiply';
+  tintCtx.fillStyle=tint.replace('+','');tintCtx.fillRect(0,0,128,128);
   tintCtx.globalCompositeOperation='destination-in';
   tintCtx.drawImage(atlas,sx,sy,sw,sh,0,0,128,128);
   src=tintBuf;ux=0;uy=0;uw=128;uh=128;
@@ -477,7 +479,7 @@ function drawOcean(ctx,w,h,t,opts={}){
 
 const packABGR=(r,g,b)=>(255<<24)|(b<<16)|(g<<8)|r;
 const S_SEA_DARK=packABGR(7,36,56),S_SEA_MID=packABGR(10,52,77),S_SEA_BAND=packABGR(14,68,98),S_RIPPLE=packABGR(106,219,232);
-const S_GOLD=packABGR(255,226,128),S_CORAL=packABGR(255,112,88),S_CYAN=packABGR(86,246,255),S_WHITE=packABGR(255,255,255),S_VIOLET=packABGR(190,120,255);
+const S_GOLD=packABGR(255,226,128),S_CORAL=packABGR(255,112,88),S_AMBER=packABGR(255,184,64),S_WHITE=packABGR(255,255,255),S_ROSE=packABGR(255,128,92);
 let portImg=null,portBuf=null;
 
 function drawPortraitCard(ctx,w,h,id,state,t){
@@ -489,7 +491,7 @@ function drawPortraitCard(ctx,w,h,id,state,t){
  const dot=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&x<w&&y>=0&&y<h)buf[y*w+x]=c};
  const block=(x,y,n,c)=>{for(let j=0;j<n;j++)for(let i=0;i<n;i++)dot(x+i,y+j,c)};
  const ring=(cx,cy,rad,c,broken,from=0,to=TAU)=>{const n=Math.ceil(rad*(to-from));for(let i=0;i<n;i++)if(!broken||i&1){const a=from+i/n*(to-from);dot(cx+cos(a)*rad,cy+sin(a)*rad,c)}};
- const bolt=(x,y,a,len,seed)=>{for(let d=0,side=0;d<len;d++){if(d%5===0)side=Math.abs(sin((seed+d)*12.99)*4375.85)%1*1.8-.9;const dx=cos(a+side),dy=sin(a+side);dot(x+1,y,S_CYAN);dot(x,y,d<len*.6?S_WHITE:S_CYAN);x+=dx;y+=dy}};
+ const bolt=(x,y,a,len,seed)=>{for(let d=0,side=0;d<len;d++){if(d%5===0)side=Math.abs(sin((seed+d)*12.99)*4375.85)%1*1.8-.9;const dx=cos(a+side),dy=sin(a+side);dot(x+1,y,S_AMBER);dot(x,y,d<len*.6?S_WHITE:S_AMBER);x+=dx;y+=dy}};
  buf.fill(state===2?S_SEA_DARK:S_SEA_MID);
  for(let y=0;y<h;y+=4)if(sin(y*.14+t*1.8)>.2){
   buf.fill(S_SEA_BAND,y*w,y*w+w);
@@ -517,7 +519,7 @@ function drawPortraitCard(ctx,w,h,id,state,t){
   if(state===1){ // shots leave the fish-stuffed pistol
    for(let i=0;i<5;i++){const u=(t*1.3+i*.2)%1,a=-1.95+i*.28;block(mx+cos(a)*(6+u*60),my+8+sin(a)*(6+u*60),2,i&1?S_CORAL:S_GOLD)}
   }else if(state===2){
-   const u=(t*.9)%1,[cx,cy]=at(47,60);ring(cx,cy,8+u*w*.5,u<.3?S_WHITE:S_CYAN,u>.7);ring(cx,cy,2+u*w*.42,S_RIPPLE,true);
+   const u=(t*.9)%1,[cx,cy]=at(47,60);ring(cx,cy,8+u*w*.5,u<.3?S_WHITE:S_AMBER,u>.7);ring(cx,cy,2+u*w*.42,S_RIPPLE,true);
   }
  }else if(id==='barnaby'){
   for(let i=0;i<6;i++){ // air escaping the helmet
@@ -526,20 +528,20 @@ function drawPortraitCard(ctx,w,h,id,state,t){
   if(state===1){
    const u=(t*1.6)%1,[x,y]=at(86,1);for(let i=-1;i<2;i++)for(let d=0;d<7;d++)dot(x+i*(4+u*4)+i*d*.5,y+10-u*12-d,i?S_GOLD:S_WHITE);
   }else if(state===2){
-   const u=(t*.8)%1,[cx,cy]=at(46,50);ring(cx,cy,6+u*w*.5,u<.3?S_WHITE:S_CYAN,u>.7);
-   for(let i=0;i<9;i++){const x=Math.round(w*(i+.5)/9),y=Math.round((i*37%80)/100*h+8),n=2+Math.round(1+sin(t*5+i*2));for(let d=-n;d<=n;d++){dot(x+d,y,S_WHITE);dot(x,y+d,S_WHITE);if(Math.abs(d)<n)dot(x+d,y+d,S_CYAN)}}
+   const u=(t*.8)%1,[cx,cy]=at(46,50);ring(cx,cy,6+u*w*.5,u<.3?S_WHITE:S_AMBER,u>.7);
+   for(let i=0;i<9;i++){const x=Math.round(w*(i+.5)/9),y=Math.round((i*37%80)/100*h+8),n=2+Math.round(1+sin(t*5+i*2));for(let d=-n;d<=n;d++){dot(x+d,y,S_WHITE);dot(x,y+d,S_WHITE);if(Math.abs(d)<n)dot(x+d,y+d,S_AMBER)}}
   }
  }else if(id==='finn'){
   if(state===1){ // the goldfish glares
    const [x,y]=at(66,38);for(let k=0;k<3;k++){const u=(t*1.2+k/3)%1;ring(x,y,6+u*46,u<.4?S_GOLD:S_CORAL,u>.6,-.42,.42)}
   }else if(state===2){
-   const [x,y]=at(107,27);for(let k=0;k<4;k++){const u=(t*.9+k/4)%1;ring(x,y,5+u*70,u<.35?S_WHITE:S_CYAN,u>.65,-1.35,.45)}
+   const [x,y]=at(107,27);for(let k=0;k<4;k++){const u=(t*.9+k/4)%1;ring(x,y,5+u*70,u<.35?S_WHITE:S_AMBER,u>.65,-1.35,.45)}
    for(let i=0;i<5;i++){const u=(t*.6+i*.2)%1,x=w*(.08+i*.2),y=h*u;block(x,y,3,S_GOLD);dot(x,y,S_WHITE)}
   }
  }else if(id==='volta'){
   const [x,y]=at(92,33),k=Math.floor(t*12);
   if(state===0&&k%9<3)bolt(x,y+8,k*2.4,12,k);
-  if(state===1)for(let i=0;i<4;i++){const u=(t*.5+i/4)%1;ring(x,y,9+(1-u)*52,i&1?S_CYAN:S_VIOLET,u<.4)}
+  if(state===1)for(let i=0;i<4;i++){const u=(t*.5+i/4)%1;ring(x,y,9+(1-u)*52,i&1?S_AMBER:S_ROSE,u<.4)}
   if(state===2)for(let i=0;i<6;i++)bolt(x,y,i*TAU/6+k*.7,w*.36,k*7+i*31);
  }else if(id==='shella'){
   const u=(t*(state===2?1.35:1.1))%1,fxCx=baseX+Math.round(sp.w*.58),fxCy=Math.round(h*.52);
@@ -549,7 +551,7 @@ function drawPortraitCard(ctx,w,h,id,state,t){
     const curve=Math.round((1-(dy/arcH)**2)*9);
     for(let th=0;th<3;th++)dot(slashX-wv*9+curve+th,fxCy+dy,th===0?S_GOLD:S_CORAL);
    }
-  }else if(state===2)ring(fxCx,fxCy,6+u*w*.52,u<.32?S_WHITE:S_CYAN,u>.7);
+  }else if(state===2)ring(fxCx,fxCy,6+u*w*.52,u<.32?S_WHITE:S_AMBER,u>.7);
  }
  ctx.putImageData(portImg,0,0);
 }
@@ -622,10 +624,10 @@ const LEVELS=[
  {
   id:'lvl2',live:true,badge:'LEVEL 2 · SINK THE KRAKEN TO OPEN',time:'9:00',
   name:'The Drained Deep',role:'A Seabed Maze Inside the Storm Wall',
-  states:['The Channels','Pike Ambush','The Undertow'],
+  states:['The Channels','Pike Patrol','The Undertow'],
   stats:[['Walls','Dry Seabed'],['Edge','Purple Storm'],['Foes','8 New'],['Bosses','3 New']],
   yarn:'The storm has pulled the sea away. Huge plates of seabed stand dry, strewn with broken galleons and the bones of bigger things, and water is left only in the channels between them.',
-  tactic:'<b>Use the walls:</b> anything that charges you can be led into rock, and Lampreys scrape off on it.',
+  tactic:'<b>Use the walls:</b> the Marrowback\'s charge can be led into rock.',
   draw(ctx,w,h,st,t){
    drawDeepSea(ctx,w,h,t);
    if(st===0){
@@ -634,9 +636,8 @@ const LEVELS=[
     drawDeep(ctx,'roller',w*0.3,h*0.7,t*1.6,0,0);
     drawSprite(ctx,'ship2_'+(Math.floor(t*8)%4),w*0.5,h*0.55,58,58,1.57);
    }else if(st===1){
-    const u=(t*.6)%1;
-    drawDeep(ctx,'pike',u<.4?w*0.2:w*0.2+(u-.4)*w,h*0.5,t*1.5,u<.4?1:2,0);
-    drawSprite(ctx,'ship2_'+(Math.floor(t*8)%4),w*0.62,h*0.5-sin(Math.max(0,u-.4)*5)*40,58,58,-1.57);
+    drawDeep(ctx,'pike',w*0.2+(t*18)%(w*0.25),h*0.5,t*1.5,0,0);
+    drawSprite(ctx,'ship2_'+(Math.floor(t*8)%4),w*0.62,h*0.5,58,58,-1.57);
    }else drawSerpent(ctx,w*0.66,h*0.5,w*0.5,t,0);
   }
  }
@@ -806,8 +807,8 @@ function drawShipStage(ctx,w,h,stage,st,t){
   const cycle=4.4,el=t%cycle,spr='ship'+stage+'_0',a=0;
   if(el<2.4){
    const wf=el<.35?el/.35:Math.max(0,1-(el-1.5)/.9),ws=(98+stage*18)*(.55+.55*Math.min(1,el/.7));
-   drawSprite(ctx,'whirlpool',cx,cy,ws,ws,-el*3.8,wf*0.85);
-   if(el<.65){const u=el/.65,d=(130+stage*20)*(1-(1-u)**3);drawSprite(ctx,'surge',cx,cy,d,d,el*2,(1-u)*0.85)}
+   drawSprite(ctx,'whirlpool',cx,cy,ws,ws,-el*3.8,wf*0.85,SEA);
+   if(el<.65){const u=el/.65,d=(130+stage*20)*(1-(1-u)**3);drawSprite(ctx,'surge',cx,cy,d,d,el*2,(1-u)*0.85,SEA)}
    if(el<.48){
     const jx=sin(el*74)*3.5,jy=cos(el*67)*3.5,list=sin(el*17)*.26;
     drawSprite(ctx,spr,cx+jx,cy+jy,sz*(1-Math.abs(list)*.45),sz,Math.PI/2+list*.4,1,'#ff8a66');
@@ -821,7 +822,7 @@ function drawShipStage(ctx,w,h,stage,st,t){
     }
    }
    for(const [at,off,rad] of [[0,2,46],[.17,16,40],[.33,-14,42],[.48,0,68]]){
-    const eu=(el-at)/.42;if(eu>0&&eu<1){const d=rad*2*(1-(1-eu)**3);drawSprite(ctx,'fuse',cx+off,cy,d,d,eu*2,1-eu);drawSprite(ctx,'spray'+Math.min(7,Math.floor(eu*8)),cx+off,cy,d*1.2,d*1.2,at,1-eu)}
+    const eu=(el-at)/.42;if(eu>0&&eu<1){const d=rad*2*(1-(1-eu)**3);drawSprite(ctx,'fuse',cx+off,cy,d,d,eu*2,1-eu);drawSprite(ctx,'spray'+Math.min(7,Math.floor(eu*8)),cx+off,cy,d*1.2,d*1.2,at,1-eu,WARM)}
    }
    if(el>.45)for(let i=0;i<6;i++){
     const pe=el-.45,dur=.75,pa=i*TAU/6+.4,dist=34+(i%2)*16,u=Math.min(1,pe/dur);
@@ -852,7 +853,7 @@ function drawShipStage(ctx,w,h,stage,st,t){
   // Orbiting Cursed Anchors + volley shots!
   for(let i=0;i<3;i++){
    const a=t*2.4+i*TAU/3,r=54+stage*5;
-   for(let j=1;j<4;j++)drawSprite(ctx,'shine',cx+cos(a-j*.09)*r,cy+sin(a-j*.09)*r,15-j*2,15-j*2,a,0.8-j*0.2);
+   for(let j=1;j<4;j++)drawSprite(ctx,'shine',cx+cos(a-j*.09)*r,cy+sin(a-j*.09)*r,15-j*2,15-j*2,a,0.8-j*0.2,GLOW);
    drawSprite(ctx,'anchor',cx+cos(a)*r,cy+sin(a)*r,30,30,a+Math.PI/2);
   }
   const su=(t*1.8)%1;
@@ -860,7 +861,7 @@ function drawShipStage(ctx,w,h,stage,st,t){
   drawSprite(ctx,'trail',cx+24+su*95,cy+8,34,18,0,1-su*0.4);
  }
  if(st===2){
-  drawSprite(ctx,'surge',cx,cy,92+stage*12,92+stage*12,t*2,0.55+0.25*sin(t*12));
+  drawSprite(ctx,'surge',cx,cy,92+stage*12,92+stage*12,t*2,0.55+0.25*sin(t*12),WARM);
  }
  const hop=st===4?Math.abs(sin(t*6.2))*12:0,wig=st===4?sin(t*6.2)*0.14:0;
  const hit=st===2&&(Math.floor(t*7)%2===0);
@@ -908,8 +909,8 @@ const ARSENAL=[
   draw(ctx,w,h,st,t){
    drawOcean(ctx,w,h,t,{scrollX:t*35});
    const n=st===1?2:1,u=(t*1.7)%1,k=Math.floor(t*10)%8;
-   drawSprite(ctx,'fish'+k,w*0.62,h/2,30,30,-1.57,u>0.48&&u<0.62?0.6:1,u>0.48&&u<0.62?'#ff7766':null);
-   drawSprite(ctx,'shark'+k,w*0.80,h/2,40,40,-1.57,u>0.68&&u<0.82?0.6:1,u>0.68&&u<0.82?'#ff7766':null);
+   drawSprite(ctx,'fish'+k,w*0.62,h/2,30,30,-1.57,u>0.48&&u<0.62?0.6:1,u>0.48&&u<0.62?HIT:null);
+   drawSprite(ctx,'shark'+k,w*0.80,h/2,40,40,-1.57,u>0.68&&u<0.82?0.6:1,u>0.68&&u<0.82?HIT:null);
    for(let i=0;i<n;i++){
     const y=h/2+(i-(n-1)/2)*22,x=48+u*(w-70);
     for(let j=34;j<x-30;j+=11)drawSprite(ctx,'dash',x-j,y+sin(j*.09-t*14)*(j-34)*.05,10,10,0,1,'#f2c780');
@@ -957,7 +958,7 @@ const ARSENAL=[
     }else{
      const eu=(u-0.45)/0.55,d=155*(1-(1-eu)**3);
      drawSprite(ctx,'fuse',w/2,h/2,d,d,eu*2,1-eu);
-     drawSprite(ctx,'spray'+Math.min(7,Math.floor(eu*8)),w/2,h/2,d*1.3,d*1.3,0,1-eu);
+     drawSprite(ctx,'spray'+Math.min(7,Math.floor(eu*8)),w/2,h/2,d*1.3,d*1.3,0,1-eu,WARM);
     }
    }
   }
@@ -966,7 +967,7 @@ const ARSENAL=[
   id:'anchors',badge:'PASSIVE WEAPON',name:'Cursed Anchors',role:'Orbiting Melee Ward · Ranks 1–5',
   states:['Twin Orbit (R1)','5-Anchor Blender (R5)'],
   stats:[['Hit Tick','Every 0.23s'],['Damage','17 → 34 / tick'],['Orbit Count','2 → 5 (Shella: 3 → 5)'],['Orbit Ring','62 → 90 u']],
-  yarn:'Barnacle-hung phantom iron dredged from Davey Jones\'s own mooring locker; orbits your hull at blender speed with zero regard for physics.',
+  yarn:'Barnacle-hung phantom brass dredged from Davey Jones\'s own mooring locker; orbits your hull at blender speed with zero regard for physics.',
   tactic:'<b>Swarm Shield:</b> Shreds reef piranhas and mantas before they ever touch your hull paint.',
   draw(ctx,w,h,st,t){
    drawOcean(ctx,w,h,t);
@@ -974,7 +975,7 @@ const ARSENAL=[
    drawSprite(ctx,'ship1_'+(Math.floor(t*10)%4),cx,cy,46,46,Math.PI/2);
    for(let i=0;i<n;i++){
     const a=t*2.4+i*TAU/n;
-    for(let j=1;j<5;j++)drawSprite(ctx,'shine',cx+cos(a-j*.08)*r,cy+sin(a-j*.08)*r,16-j*2,16-j*2,a,0.9-j*0.18);
+    for(let j=1;j<5;j++)drawSprite(ctx,'shine',cx+cos(a-j*.08)*r,cy+sin(a-j*.08)*r,16-j*2,16-j*2,a,0.9-j*0.18,GLOW);
     drawSprite(ctx,'anchor',cx+cos(a)*r,cy+sin(a)*r,34,34,a+Math.PI/2);
    }
   }
@@ -991,11 +992,11 @@ const ARSENAL=[
    drawSprite(ctx,'electric',pts[0][0],pts[0][1],46,46,0);
    const pulse=(t*1.6)%1;
    for(let i=1;i<pts.length;i++){
-    drawSprite(ctx,'crab'+((k+i)%8),pts[i][0],pts[i][1],36,36,0,1,pulse<0.45?'#99ffff':null);
+    drawSprite(ctx,'crab'+((k+i)%8),pts[i][0],pts[i][1],36,36,0,1,pulse<0.45?HIT:null);
     if(pulse<0.55){
      const [x1,y1]=pts[i-1],[x2,y2]=pts[i],dx=x2-x1,dy=y2-y1;
      drawSprite(ctx,'arc'+((k+i)%8),x1+dx/2,y1+dy/2,Math.hypot(dx,dy)+8,30,Math.atan2(dy,dx),1-pulse*1.4);
-     drawSprite(ctx,'shine',x2,y2,36*(1-pulse),36*(1-pulse),t*6,1);
+     drawSprite(ctx,'shine',x2,y2,36*(1-pulse),36*(1-pulse),t*6,1,'#ffe699');
     }
    }
   }
@@ -1009,17 +1010,17 @@ const ENEMIES=[
  {
   type:'fish',arrive:'0:00+',name:'Reef Piranha',role:'Diving Shoal Swarmer',
   states:['Surface Swarm','Submerged Dorsal Fin','Hit Flash'],
-  yarn:'Bright coral-orange nibblers with more teeth than brains. At a distance they dive under the chop showing only a telltale dorsal fin, popping up hungry right beside your planks.',
+  yarn:'Bright orchid-pink nibblers with more teeth than brains. At a distance they dive under the chop showing only a telltale dorsal fin, popping up hungry right beside your planks.',
   tactic:'<b>Watch the Fins:</b> Diving piranhas surface inside 55 units — early Flintlock shots or one rank of Cursed Anchors turns them into free level-2 gold.'
  },
  {
   type:'shark',arrive:'0:45+',name:'Riptide Shark',role:'Burst-Speed Predator',
   states:['Prowling','+65% Lunge Surge!','Hit Flash'],
-  yarn:'Blue-grey torpedo with golden eyes and a sinusoidal temper. Cruises casually until its tail kicks into a sudden +65% whitewater lunge straight at your rudder.',
+  yarn:'Silver torpedo with cold dark eyes and a sinusoidal temper. Cruises casually until its tail kicks into a sudden +65% whitewater lunge straight at your rudder.',
   tactic:'<b>Timing:</b> Sharks pulse between <b>100</b> and <b>165 u/s</b> — don\'t let a pack catch you mid-turn without Tailwind.'
  },
  {
-  type:'skiff',arrive:'1:45+',name:'Cutthroat Skiff',role:'Black-Sailed Ramming Raider',
+  type:'skiff',arrive:'1:45+',name:'Cutthroat Skiff',role:'Cobalt-Sailed Ramming Raider',
   states:['Full Sail','Ramming Wake','Hit Flash'],
   yarn:'Stolen harbor longboats flying skull-and-crossbones canvas. Too cheap to buy cannonballs, their crews simply lash the tiller straight toward your hull and pray.',
   tactic:'<b>Pierce Bait:</b> Skiffs sail in neat single-file pursuit lanes that line up five-deep for Whaler\'s Harpoons.'
@@ -1027,31 +1028,31 @@ const ENEMIES=[
  {
   type:'crab',arrive:'3:30+',name:'Ironclad Crab',role:'Armored Reef Bruiser',
   states:['Scuttling','Pincer Guard','Hit Flash'],
-  yarn:'Barnacle-plated crimson Goliath crabs that walk sideways at 49 u/s and hit like a dropped church bell if you let them pinch your keel.',
+  yarn:'Barnacle-plated violet Goliath crabs that walk sideways at 49 u/s and hit like a dropped church bell if you let them pinch your keel.',
   tactic:'<b>High-Value Shell:</b> Tankiest early foe (<b>115 base HP</b>), dropping a chunky <b>6 gold</b> apiece to fund your Level 10 Sloop.'
  },
  {
   type:'puffer',arrive:'4:15+',name:'Powder Puffer',role:'Volatile Chain-Reaction Bomb',
   states:['Spiky Float','78u Death Explosion!','Hit Flash'],
-  yarn:'Indignant orange spike-ball stuffed with swamp gas and spite. Pops violently when sunk — blasting nearby ships AND vaporizing its own fish neighbors!',
+  yarn:'Indignant mint-green spike-ball stuffed with swamp gas and spite. Pops violently when sunk — blasting nearby ships AND vaporizing its own fish neighbors!',
   tactic:'<b>Free Bombs:</b> Pop one Powder Puffer in the middle of an Ironclad Crab cluster to trigger a glorious chain-reaction wipe!'
  },
  {
   type:'manta',arrive:'5:45+',name:'Devil-Wing Manta',role:'3-Ship V-Formation Glider',
   states:['V-Squadron (×3)','Wide Banking Arc','Hit Flash'],
-  yarn:'Bioluminescent sapphire rays that always hunt in synchronized three-wing V-formations at a blistering <b>148 u/s</b> — faster than an un-upgraded ship\'s sharp turns!',
+  yarn:'Bioluminescent aqua rays that always hunt in synchronized three-wing V-formations at a blistering <b>148 u/s</b> — faster than an un-upgraded ship\'s sharp turns!',
   tactic:'<b>Sidestep, Don\'t Outrun:</b> Mantas turn slowly (<code>0.95 rad/s</code> banking inertia). Cut 90° perpendicular and watch the whole V-wing overshoot!'
  },
  {
   type:'ghost',arrive:'6:30+',name:'Phantom Brig',role:'Island-Phasing Spectral Ship',
   states:['Spectral Drift','Island Phase-Through!','Hit Flash'],
-  yarn:'Cursed cyan-glowing brigs crewed by sailors who forgot to check the tide tables. Solid coral islands mean nothing to them — they glide straight through rock and palm trees!',
+  yarn:'Cursed ice-pale brigs crewed by sailors who forgot to check the tide tables. Solid coral islands mean nothing to them — they glide straight through rock and palm trees!',
   tactic:'<b>No Hiding Behind Atolls:</b> Never use an island as a shield after 6:30; Phantom Brigs will sail right out of the coconut trees onto your deck.'
  },
  {
   type:'eel',arrive:'7:15+',name:'Volt Eel',role:'Serpentine Aim-Dodger',
   states:['Sine-Wave Slither','Charged Fang','Hit Flash'],
-  yarn:'Neon-emerald abyssal serpents with violet dorsal fins that weave side-to-side in wide sine curves, dodging straight-line Flintlock balls on their way to your hull.',
+  yarn:'Neon-emerald abyssal serpents with ghost-pale dorsal fins that weave side-to-side in wide sine curves, dodging straight-line Flintlock balls on their way to your hull.',
   tactic:'<b>Counterplay:</b> Storm Mast lightning, Powder Kegs, and multi-ball Broadside spreads punish their weaving path effortlessly.'
  }
 ];
@@ -1080,11 +1081,11 @@ function drawEnemyCard(ctx,w,h,e,st,t){
   const u=(t*0.95)%1;
   if(u<0.46){
    const swell=1+u*0.45;
-   drawSprite(ctx,'puffer'+(f%8),cx+sin(t*40)*2,cy,sz*swell,sz*swell,0,1,'#ff9b73');
+   drawSprite(ctx,'puffer'+(f%8),cx+sin(t*40)*2,cy,sz*swell,sz*swell,0,1,Math.floor(t*12)%2?HIT:null);
   }else{
    const eu=(u-0.46)/0.54,d=155*(1-(1-eu)**3);
-   drawSprite(ctx,'fuse',cx,cy,d,d,eu*2,1-eu);
-   drawSprite(ctx,'spray'+Math.min(7,Math.floor(eu*8)),cx,cy,d*1.35,d*1.35,0,1-eu);
+   drawSprite(ctx,'fusecold',cx,cy,d,d,eu*2,1-eu);
+   drawSprite(ctx,'spray'+Math.min(7,Math.floor(eu*8)),cx,cy,d*1.35,d*1.35,0,1-eu,COOL);
   }
   return;
  }
@@ -1112,7 +1113,7 @@ function drawEnemyCard(ctx,w,h,e,st,t){
  if(ship||e.type==='shark'||e.type==='manta')drawSprite(ctx,'foam'+(f%8),cx-22,cy,sz,sz,Math.PI/2,st===1?0.85:0.46);
  const wob=e.type==='crab'&&st===1?sin(t*12)*0.18:0;
  const alpha=e.type==='ghost'?0.86+0.12*sin(t*4):1;
- drawSprite(ctx,e.type+(ship?'_'+(f%4):f%8),cx,cy+sin(t*3)*3,sz,sz,Math.PI/2+wob,alpha,hit?'#ff7866':null);
+ drawSprite(ctx,e.type+(ship?'_'+(f%4):f%8),cx,cy+sin(t*3)*3,sz,sz,Math.PI/2+wob,alpha,hit?HIT:null);
  if(hit)drawSprite(ctx,'shine',cx,cy,sz*0.5,sz*0.5,t*5,0.75,'#ffd08a');
 }
 
@@ -1123,14 +1124,14 @@ const BOSS_LIST=[
  {
   type:'hermit',arrive:'5:00 MINI-BOSS',name:'King Hermit',role:'Gilded Shipwreck-Shell Leviathan',
   states:['Prowling Galleon','! Charge Telegraph','255-Speed Coin Charge!','Cracked Spoils!'],
-  yarn:'An ancient crimson monster crab who outgrew every conch in the archipelago and jammed his hindquarters into an upside-down Spanish treasure galleon — brass cannon still sticking out the side!',
-  tactic:'<b>Jackpot Mechanic:</b> Watch for the flashing red <b>!</b> warning reticle, dodge sideways out of his <b>255 u/s</b> bull-rush, and <b>keep shooting him mid-charge</b> — every hit while he charges shakes bonus 2-gold doubloons out of his stolen hull! Drops a <b>Repair Crate + 32 Gold</b> when cracked.'
+  yarn:'An ancient teal monster crab who outgrew every conch in the archipelago and jammed his hindquarters into an upside-down indigo treasure galleon — its cannon still sticking out the side!',
+  tactic:'<b>Jackpot Mechanic:</b> Watch for the flashing violet <b>!</b> warning reticle, dodge sideways out of his <b>255 u/s</b> bull-rush, and <b>keep shooting him mid-charge</b> — every hit while he charges shakes bonus 2-gold doubloons out of his stolen hull! Drops a <b>Repair Crate + 32 Gold</b> when cracked.'
  },
  {
   type:'flagship',arrive:'7:45 MINI-BOSS',name:'The Phantom Flagship',role:'Vortex Dreadnought & Ghost Summoner',
   states:['245u Gravity Vortex','Summon 3 Ghost Brigs!','Banished Spoils!'],
-  yarn:'Amethyst-sailed spectral Man-o\'-War surrounded by a 245-unit whirlpool current that drags unwary sloops toward its cursed broadsides while materializing fresh squadrons of Phantom Brigs every 9.5 seconds.',
-  tactic:'<b>Escape Velocity:</b> Do not fight inside its glowing turquoise vortex ring without <i>Tailwind</i>! Skim the outer rim, clear its ghost escorts with piercing shots, and claim its <b>Repair Crate + 60 Gold</b> treasure ring before 9:00.'
+  yarn:'Plum-sailed spectral Man-o\'-War surrounded by a 245-unit whirlpool current that drags unwary sloops toward its cursed broadsides while materializing fresh squadrons of Phantom Brigs every 9.5 seconds.',
+  tactic:'<b>Escape Velocity:</b> Do not fight inside its glowing blue vortex ring without <i>Tailwind</i>! Skim the outer rim, clear its ghost escorts with piercing shots, and claim its <b>Repair Crate + 60 Gold</b> treasure ring before 9:00.'
  },
  {
   type:'kraken',arrive:'9:00 FINAL BOSS',name:'The Kraken',role:'Eight-Armed Sovereign of the Deep',
@@ -1153,7 +1154,7 @@ function drawBossCard(ctx,w,h,b,st,t){
   }else if(st===2){
    const u=(t*1.15)%1,hx=55+u*(w-110);
    drawSprite(ctx,'foam'+(f%8),hx-38,cy,115,115,Math.PI/2,0.9);
-   drawSprite(ctx,'hermit'+(f%8),hx,cy,116,116,Math.PI/2,1,Math.floor(t*14)%2?'#ffb088':null);
+   drawSprite(ctx,'hermit'+(f%8),hx,cy,116,116,Math.PI/2,1,Math.floor(t*14)%2?HIT:null);
    for(let i=0;i<5;i++){
     const cu=((u-i*0.12)+1)%1;
     if(cu<0.75)drawSprite(ctx,'coin',hx-30-i*26,cy+sin(i*3+t*8)*16,18,18,t*4,1-cu);
@@ -1167,12 +1168,12 @@ function drawBossCard(ctx,w,h,b,st,t){
  }
  else if(b.type==='flagship'){
   if(st===0||st===1){
-   drawSprite(ctx,'surge',cx,cy,220,220,-t*1.3,0.34,'#7affef');
+   drawSprite(ctx,'surge',cx,cy,220,220,-t*1.3,0.34,COOL);
    drawSprite(ctx,'foam'+(f%8),cx-36,cy,124,124,Math.PI/2,0.5);
    drawSprite(ctx,'flagship_'+(f%4),cx,cy+sin(t*3)*3,128,128,Math.PI/2,0.92);
    if(st===1){
     const u=(t*0.85)%1;
-    drawSprite(ctx,'surge',cx,cy,60+u*160,60+u*160,t*2,1-u);
+    drawSprite(ctx,'surge',cx,cy,60+u*160,60+u*160,t*2,1-u,COOL);
     for(let i=0;i<3;i++){
      const a=i*TAU/3+0.4;
      drawSprite(ctx,'ghost_'+(f%4),cx+cos(a)*84,cy+sin(a)*68,54,54,Math.PI/2,Math.min(1,u*2));
@@ -1187,7 +1188,7 @@ function drawBossCard(ctx,w,h,b,st,t){
  }
  else if(b.type==='kraken'){
   if(st===0){
-   drawSprite(ctx,'whirlpool',cx,cy+10,190,190,-t*0.8,0.45);
+   drawSprite(ctx,'whirlpool',cx,cy+10,190,190,-t*0.8,0.45,COOL);
    drawSprite(ctx,'kraken'+(f%8),cx,cy+sin(t*2.4)*5,152,152,0);
   }else if(st===1){
    drawSprite(ctx,'kraken'+(f%8),cx-58,cy,140,140,0);
@@ -1195,14 +1196,14 @@ function drawBossCard(ctx,w,h,b,st,t){
   }else if(st===2){
    drawSprite(ctx,'kraken'+(f%8),cx-58,cy,140,140,0);
    const u=(t*1.3)%1,d=168*(1-(1-u)**2);
-   drawSprite(ctx,'surge',cx+72,cy+10,d,d,t*3,1-u);
-   drawSprite(ctx,'surge',cx+72,cy+10,d*0.78,d*0.78,-t*3,1-u,'#52eaff');
+   drawSprite(ctx,'surge',cx+72,cy+10,d,d,t*3,1-u,COOL);
+   drawSprite(ctx,'surge',cx+72,cy+10,d*0.78,d*0.78,-t*3,1-u,COOL);
   }else{
    // Authentic comical X_X Kraken swell -> tentacle & gem/chest/crown explosion party!
    const el=t%3.6;
    if(el<1.25){
     const u=el/1.25,swell=1+0.48*u*u,sq=0.12*sin(el*34),sz=140*swell;
-    drawSprite(ctx,'whirlpool',cx,cy,190*swell,190*swell,-el*4,0.55*u);
+    drawSprite(ctx,'whirlpool',cx,cy,190*swell,190*swell,-el*4,0.55*u,COOL);
     drawSprite(ctx,'kraken_ko'+(Math.floor(el*15)&1),cx+sin(el*60)*4*u,cy,sz*(1+sq),sz*(1-sq),sin(el*20)*0.2+u*u*1.8);
     for(let i=0;i<5;i++){const a=el*6.5+i*TAU/5;drawSprite(ctx,'shine',cx+cos(a)*52*swell,cy-46*swell+sin(a)*16,24,24,el*8,0.95)}
     for(let i=0;i<6;i++){
@@ -1217,7 +1218,7 @@ function drawBossCard(ctx,w,h,b,st,t){
      const dur=0.95,ta=i*TAU/8+0.2,dist=125+(i%2)*28;
      if(pe<dur){const u=pe/dur;drawSprite(ctx,'tentacle',cx+cos(ta)*dist*u,cy+sin(ta)*dist*0.72*u-4*u*(1-u)*85,54,54,pe*(10-(i%2)*20)+i)}
     }
-    const GEMS=['#ff4270','#3dffa3','#57e0ff'];
+    const GEMS=['#ff4d66','#ffb840','#ff8033'];
     for(let i=0;i<12;i++){
      const u=Math.min(1,pe/0.7),a=i*TAU/12,r=28+(i%3)*22,arc=pe<0.7?4*u*(1-u)*58:0;
      drawSprite(ctx,i%3===0?'gem':'coin',cx+cos(a)*r*u,cy+sin(a)*r*0.75*u-arc,19,19,pe*5,1,i%3===0?GEMS[(i/3)|0]:null);
@@ -1257,17 +1258,17 @@ function drawSerpent(ctx,x,y,len,t,state){
 // Each card: the buttons pick what the creature is doing. [button label, e.state]
 const SWIM=['Swimming',0],ANTIC=['Antic',5],DEEP_FOES=[
  ['glass','0:00+','Glasslings','Clear Schooling Fry',[SWIM,['Barrel Roll',5]],'Little see-through fish that travel in fives, each carrying its last meal where anyone can see it.','<b>Sweep them:</b> one hit kills, so splash and piercing weapons pay off early.'],
- ['pike','0:45+','Snaggle Pike','Darting Ambusher',[SWIM,['Eyes Flash',1],['Dart',2],['Stunned',3],['Jaw Snap',5]],'Mostly underbite. It stops, stares, and launches itself in a dead straight line.','<b>Sidestep by a wall:</b> it stuns itself on the rock and takes double damage.'],
- ['roller','1:45+','Roller','Giant Sea Woodlouse',[SWIM,['Rolling',2],['Stretch',5]],'Curls into a ball and ricochets down the channels with great enthusiasm and no steering.','<b>Watch the angles:</b> it bounces off rock, so narrow cracks are risky.'],
- ['lurker','3:30+','Wall Lurker','Worm in the Cliff',[['Watching',0],['Ready',1],['Lunge',2],['Tongue',5]],'Two eyes in a hole. It never travels; it waits for you to.','<b>Keep to the middle,</b> or shoot it before you pass.'],
- ['jelly','4:15+','Bloom Jelly','Stinging Drifter',[SWIM,['Puff Up',5]],'A violet bell that leaves a sting behind it, and splits into two little ones when popped.','<b>Don’t double back</b> through your own battlefield.'],
- ['lobber','5:45+','Ink Lobber','Shelled Squid Artillery',[SWIM,['Winding Up',1],['Juggling',5]],'Hangs back behind the walls and throws ink onto a marked circle.','<b>Red means danger:</b> leave the red circle, then go and find the thrower.'],
+ ['pike','0:45+','Snaggle Pike','Long Bony Fish',[SWIM,['Jaw Snap',5]],'Mostly underbite. It swims straight up to you and bites.','<b>Easy to read:</b> shoot it on the way in.'],
+ ['roller','1:45+','Spike Urchin','Spiny Creeper',[SWIM,['Bristle',5]],'Creeps about on tiny feet, spines first.','<b>Keep your distance;</b> it only hurts you if it reaches your hull.'],
+ ['lurker','3:30+','Wall Lurker','Eyes in the Cliff',[['Watching',0],['Ready',1],['Lunge',2],['Tongue',5]],'Two eyes in a hole. It never travels; it waits for you to.','<b>Keep to the middle,</b> or shoot it before you pass.'],
+ ['jelly','4:15+','Bloom Jelly','Stinging Drifter',[SWIM,['Puff Up',5]],'An orchid-pink bell that leaves a sting behind it, and splits into two little ones when popped.','<b>Don’t double back</b> through your own battlefield.'],
+ ['lobber','5:45+','Shell Squid','Shelled Squid',[SWIM,['Curl',5]],'Creeps after you with its arms out, in no particular hurry.','<b>Keep your distance;</b> it only hurts you if it reaches your hull.'],
  ['shield','6:30+','Shield Crab','Temple-Tile Bruiser',[['Scuttling',0],['Claws Up',5]],'Holds a slab of sunken temple in front of itself and turns it toward you, slowly.','<b>Get behind it,</b> or use kegs, anchors or lightning.'],
- ['lamprey','7:15+','Lampreys','Ring-Mouthed Hangers-On',[SWIM,['Loop',5]],'They latch on, sip at your hull and slow you down. Three at once is a crawl.','<b>Scrape them off</b> against any rock wall.']];
+ ['lamprey','7:15+','Lampreys','Ring-Mouthed Hangers-On',[SWIM,['Loop',5]],'They latch on, sip at your hull and slow you down. Three at once is a crawl.','<b>Shoot them off,</b> or wait: each drops away after a few seconds.']];
 const DEEP_BOSSES=[
  ['marrow','5:00 MINI-BOSS','Marrowback','A Whale That Would Not Stay Dead',[SWIM,['Lining Up',1],['Charge',2],['Stuck!',3],['Roar',5]],'Bones enough to fill a channel, still swimming out of habit.','<b>Lead it into a wall:</b> it sticks fast and takes double damage.'],
  ['pearl','7:45 MINI-BOSS','Mother Pearl','Galleon-Sized Clam',[['Shut',0],['About to Open',1],['Open',2],['Yawn',5]],'She does not chase anyone. She has something better than you in her mouth.','<b>Strike while she is open;</b> her pearls bounce off the walls.'],
- ['undertow','9:00 FINAL BOSS','The Undertow','Serpent of the Last Channel',[['Hunting',0],['Roar',5]],'Long enough that you meet its tail some time after its teeth. It dives, resurfaces, and finally tries to coil you in.','<b>Hit the head.</b> The body passes on very little damage and blocks your way. Sink it to win.']];
+ ['undertow','9:00 FINAL BOSS','The Undertow','Serpent of the Last Channel',[['Hunting',0],['Roar',5]],'Long enough that you meet its tail some time after its teeth. Its one trick is to circle you and shut the way out.','<b>Hit the head.</b> The body passes on very little damage and blocks your way. Sink it to win.']];
 function deepCard(grid,[type,arrive,name,role,states,yarn,tactic],boss){
  const [hp,speed,dmg,,xp]=window.TYPES[type];
  mountCard($(grid),{cls:boss?'boss-card':'',canvasCls:boss?'boss-canvas':'',cw:boss?420:320,ch:boss?250:175,zoom:1,
