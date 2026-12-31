@@ -20,7 +20,7 @@ function bestCard(list,p){
  return best;
 }
 class Coop{
- constructor(ui){this.ui=ui;this.ws=null;this.view=null;this.crew=[];this.retry=0;this.quit=false;this.mode='lan';this.code='';this.seat=0;this.welcomed=false;this.rosterOpen=false;this.cardTimer=null;this.cardDeadline=0;this.bestIdx=0;this.autoEl=null;this.pools={enemies:[],shots:[],loot:[],mines:[]}}
+ constructor(ui){this.ui=ui;this.ws=null;this.view=null;this.crew=[];this.retry=0;this.quit=false;this.mode='lan';this.code='';this.seat=0;this.welcomed=false;this.rosterOpen=false;this.cardTimer=null;this.cardDeadline=0;this.bestIdx=0;this.autoEl=null;this.pools={enemies:[],shots:[],loot:[],mines:[],hazards:[]}}
  toggleRoster(){this.rosterOpen=!this.rosterOpen;if(this.view)this.drawHud()}
  connect(name,primary,opts={}){
   this.name=name;this.primary=primary;this.mode=opts.mode||this.mode||'lan';this.code=g.cleanCode?g.cleanCode(opts.code||this.code):'';this.quit=false;
@@ -86,7 +86,7 @@ class Coop{
   v.shots=this.mixPool('shots',a,b,u);for(let i=0;i<v.shots.length;i++){const e=v.shots[i];e.vx=Math.cos(e.angle);e.vy=Math.sin(e.angle)}
   v.loot=this.mixPool('loot',a,b,u);for(let i=0;i<v.loot.length;i++){const e=v.loot[i];e.phase=e.id*2.399963%TAU}
   v.mines=this.mixPool('mines',a,b,u);v.hazards=this.mixPool('hazards',a,b,u);
-  v.players.forEach((p,i)=>{const n=latest.players[i],s=p===v.p?n:a.players[i],e=b.players[i];if(!n||!s||!e)return;Object.assign(p,{dead:s.dead,gone:n.gone,offline:n.offline,stage:s.stage,hit:s.hit?.1:0,safe:s.safe?1:0,rescue:n.rescue*RESCUE.time,savior:n.savior,hull:n.hull,choosing:n.choosing});
+  v.players.forEach((p,i)=>{const n=latest.players[i],s=p===v.p?n:a.players[i],e=b.players[i];if(!n||!s||!e)return;Object.assign(p,{dead:s.dead,gone:n.gone,offline:n.offline,stage:s.stage,hit:s.hit?.1:0,safe:s.safe?1:0,sunk:n.sunk,rescue:n.rescue*RESCUE.need(n),savior:n.savior,hull:n.hull,choosing:n.choosing});
    if(p===v.p){p.hp=n.hull*p.maxHp;return}p.level=n.level;p.passives.anchors=s.anchors;const jump=Math.hypot(e.x-s.x,e.y-s.y)>200;p.x=jump?e.x:lerp(s.x,e.x,u);p.y=jump?e.y:lerp(s.y,e.y,u);p.angle=arc(s.angle,e.angle,u)});
   const fade=Math.exp(-dt*12);this.ox*=fade;this.oy*=fade;v.p.x=me.x+this.ox;v.p.y=me.y+this.oy;v.p.angle=me.angle;
   for(const e of v.effects)e.life-=dt;v.effects=v.effects.filter(e=>e.life>0);while(this.queue.length&&this.queue[0].t<=v.t+DT){const m=this.queue.shift();if(v.effects.length<350)v.effects.push(...m.f);for(const e of m.e)this.event(e)}
@@ -111,7 +111,8 @@ class Coop{
  drawHud(){
   const v=this.view,r=this.ui.render,sc=r.scale,me=v.p;if(!this.marks)return;
   const many=v.players.length>4;
-  const time=q=>{let n=0;for(let j=0;j<v.players.length;j++){const o=v.players[j];if(!o.dead&&Math.hypot(o.x-q.x,o.y-q.y)<RESCUE.radius)n++}return{n,left:((RESCUE.time-q.rescue)/Math.max(1,n)).toFixed(1)+'s'}};
+  // The seconds one rescuer still needs; with more of them in the ring it runs down that much faster.
+  const time=q=>{let n=0;for(let j=0;j<v.players.length;j++){const o=v.players[j];if(!o.dead&&Math.hypot(o.x-q.x,o.y-q.y)<RESCUE.radius)n++}return{n,left:Math.max(0,RESCUE.need(q)-q.rescue).toFixed(1)+'s'+(n>1?' ×'+n:'')}};
   let afloat=0,active=0,sunkN=0,reconnN=0;
   for(let i=0;i<v.players.length;i++){const q=v.players[i];if(q.gone)continue;active++;if(q.dead)sunkN++;else afloat++;if(q.offline)reconnN++}
   if(this.headEl){
@@ -124,7 +125,7 @@ class Coop{
    const showRow=!many||this.rosterOpen||q===me||(!q.gone&&(q.dead||q.offline));
    m.row.style.display=showRow?'':'none';
    if(showRow){
-    m.fill.style.width=(q.dead?100*q.rescue/RESCUE.time:100*(q.hull??1))+'%';
+    m.fill.style.width=(q.dead?100*q.rescue/RESCUE.need(q):100*(q.hull??1))+'%';
     m.row.classList.toggle('down',!!q.dead);
     m.note.textContent=q.gone?'LEFT':q.offline?'RETRY':q.dead?'SUNK':'LV '+q.level;
    }

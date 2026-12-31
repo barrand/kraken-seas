@@ -345,7 +345,7 @@ function bakeMini(upload){
   el(0,-1,2.5,4.3,'#e38bff');el(0,-3.6,1.8,1.7,'#ffe0ff')
   return[[-1.5,-1.4,'#ffffff'],[1.5,-1.4,'#ffffff']]})
  add('fin',1,27,16,32,()=>{poly([[-1.6,2.4],[-1,-3],[1.6,.4],[1.4,2.4]],'#e38bff');return[[-4,2,'#a9f8fa'],[-3,3,'#a9f8fa'],[3,3,'#a9f8fa'],[4,2,'#a9f8fa']]})
- add('harpoon',1,47,32,32,()=>{line([[-13,0],[7,0]],'#a8733a',2.2);line([[-13,-.6],[7,-.6]],'#e0b06a',1);line([[2,0],[5,0]],'#ee4335',3.6);poly([[14.5,0],[3.5,-6.5],[7,0],[3.5,6.5]],'#fff1c4');poly([[14.5,0],[7,0],[3.5,6.5]],'#d9a860');line([[-13,-2],[-13,2]],'#fff1c4',1.6)})
+ add('harpoon',1,31,20,32,()=>{line([[-8,0],[4.5,0]],'#a8733a',2);line([[-8,-.5],[4.5,-.5]],'#e0b06a',.9);line([[1,0],[2.6,0]],'#ee4335',2.8);poly([[8.8,0],[1.8,-4.3],[4,0],[1.8,4.3]],'#fff1c4');poly([[8.8,0],[4,0],[1.8,4.3]],'#d9a860');line([[-8,-1.4],[-8,1.4]],'#fff1c4',1.4)})
  add('barrel',1,31,16,1,()=>{
   poly([[-4.2,-6],[4.2,-6],[5.4,0],[4.2,6],[-4.2,6],[-5.4,0]],'#b37842');for(const x of [-2,2])line([[x*.8,-5],[x*1.2,0],[x*.8,5]],'#8a5231',1)
   c.fillStyle=use('#6b4420');c.fillRect(-5,-3,10,1);c.fillRect(-5,3,10,1);el(0,-5.4,4,1.4,'#e0ad68');return[[0,-7,'#ffe28a']]})
@@ -367,12 +367,49 @@ function bakeMini(upload){
   poly([[0,-L-.4],[W*.62,-L*.92+b],[0,-L*.76]],flag);return dots}
  const crewShip={hull:'#61302a',deck:'#a5662f',trim:'#ffc366',sail:'#fff1cb',shade:'#f2bd7c',mark:'#ce3827',flag:'#ffba39',gun:'#c99a45'}
  const raider={...crewShip,hull:'#0f1a3a',deck:'#24406e',trim:'#bff2ff',sail:'#3d6bff',shade:'#2745c4',mark:'#ffffff',flag:'#5cf6ff',gun:'#92a1ae',skull:true}
- add('ship0_',4,46,28,32,b=>{
-  box(-8,-8,16,16.4,ink);for(let i=0;i<5;i++){const x=-8.4+i*3.4,y=-8.6+(i%3)*.8;box(x,y,2.5,17,'#f5ae52');box(x+1.6,y,.95,17,'#a75a2b')}
-  for(const y of [-6.4,5.2]){box(-9.4,y-.6,18.8,2.6,ink);box(-9.4,y,18.8,1.5,'#ffe49a')}
-  el(0,1.8,4.9,4.2,ink);el(0,1.6,3.9,3.3,'#e07a2c');el(0,-2.4,4.7,4.5,ink);el(0,-2.4,3.7,3.5,'#ffbc78')
-  poly([[-3.8,-2.8],[-3,-5.6],[0,-6.4],[3,-5.6],[3.8,-2.8]],'#ed3925');poly([[3,-4.6],[7.4,-5.8+b*1.3],[5.8,-2.8+b*.8]],'#ff6543')
-  return[[-1.5,-1.6,ink],[1.5,-1.6,ink]]},4)
+ // Starting rafts, one for each captain, named by the captain's own weapon. They hold still so the sheet has room; the captain on top moves.
+ const plank=(x,y,w,h,col,dark)=>{box(x,y,w,h,col);box(x+w-.95,y,.95,h,dark)}
+ const rafts={
+  flintlock:()=>{ // driftwood logs lashed with rope
+   box(-8,-8.4,16,17,'#61302a');for(let i=0;i<5;i++)plank(-8.4+i*3.4,-9.6+(i*3%5)*.5,2.9,18.4-(i*2%3)*.6,i%2?'#f5ae52':'#e0913f','#a75a2b')
+   for(const y of [-6.6,5.4])box(-9.4,y,18.8,1.6,'#ffe49a')},
+  harpoon:()=>{ // salvaged deck boards held up by brass barrels
+   both(j=>{for(const y of [-5,5]){el(j*8,y,2.8,3.8,'#ffc93d');box(j*8-2.6,y-2.2,5.2,1,'#8a4f1c');box(j*8-2.6,y+1.4,5.2,1,'#8a4f1c')}})
+   box(-6.6,-9.8,13.2,19.6,ink);for(let i=0;i<5;i++){box(-5.8,-9.8+i*4,11.6,3.8,i%2?'#8f4a2c':'#a85f38');box(-5.8,-7+i*4,11.6,.95,'#61302a')}},
+  broadside:()=>{ // a coffin lid trimmed with bone
+   const lid=g=>[[-4+g*.6,-12+g],[4-g*.6,-12+g],[8.6-g,-5],[5.4-g*.8,11.6-g],[-5.4+g*.8,11.6-g],[-8.6+g,-5]]
+   poly(lid(0),'#f7e8c4');poly(lid(1.3),'#7a2430');poly(lid(2.7),'#a03a3c');box(-.6,2,1.2,8,'#ffc366')
+   el(0,-9,2.4,2,'#fff6e0');box(-1.2,-8,2.4,1.8,'#fff6e0');return[[-1,-9,ink],[1,-9,ink]]},
+  anchors:()=>{ // a giant scallop shell
+   box(-4.4,7.4,8.8,3.4,'#d9694a')
+   for(let i=-3;i<=3;i++){const a=i*.36;el(sin(a)*8.6,5-cos(a)*13.4,2.5,2.5,i%2?'#ffb08a':'#ffe3c2')}
+   for(let i=-3;i<=3;i++){const a=i*.36,b=a-.18,d=a+.18;poly([[0,9],[sin(b)*9.6,5-cos(b)*14],[sin(d)*9.6,5-cos(d)*14]],i%2?'#ffb08a':'#ffe3c2')}
+   for(let i=-3;i<3;i++){const a=(i+.5)*.36;line([[0,8],[sin(a)*8.4,5-cos(a)*12]],'#d9694a',.9)}},
+  lightning:()=>{ // dark timber bound in copper, with a lightning rod at the bow
+   for(let i=0;i<4;i++)plank(-8+i*4,-8.6+Math.abs(i-1.5)*1.2,3.8,18-Math.abs(i-1.5)*2,i%2?'#7a4a30':'#64392a','#40221a')
+   for(const y of [-5.4,6])box(-9,y,18,1.8,'#e8843a');both(j=>{el(j*8,-4.6,1.8,1.8,'#ffc24d');el(j*8,6.8,1.8,1.8,'#ffc24d')})
+   line([[0,-6],[0,-10.4]],'#e8843a',1.4);el(0,-11,1.8,1.8,'#ffd84d');return[[0,-11.4,'#fffbe0']]}
+ }
+ for(const id in rafts)add('raft_'+id,1,46,28,32,rafts[id])
+ // The captains at the helm: hand-placed pixels, always upright, facing right (R) or left (L), with two frames of breathing.
+ const caps={
+  key:{r:'#d8322a',R:'#8f1f27',o:'#ff7a4d',s:'#ffbc78',S:'#d98650',i:ink,h:'#6b3a20',w:'#fff1cb',b:'#a5662f',n:'#6d3a26',Y:'#ffc93d',y:'#c98a2c',k:'#40221a',W:'#ffffff',t:'#d9b47c',O:'#ff8420',g:'#d9e4e2',m:'#f2e2bd',C:'#ff6a3a',c:'#ffb08a',H:'#7d7524',P:'#96395f',p:'#d0718f',N:'#5e2036',L:'#ffd84d'},
+  flintlock:['...rrrrr....','..rorrrrr...','.Rrrrrrrrr..','R.RRRRRRRR..','.Rhhsisis...','R.hhsisis...','..hhSsssS...','...hhhhhh...','..wwwswww...','.swwwswwws..','...bYbbb....','...nn.nn....'],
+  harpoon:['....yYYy....','..yYWYYYYy..','.yYWYkkkkYy.','.yYYksssskY.','.kYYksisikY.','.kYYkmmmmkY.','.yYYkmkkmkY.','..yYYkkkkYy.','.ttyyyyyytt.','.tttYYYYttt.','..ttnnnntt..','..nnn..nnn..'],
+  broadside:['..YiiiiY....','.YiiiiiiiY..','...gWgggg...','..gWggggggg.','.gOgOOOOggg.','.gOOOOOiOgg.','.gOgOOOOggg.','..ggggggggg.','.YYRmmmmRYY.','.RRRimimRRR.','..RRmmmmRR..','...mm..mm...'],
+  anchors:['C.C...rrrr...C.C','CcC..rorrrr..CcC','CCC.RrrrrrrR.CCC','.CC.HRRRRRRH.CC.','.CC.HsisisHH.CC.','..CCHsisisHHCC..','...CHSsssSHHC...','..HHHwwwwwHH....','...H.RRRRR.H....','.....wwwww......','....nnnnnnn.....','....nn...nn.....'],
+  lightning:['..P...ppp....','P.PPPP...p...','PPPpPPPP..LLL','.PPPPPPPP.LWL','PPPPggggg.LLL','.PPggigig....','PPPggigig....','.PPgggggg....','P..NYggYNN...','..NNNYYNNNN..','..gNNNNNNg...','...NN..NN....']
+ }
+ const figure=(rows,flip)=>{
+  const n=18,img=ctx.createImageData(n,n),w=rows[0].length,x0=Math.floor((n-w)/2),y0=n-2-rows.length,at=(x,y)=>caps.key[rows[y-y0]?.[x-x0]],put=(x,y,h)=>img.data.set([...rgb(h),255],(y*n+(flip?n-1-x:x))*4)
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const h=at(x,y);if(h)put(x,y,h);else if(at(x-1,y)||at(x+1,y)||at(x,y-1)||at(x,y+1))put(x,y,ink)}
+  return img}
+ for(const id in rafts)for(const side of ['R','L'])for(const f of [0,1]){
+  // Breathing in: one row of the body goes and everything above it drops a pixel.
+  const rows=f?['.'.repeat(caps[id][0].length),...caps[id].filter((_,i)=>i!==9)]:caps[id],t={n:18,raw:()=>figure(rows,side==='L')}
+  queue.push(t);mini['cap_'+id+side+f]={size:36,n:18,turns:1,tiles:[t]}}
+ // Where the captain stands, in world units from the boat's middle: mid-raft, or at the stern behind the sails. Whole art pixels, so the two never drift apart.
+ mini.helm=(stage,heading)=>{const a=Math.round(heading/TAU*32)/32*TAU,d=[0,9,12,15][stage];return[Math.round(-cos(a)*d)*2,Math.round(-sin(a)*d)*2-4]}
  add('ship1_',4,61,32,32,b=>ship(b,{...crewShip,L:13,W:6.8,sails:1,guns:1}),4)
  add('ship2_',4,76,40,32,b=>ship(b,{...crewShip,L:16.6,W:8.6,sails:2,guns:2}),4)
  add('ship3_',4,91,48,32,b=>ship(b,{...crewShip,L:20.4,W:10.8,sails:3,guns:3}),4)
@@ -1146,9 +1183,9 @@ draw(s,time){
  for(let b of s.shots){let a=Math.atan2(b.vy,b.vx),har=b.kind==='harpoon'
  if(!har){Q('trail',b.x-cos(a)*14,b.y-sin(a)*14,38,24,a,1,.88,.48);continue}
  // A swaying rope trails behind the spear, but never past the ship that threw it.
- let rope=150;for(const q of s.players)rope=Math.min(rope,Math.hypot(q.x-b.x,q.y-b.y)-14)
- for(let j=34;j<rope;j+=11){const w=sin(j*.09-time*14)*(j-34)*.07;Q('dash',b.x-cos(a)*j-sin(a)*w,b.y-sin(a)*j+cos(a)*w,10,10,a,.95,.78,.5)}
- Q('harpoon',b.x,b.y,64,30,a)}
+ let rope=76;for(const q of s.players)rope=Math.min(rope,Math.hypot(q.x-b.x,q.y-b.y)-14)
+ for(let j=22;j<rope;j+=11){const w=sin(j*.09-time*14)*(j-22)*.07;Q('dash',b.x-cos(a)*j-sin(a)*w,b.y-sin(a)*j+cos(a)*w,10,10,a,.95,.78,.5)}
+ Q('harpoon',b.x,b.y,42,20,a)}
  const many=s.players.length>1
  if(winEl>=1.25)this.krakenSurface(win.kx,win.ky,winEl-1.25,Q,time)
  for(const q of s.players)if(q!==p&&!q.gone)this.ship(q,s,Q,P,k,m,many,time,partyEl)
@@ -1228,6 +1265,14 @@ krakenParty(kx,ky,camX,camY,p,s,el,party,Q,time){
   }
  }
 }
+// Each captain has a raft of their own; the later boats are shared. Classic view keeps its old raft, sailor included.
+boat(p,stage,k){const raft='raft_'+p.primary;return!stage&&this.px&&this.mini[raft]?raft:'ship'+stage+'_'+k}
+// The captain stands upright on the boat whichever way it heads, and turns around only once it clearly sails the other way.
+captain(p,st,Q,x,y,heading,f,r,g,b){
+ if(!this.px||!this.mini['cap_'+p.primary+'R0'])return
+ const c=cos(heading);if(Math.abs(c)>.15||!st.side)st.side=c<-.15?'L':'R'
+ const [dx,dy]=this.mini.helm(st.stage,heading);Q('cap_'+p.primary+st.side+f,x+dx,y+dy,36,36,0,r,g,b)
+}
 ship(p,s,Q,P,k,m,many,time,winEl){
  if(!this.wakes)this.wakes=new WeakMap()
  const t=s.t||time
@@ -1237,7 +1282,7 @@ ship(p,s,Q,P,k,m,many,time,winEl){
   this.wakes.delete(p)
   const el=Math.max(0,time-st.sunkAt),SINK=2.4
   if(el<SINK){
-   const sz=46+st.stage*15,a=st.angle,fx=cos(a),fy=sin(a),rx=-fy,ry=fx,spr='ship'+st.stage+'_0'
+   const sz=46+st.stage*15,a=st.angle,fx=cos(a),fy=sin(a),rx=-fy,ry=fx,spr=this.boat(p,st.stage,0)
    const wf=el<.35?el/.35:Math.max(0,1-(el-1.5)/.9),ws=(98+st.stage*18)*(.55+.55*Math.min(1,el/.7))
    Q('whirlpool',p.x,p.y,ws,ws,-el*3.8,.72,.95,1,wf*.9);Q('whirlpool',p.x,p.y,ws*.6,ws*.6,-el*5.6+1,.35,.78,.95,wf*.72)
    if(el<.65){let u=el/.65,d=(135+st.stage*22)*(1-(1-u)**3);Q('surge',p.x,p.y,d,d,el*2,1,.82,.55,(1-u)*.9)}
@@ -1245,6 +1290,7 @@ ship(p,s,Q,P,k,m,many,time,winEl){
     // Violent shudder & steep side-to-side listing while powder kegs blow across the deck.
     let jx=sin(el*74)*3.5,jy=cos(el*67)*3.5,list=sin(el*17)*.26,fl=.5+.5*sin(el*48)
     Q(spr,p.x+jx,p.y+jy,sz*(1-Math.abs(list)*.5),sz,a+Math.PI/2+list*.4,1,.48+.38*fl,.36+.2*fl,1)
+    this.captain(p,st,Q,p.x+jx,p.y+jy,a,0,1,.48+.38*fl,.36+.2*fl)
    }else{
     // Keel snaps in half! Bow lists and plunges first; stern rears high before sliding into the abyss.
     let bu=Math.min(1,(el-.48)/1.28)
@@ -1287,7 +1333,7 @@ ship(p,s,Q,P,k,m,many,time,winEl){
   }else Q('wreck',p.x,p.y+sin(t*2)*2,80,80,.08*sin(t*1.7))
   if(!many)return
   // The ring is the rescue zone. Gold segments fill clockwise from the top as a crewmate stays inside.
-  const done=p.rescue/RESCUE.time,active=p.savior>=0,N=40
+  const done=p.rescue/RESCUE.need(p),active=p.savior>=0,N=40
   for(let i=0;i<N;i++){let a=(i+.5)/N*TAU-Math.PI/2,full=i/N<done,z=full?1:active?.75:.45+.3*sin(t*5)
    Q('dash',p.x+cos(a)*RESCUE.radius,p.y+sin(a)*RESCUE.radius,full?20:15,full?24:12,a+Math.PI/2,1,full?.8:active?1:.45,full?.25:active?1:.4,z)}
   return
@@ -1322,7 +1368,8 @@ ship(p,s,Q,P,k,m,many,time,winEl){
   let age=(s.t-q.at)/.29,spread=q.width+age*7
   for(let side of [-1,1])Q('froth',q.x-side*q.uy*spread,q.y+side*q.ux*spread,12+age*5,8+age*5,Math.atan2(q.uy,q.ux)-side*.25,1,1,1,.36*q.strength*(1-age)**1.4)
  }
- Q('ship'+p.stage+'_'+(k%4),p.x,p.y+(this.px?0:sin(t*4))-hop,sz,sz,a+Math.PI/2+wiggle,1,p.hit?.6:1,p.hit?.6:1)
+ Q(this.boat(p,p.stage,k%4),p.x,p.y+(this.px?0:sin(t*4))-hop,sz,sz,a+Math.PI/2+wiggle,1,p.hit?.6:1,p.hit?.6:1)
+ this.captain(p,st,Q,p.x,p.y-hop,a,Math.floor(t*2.5+p.i*.4)&1,1,p.hit?.6:1,p.hit?.6:1)
 }
 }
 g.Renderer=Renderer;g.seaAtlas={atlas,cells,bakeMini,FX:{WARM,COOL,SEA}};})(globalThis);

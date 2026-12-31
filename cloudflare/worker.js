@@ -308,11 +308,6 @@ export default {
       return env.ASSETS.fetch(new Request(new URL('/tome.html', req.url), req));
     }
 
-    // Super demo page (/supers)
-    if (/^\/supers\/?$/i.test(url.pathname) && env.ASSETS) {
-      return env.ASSETS.fetch(new Request(new URL('/supers.html', req.url), req));
-    }
-
     // Short invite links like https://kraken.barrand.app/SHARK serve index.html
     if (/^\/(?!index\/?$|tome\/?$)[A-Za-z0-9]{4,5}\/?$/i.test(url.pathname) && env.ASSETS) {
       return env.ASSETS.fetch(new Request(new URL('/index.html', req.url), req));

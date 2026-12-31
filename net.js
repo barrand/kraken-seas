@@ -23,7 +23,7 @@ function encodeWorld(s,me,ack,halfW,halfH){
  const u8=v=>{b.setUint8(o,v);o++},u16=v=>{b.setUint16(o,v&65535);o+=2},i16=v=>{b.setInt16(o,v);o+=2},f32=v=>{b.setFloat32(o,v);o+=4};
  u8(1);b.setUint32(o,s.tick);o+=4;f32(s.t);u16(ack);u8(me);u8(s.players.length);
  f32(p.x);f32(p.y);f32(p.vx);f32(p.vy);u8(boss?Math.max(1,unit(boss.hp/boss.maxHp)):0); // the receiver's own ship, exact, so prediction never drifts from rounding
- for(const q of s.players){i16(pos(q.x));i16(pos(q.y));u8(turn(q.angle));u8(unit(q.hp/q.maxHp));u8(q.stage);u8((q.dead?1:0)|(q.gone?2:0)|(q.hit>0?4:0)|(q.safe>0?8:0)|(q.pending?16:0)|(q.offline?32:0));u8(unit(q.rescue/g.RESCUE.time));u8(q.savior+1);u8(q.passives.anchors||0);u8(Math.min(255,q.level));i16(pos(q.vx));i16(pos(q.vy))}
+ for(const q of s.players){i16(pos(q.x));i16(pos(q.y));u8(turn(q.angle));u8(unit(q.hp/q.maxHp));u8(q.stage);u8((q.dead?1:0)|(q.gone?2:0)|(q.hit>0?4:0)|(q.safe>0?8:0)|(q.pending?16:0)|(q.offline?32:0));u8(unit(q.rescue/g.RESCUE.need(q)));u8(Math.min(255,q.sunk));u8(q.savior+1);u8(q.passives.anchors||0);u8(Math.min(255,q.level));i16(pos(q.vx));i16(pos(q.vy))}
  u16(enemies.length);for(const e of enemies){u16(e.id);i16(pos(e.x));i16(pos(e.y));u8(turn(e.angle));const k=KINDS.indexOf(e.type);u8((k&15)|(k&16?128:0)|(e.hit>0?16:0)|(g.iced(e)?32:0)|(e.scared>0?64:0));if(k>=DEEP_FROM)u8(e.under?4:e.state)}
  u16(shots.length);for(const e of shots){u16(e.id);i16(pos(e.x));i16(pos(e.y));u8(turn(Math.atan2(e.vy,e.vx)));u8(Math.max(0,SHOTS.indexOf(e.kind)))}
  u16(loot.length);for(const e of loot){u16(e.id);i16(pos(e.x));i16(pos(e.y));u8(e.heal?0:Math.min(255,e.value))}
@@ -34,7 +34,7 @@ function encodeWorld(s,me,ack,halfW,halfH){
 function decodeWorld(buffer){
  const b=new DataView(buffer);let o=0;const u8=()=>b.getUint8(o++),u16=()=>{o+=2;return b.getUint16(o-2)},i16=()=>{o+=2;return b.getInt16(o-2)},f32=()=>{o+=4;return b.getFloat32(o-4)},list=f=>Array.from({length:u16()},f),rad=()=>u8()/256*TAU;
  if(u8()!==1)throw Error('Unknown snapshot');const w={tick:b.getUint32(o)};o+=4;w.t=f32();w.ack=u16();w.me=u8();const n=u8();w.own={x:f32(),y:f32(),vx:f32(),vy:f32()};w.boss=u8()/255;
- w.players=Array.from({length:n},()=>{const q={x:i16()/POS,y:i16()/POS,angle:rad(),hull:u8()/255,stage:u8()},f=u8();q.dead=!!(f&1);q.gone=!!(f&2);q.hit=!!(f&4);q.safe=!!(f&8);q.choosing=!!(f&16);q.offline=!!(f&32);q.rescue=u8()/255;q.savior=u8()-1;q.anchors=u8();q.level=u8();q.vx=i16()/POS;q.vy=i16()/POS;return q});
+ w.players=Array.from({length:n},()=>{const q={x:i16()/POS,y:i16()/POS,angle:rad(),hull:u8()/255,stage:u8()},f=u8();q.dead=!!(f&1);q.gone=!!(f&2);q.hit=!!(f&4);q.safe=!!(f&8);q.choosing=!!(f&16);q.offline=!!(f&32);q.rescue=u8()/255;q.sunk=u8();q.savior=u8()-1;q.anchors=u8();q.level=u8();q.vx=i16()/POS;q.vy=i16()/POS;return q});
  w.enemies=list(()=>{const e={id:u16(),x:i16()/POS,y:i16()/POS,angle:rad()},k=u8();const n=(k&15)|(k&128?16:0);e.type=KINDS[n];e.hit=k&16?.1:0;e.frozen=k&32?2:0;e.scared=k&64?1:0;e.state=n>=DEEP_FROM?u8():0;return e});
  w.shots=list(()=>({id:u16(),x:i16()/POS,y:i16()/POS,angle:rad(),kind:SHOTS[u8()]}));
  w.loot=list(()=>{const c={id:u16(),x:i16()/POS,y:i16()/POS,value:u8()};c.heal=!c.value;return c});

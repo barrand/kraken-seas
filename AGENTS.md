@@ -6,7 +6,6 @@ Kraken Seas is a browser game in plain JavaScript, HTML and WebGL 1. It has no d
 - `sim.js`: game rules. Fixed-step 60 Hz, seeded and deterministic, no DOM or WebGL. Do not use `Math.random` or the clock here.
 - `render.js`: drawing only. It never decides game outcomes.
 - `game.js`: input, menus, sound.
-- `supers.html`: a self-playing demo of each captain's super, using the real `sim.js` and `render.js`.
 - `portraits.js`: captain portrait pixels, shared by the captain screen and the tome.
 - `net.js`: binary format shared by server, Web Worker and browser; change all sides together.
 - `room.js`: authoritative co-op room shared by the browser Host Web Worker (`rtc.js`) and Node (`room.cjs`). Keep `sim.js`, `net.js` and `room.js` DOM-free with their `__init*` exports intact so `rtc.js` can bundle them into an inline `Blob` Worker.

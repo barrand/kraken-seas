@@ -262,7 +262,7 @@ footer{
    <div>
     <div class="kicker">Chapter II · Oddballs at the Helm</div>
     <h2>Captains of the Fleet</h2>
-    <p>Five captains, each with their own starting weapon, perk and <b>SPACE</b> super. Some start strong, others start slow and are paid back by a huge super. <a href="/supers" style="color:#ffdf8b">Watch all five supers in action</a>.</p>
+    <p>Five captains, each with their own starting weapon, perk and <b>SPACE</b> super. Some start strong, others start slow and are paid back by a huge super.</p>
    </div>
   </div>
   <div class="grid-captains" id="captainsGrid"></div>
@@ -774,8 +774,8 @@ const RUMORS=[
 const SHIPS=[
  {
   stage:0,unlock:'Level 1 (Start)',hp:100,rad:13,guns:'Deck Sidearm',
-  name:'Castaway Raft',
-  yarn:'Five sun-bleached driftwood logs lashed together with optimistic hemp rope and crewed by one very determined pirate in a red bandana.',
+  name:'Captain\'s Raft',
+  yarn:'Every captain starts on a raft of their own: lashed driftwood, a salvage deck on brass barrels, a coffin lid, a giant scallop shell, or copper-bound planks with a lightning rod.',
   tactic:'<b>Nimble Target:</b> Smallest collision radius in the game (<b>13 u</b>), making it surprisingly slippery when threading between early sharks and reef islands.'
  },
  {
@@ -802,9 +802,12 @@ const SHIP_STATES=['Cruising','Full Arsenal','Taking Fire','Sinking & Wreck!','V
 function drawShipStage(ctx,w,h,stage,st,t){
  drawOcean(ctx,w,h,t,{storm:st===2?0.4:0,scrollX:t*(st===3?4:52)});
  const cx=w/2,cy=h/2+4,sz=46+stage*15,k=Math.floor(t*10);
+ // The five captains take turns at the helm; each has a raft of their own.
+ const crew=Object.values(window.CAPTAINS),who=crew[Math.floor(t/4.4)%crew.length].primary,boat=stage?'ship'+stage:'raft_'+who;
+ const captain=(x,y,f,tint)=>{const [dx,dy]=minis.helm(stage,0);drawSprite(ctx,'cap_'+who+'R'+f,x+dx,y+dy,36,36,0,1,tint)};
  if(st===3){
   // Authentic 2.4s keel-snapping sink + co-op clockwise Rescue Ring loop!
-  const cycle=4.4,el=t%cycle,spr='ship'+stage+'_0',a=0;
+  const cycle=4.4,el=t%cycle,spr=boat+(stage?'_0':''),a=0;
   if(el<2.4){
    const wf=el<.35?el/.35:Math.max(0,1-(el-1.5)/.9),ws=(98+stage*18)*(.55+.55*Math.min(1,el/.7));
    drawSprite(ctx,'whirlpool',cx,cy,ws,ws,-el*3.8,wf*0.85,SEA);
@@ -812,6 +815,7 @@ function drawShipStage(ctx,w,h,stage,st,t){
    if(el<.48){
     const jx=sin(el*74)*3.5,jy=cos(el*67)*3.5,list=sin(el*17)*.26;
     drawSprite(ctx,spr,cx+jx,cy+jy,sz*(1-Math.abs(list)*.45),sz,Math.PI/2+list*.4,1,'#ff8a66');
+    captain(cx+jx,cy+jy,0,'#ff8a66');
    }else{
     const bu=Math.min(1,(el-.48)/1.28);
     if(bu<1)drawPart(ctx,spr,0,.52,cx+(sz*.24+bu*26),cy+(4+bu*15),sz*(1.02-bu*.45),sz*.54*(1.02-bu*.35),Math.PI/2+bu*.78,1-bu**2.2);
@@ -865,7 +869,9 @@ function drawShipStage(ctx,w,h,stage,st,t){
  }
  const hop=st===4?Math.abs(sin(t*6.2))*12:0,wig=st===4?sin(t*6.2)*0.14:0;
  const hit=st===2&&(Math.floor(t*7)%2===0);
- drawSprite(ctx,'ship'+stage+'_'+(k%4),cx,cy+sin(t*4)*1.5-hop,sz,sz,Math.PI/2+wig,1,hit?'#ff7a68':null);
+ const by=Math.round((cy+sin(t*4)*1.5-hop)/2)*2;
+ drawSprite(ctx,boat+(stage?'_'+(k%4):''),cx,by,sz,sz,Math.PI/2+wig,1,hit?'#ff7a68':null);
+ captain(cx,by,Math.floor(t*2.5)&1,hit?'#ff7a68':null);
 
  if(st===4){
   const cyCrown=cy-hop-(28+stage*8)+sin(t*4)*2;
@@ -901,7 +907,7 @@ const ARSENAL=[
   }
  },
  {
-  id:'harpoon',badge:'STARTING PRIMARY',name:'Whaler\'s Harpoon',role:'Giant Roped Spear · Ranks 1–5',
+  id:'harpoon',badge:'STARTING PRIMARY',name:'Whaler\'s Harpoon',role:'Roped Spear · Ranks 1–5',
   states:['Rank 1 Skewer (8×)','Rank 5 Twin Spears (14×)'],
   stats:[['Base Dmg','62 (77 @ R2)'],['Pierce','8 Foes (14 @ R3)'],['Cooldown','0.85s (0.68s @ R4)'],['Max Volley','2 Harpoons @ R5']],
   yarn:'Barbed whalebone-and-iron spear on forty fathoms of rope that Barnaby insists he is not tangled in. Punches straight through whole conga lines of crabs and sharks, shoving them along as it goes.',
@@ -913,8 +919,8 @@ const ARSENAL=[
    drawSprite(ctx,'shark'+k,w*0.80,h/2,40,40,-1.57,u>0.68&&u<0.82?0.6:1,u>0.68&&u<0.82?HIT:null);
    for(let i=0;i<n;i++){
     const y=h/2+(i-(n-1)/2)*22,x=48+u*(w-70);
-    for(let j=34;j<x-30;j+=11)drawSprite(ctx,'dash',x-j,y+sin(j*.09-t*14)*(j-34)*.05,10,10,0,1,'#f2c780');
-    drawSprite(ctx,'harpoon',x,y,64,30,0,1);
+    for(let j=22;j<Math.min(76,x-30);j+=11)drawSprite(ctx,'dash',x-j,y+sin(j*.09-t*14)*(j-22)*.05,10,10,0,1,'#f2c780');
+    drawSprite(ctx,'harpoon',x,y,42,20,0,1);
    }
   }
  },
@@ -1365,7 +1371,7 @@ CAPTAINS.forEach(c=>mountCard($('captainsGrid'),{
  cls:c.live?'':'upcoming',cw:360,ch:195,canvasCls:'portrait',fit:PORTRAIT_ROWS,
  badges:[[c.badge,c.live?'live':'next']],
  states:c.states,title:c.name,role:c.role,stats:[],
- kitHtml:`<div><b>Primary:</b> ${c.primary}</div><div><b>Perk:</b> ${c.perk}</div><div><b>SPACE Super:</b> ${c.superDesc} <a href="/supers?captain=${c.id}" style="color:#ffdf8b">Watch it</a></div><div><b>Trade-off:</b> ${c.trade}</div>`+(c.wildcard?`<div class="wild">${c.wildcard}</div>`:''),
+ kitHtml:`<div><b>Primary:</b> ${c.primary}</div><div><b>Perk:</b> ${c.perk}</div><div><b>SPACE Super:</b> ${c.superDesc}</div><div><b>Trade-off:</b> ${c.trade}</div>`+(c.wildcard?`<div class="wild">${c.wildcard}</div>`:''),
  yarn:c.yarn,tactic:c.tactic,
  searchText:'captain hero super '+c.primary+' '+c.superDesc+' '+c.wildcard,
  drawFn:(ctx,w,h,st,t)=>drawPortraitCard(ctx,w,h,c.id,st,t)
