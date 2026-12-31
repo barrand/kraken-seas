@@ -25,6 +25,8 @@ Brainstorming and design reference for expanding the harbor start screen from a 
 
 ## Creative `SPACE` Supers & Wildcard Swaps
 
+*Built so far: Powder Trail (Castaway), Deep Freeze (Barnaby), Dead Men's Dread (Finn & Bones), Anchor Fling (Shella) and Hypno-Lure (Volta). The full list of unbuilt ideas is in the tome (`SUPER_IDEAS` in tome.html). A captain may start weak and grow slowly if a huge super pays it back.*
+
 Every super is meant to **temporarily change the rules of the sea** for 5–8 seconds, with a safe interaction rule for the Kraken so the final boss cannot be trivially one-shot.
 
 ### 1. Barnaby (The Stubborn Deep Diver)
@@ -100,6 +102,6 @@ Each level uses a **large circular sea** (no invisible square walls or corner tr
 ---
 
 ## Open Decisions Before Prototyping
-1. **The Original Castaway:** Replace the red-bandana Castaway completely with these 4 captains, or keep the Castaway as a 5th classic option?
+1. **The Original Castaway (decided):** Every starting weapon has exactly one captain. The Castaway has the Flintlock, Barnaby the Harpoon, Finn & Bones the Broadside, Shella the Cursed Anchors and Volta the Storm Mast. The signature weapons above remain ideas.
 2. **Final Super Picks:** Stick with the 4 recommended supers (*Deep Freeze*, *Dead Men's Dread*, *Soft-Shell Crack*, *Hypno-Lure*), or swap in any wildcard (*Submerge*, *Mutiny!*, *Crab Stampede*, *Living Lightning Rods*)?
 3. **Top-Down Ship Evolutions:** Should captain visual identity apply only to the starting Raft (`ship0`), or also carry colored sail emblems/pennants onto the Dinghy, Sloop, and Brigantine (`ship1`–`ship3`)?

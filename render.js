@@ -341,7 +341,7 @@ function bakeMini(upload){
   el(0,-1,2.5,4.3,'#fb583d');el(0,-3.6,1.8,1.7,'#ffc246')
   return[[-1.5,-1.4,'#ffffff'],[1.5,-1.4,'#ffffff']]})
  add('fin',1,27,16,32,()=>{poly([[-1.6,2.4],[-1,-3],[1.6,.4],[1.4,2.4]],'#ff8559');return[[-4,2,'#a9f8fa'],[-3,3,'#a9f8fa'],[3,3,'#a9f8fa'],[4,2,'#a9f8fa']]})
- add('harpoon',1,28,16,32,()=>{line([[-6,0],[3,0]],'#c79a58',1.4);poly([[2,-2.8],[6.8,0],[2,2.8]],'#eff7cd')})
+ add('harpoon',1,47,32,32,()=>{line([[-13,0],[7,0]],'#a8733a',2.2);line([[-13,-.6],[7,-.6]],'#e0b06a',1);line([[2,0],[5,0]],'#ee4335',3.6);poly([[14.5,0],[3.5,-6.5],[7,0],[3.5,6.5]],'#eff7cd');poly([[14.5,0],[7,0],[3.5,6.5]],'#9db8c4');line([[-13,-2],[-13,2]],'#eff7cd',1.6)})
  add('barrel',1,31,16,1,()=>{
   poly([[-4.2,-6],[4.2,-6],[5.4,0],[4.2,6],[-4.2,6],[-5.4,0]],'#b37842');for(const x of [-2,2])line([[x*.8,-5],[x*1.2,0],[x*.8,5]],'#8a5231',1)
   c.fillStyle=use('#5d7775');c.fillRect(-5,-3,10,1);c.fillRect(-5,3,10,1);el(0,-5.4,4,1.4,'#e0ad68');return[[0,-7,'#ffe28a']]})
@@ -481,6 +481,77 @@ function bakeMini(upload){
  icon('iconSail',()=>{poly([[-8.4,4],[8.6,4],[5.8,8.4],[-6,8.4]],'#a75a2b');box(-8,4,16.2,1.3,'#ffc366');box(-.8,-8,1.6,12,'#61302a');poly([[-1.6,-6.8],[-1.6,2.6],[-7.8,2.6]],'#fff1cb');poly([[1.6,-6.8],[8,2.6],[1.6,2.6]],'#fff1cb');poly([[1.6,-1],[5.5,-1],[8,2.6],[1.6,2.6]],'#f2a65c');poly([[.8,-8.8],[4.6,-7.8],[.8,-6.8]],'#ee4335')})
  icon('iconCoin',()=>{el(0,0,8.6,8.6,'#d98a1f');el(-.4,-.4,7.6,7.6,'#ffd66b');el(0,0,5.4,5.4,'#e8a831');el(-.3,-.3,4.4,4.4,'#ffe68f');box(-1,-2.8,2,5.6,'#a8611f');return[[-5,-4,'#ffffff'],[-4,-5,'#ffffff']]})
  family('iconKraken',[[20,40]],1,()=>({art:()=>{c.scale(.5,.5);krakenArt(0,TAU/4)}}))
+ // Things left high and dry on the Drained Deep. [tile size, art]; up to 112, the size of the drawing canvas.
+ const bone='#efe3c4',boneD='#b9a684',stone='#9aa89a',stoneD='#617064',wood='#7a4030',woodD='#4c2620'
+ mini.props=[
+  // A galleon broken in two, ribs showing.
+  [112,()=>{poly([[-20,-50],[4,-44],[16,-20],[14,-2],[-4,-8],[-12,2],[-26,-4],[-28,-28]],wood);poly([[-19,-43],[1,-38],[10,-19],[9,-9],[-4,-14],[-12,-5],[-21,-9],[-22,-28]],woodD);for(let y=-36;y<-8;y+=7)line([[-20,y],[8,y+4]],'#a75a2b',1.6)
+   poly([[-6,12],[8,6],[18,12],[30,8],[30,34],[18,48],[4,50],[-10,34]],wood);poly([[-1,17],[9,12],[18,17],[25,14],[24,33],[15,43],[6,44],[-4,32]],woodD);for(let y=18;y<44;y+=7)line([[-2,y],[24,y-3]],'#a75a2b',1.6)
+   for(let i=0;i<4;i++)line([[-30+i*3,6+i*7],[-18+i*3,2+i*7]],boneD,2)
+   line([[-8,-24],[40,-40]],'#a75a2b',3.4);line([[20,-48],[30,-26]],'#a75a2b',2);poly([[21,-46],[30,-27],[40,-33],[34,-36],[38,-46],[29,-44]],'#d8cfae');line([[8,24],[-36,36]],'#a75a2b',3);box(-42,40,9,7,'#c8922f');box(-42,42,9,1.4,woodD)
+   return[[-38,43,'#fff3b0'],[-30,46,'#ffd66b'],[-33,49,'#ffd66b']]}],
+  // The bones of something far bigger than the ships.
+  [112,()=>{const spine=Array.from({length:15},(_,i)=>[sin(i*.32)*9-4,-22+i*5]);line(spine,boneD,4);for(let i=1;i<11;i++){const [x,y]=spine[i],w=24-Math.abs(i-4)*2.4;both(j=>line([[x,y],[x+j*w*.7,y-3],[x+j*w,y+4],[x+j*w*.82,y+10]],bone,2.4))}
+   for(const [x,y] of spine)el(x,y,2.8,2.2,bone)
+   poly([[-13,-24],[-11,-42],[-4,-53],[3,-42],[5,-24],[-4,-18]],bone);poly([[-4,-50],[-1,-40],[-4,-30],[-7,-40]],boneD);both(j=>el(-4+j*6,-29,2.8,3.4,ink))
+   return[[-10,-29,'#7affd0']]}],
+  // A drowned temple: a ring of columns, some fallen, round a mosaic.
+  [96,()=>{el(0,0,34,30,stoneD);el(0,-1,30,26,'#76867a');el(0,-1,19,16,'#4a7d74');el(0,-1,12,10,'#76867a');el(0,-1,6,5,'#d9b45a')
+   for(let i=0;i<8;i++){const a=i*TAU/8+.3,x=cos(a)*31,y=sin(a)*27;if(i===2||i===5){line([[x,y],[x+cos(a+1.9)*16,y+sin(a+1.9)*14]],stone,6);el(x+cos(a+1.9)*19,y+sin(a+1.9)*17,3,3,stoneD);continue}
+    box(x-3,y-12,6,13,stone);box(x+1,y-12,2,13,stoneD);box(x-4.4,y-14,8.8,3,'#c6d0bd');box(x-4.4,y,8.8,2.6,stoneD)}
+   return[[0,-1,'#fff3b0']]}],
+  // The fallen head of a sea king.
+  [72,()=>{el(0,2,22,26,stone);el(5,4,15,22,stoneD);el(-2,0,17,22,stone);for(let i=0;i<5;i++){const x=-18+i*9;poly([[x-4,-18],[x,-32+Math.abs(i-2)*3],[x+4,-18]],'#c99a3f')}box(-21,-21,42,5,'#c99a3f');box(-21,-17,42,1.4,'#8a6425')
+   both(j=>{el(j*8,-4,5,3.4,ink);line([[j*3,-10],[j*14,-11]],stoneD,2.4)});line([[0,-4],[-2,8],[2,9]],stoneD,2);line([[-8,15],[0,13],[8,15]],ink,2);for(let i=-2;i<3;i++)line([[i*5,18],[i*7,30]],'#76867a',2.6);line([[9,-16],[5,-6],[11,2]],ink,1.2)
+   return[[-8,-4,'#7affd0'],[8,-4,'#7affd0']]}],
+  // A lost anchor and its chain.
+  [72,()=>{for(let i=0;i<9;i++){c.strokeStyle=use('#8b8f97');c.lineWidth=1.8;c.beginPath();c.ellipse(-27+i*3.4,-27+i*2.6+sin(i)*3,i&1?3.4:1.4,i&1?1.6:3,.6,0,TAU);c.stroke()}
+   c.strokeStyle=use('#7d5a48');c.lineWidth=3;c.beginPath();c.arc(2,-6,5,0,TAU);c.stroke();line([[5,-1],[16,22]],'#7d5a48',5);line([[0,6],[18,-2]],'#a8714d',4);line([[-4,14],[2,26],[16,27],[28,18],[30,8]],'#7d5a48',5);poly([[34,12],[28,0],[22,13]],'#a8714d');poly([[-10,16],[-5,6],[1,19]],'#a8714d')
+   return[]}],
+  // Bleached coral.
+  [40,()=>{const br=(x,y,a,len,w)=>{const u=x+cos(a)*len,v=y+sin(a)*len;line([[x,y],[u,v]],w>2?'#d9716a':'#f0a392',w);if(len>4){br(u,v,a-.6,len*.72,w*.72);br(u,v,a+.6,len*.72,w*.72)}else el(u,v,1.2,1.2,'#ffd3c4')};br(-3,15,-1.75,10,4);br(5,15,-1.1,8,3.4);return[]}],
+  // Boulders.
+  [40,()=>{for(const [x,y,r] of [[-6,3,10],[8,6,7],[3,-7,7.4]]){poly([[x-r,y+r*.4],[x-r*.7,y-r*.6],[x+r*.2,y-r],[x+r,y-r*.3],[x+r*.8,y+r*.7],[x-r*.3,y+r*.8]],'#5b5570');poly([[x-r*.7,y-r*.6],[x+r*.2,y-r],[x+r*.7,y-r*.3],[x-r*.2,y]],'#8d86a3')}return[]}],
+  // A giant clam, still holding its pearl.
+  [40,()=>{const half=(y0,dir,col)=>{poly([[-15,y0],[-12,y0+dir*9],[-6,y0+dir*6],[0,y0+dir*12],[6,y0+dir*6],[12,y0+dir*9],[15,y0]],col)};half(2,-1,'#c58bb0');half(3,1,'#8d5f86');el(0,2,12,3,ink);el(0,1,4,3.6,'#fdf6ff');return[[-1,0,'#ffffff'],[-9,-3,'#f0c4dd'],[9,-3,'#f0c4dd']]}],
+  // Stranded starfish.
+  [20,()=>{for(let i=0;i<5;i++){const a=i*TAU/5-1.57;line([[0,0],[cos(a)*7,sin(a)*7]],'#f08a3c',2.6)}el(0,0,2.4,2.4,'#f08a3c');return[[0,0,'#ffd15c'],[0,-3,'#ffd15c'],[3,1,'#ffd15c'],[-3,1,'#ffd15c']]}]
+ ]
+ mini.prop=(n,art)=>bake(n,0,art)
+ // Level 2's creatures and hazards are too many for the main sheet, so they are baked on first sight into a sheet of their own.
+ // [tile size, facings, art(frame 0|1, state)]. Art faces +x; states: 1 winding up, 2 attacking, 3 stunned.
+ const eye=(x,y,state)=>[x,y,state===1?'#ffffff':state===3?'#6b6b7a':'#ffe359']
+ const deepArt={
+  glass:[14,16,f=>{poly([[-3,0],[-6,-2.6-f*.6],[-6,2.6+f*.6]],'#7fd6c8');el(0,0,4.6,2.6,'#bdf3e8');el(-.4,0,2,1.2,'#ffb03a');line([[-1,-1.6],[2,-1.8]],'#ffffff',.8);return[[3,-1,ink],[3,1,ink]]}],
+  pike:[26,16,(f,st)=>{poly([[-6,0],[-11.6,-4.6+f],[-9.6,0],[-11.6,4.6-f]],'#8aa07a');el(0,0,9.4,3.4,'#b9c99a');poly([[4,-3],[12,-.6],[5,.4]],'#d8e2b6');poly([[3,1.2],[11.8,2.2],[5,3.8]],'#8aa07a');for(const x of [-5,-2,1])line([[x,-2.6],[x-1,2.6]],'#5f7358',.9);poly([[-2,-3],[1,-6.4],[3,-3]],'#8aa07a');for(const x of [6,8,10])box(x,.6,1,1.4,'#ffffff');return[eye(4,-1.6,st),eye(4,2,st)]}],
+  roller:[24,16,(f,st)=>{if(st===2){el(0,0,9.6,9.6,'#8d6f9e');for(let i=-2;i<=2;i++)line([[i*3.4+f*1.6,-8.6+Math.abs(i)*1.6],[i*3.4+f*1.6,8.6-Math.abs(i)*1.6]],'#5a4470',1.1);el(-2.6,-3,3,2,'#b99cc9');return[]}
+   for(const j of [-1,1])for(let i=0;i<4;i++)line([[-5+i*3.6,j*5],[-6+i*3.6+f*j,j*10]],'#c89a7a',1.2);el(0,0,10,7.4,'#8d6f9e');for(const x of [-5,-1,3])line([[x,-6.6],[x+.6,6.6]],'#5a4470',1);el(7.6,0,3,4,'#b99cc9');line([[9,-2],[11.4,-4.4]],'#c89a7a',.9);line([[9,2],[11.4,4.4]],'#c89a7a',.9);return[eye(8,-2,st),eye(8,2,st)]}],
+  lurker:[28,16,(f,st)=>{if(!st){el(0,0,11,10,'#2b1c33');el(0,0,8,7,'#160c1d');return[[3,-3,'#ff5f7a'],[3,2,'#ff5f7a'],...(f?[[4,-3,'#ffd0d8']]:[[4,2,'#ffd0d8']])]}
+   el(-7,f-.5,6,5,'#8c3552');el(-2,.5-f,6,5.6,'#a83f5c');el(3,0,7,6.6,'#c7516a');poly([[6,-5.6],[13,-3.4],[7,-1.6]],'#f2e6c4');poly([[6,5.6],[13,3.4],[7,1.6]],'#f2e6c4');el(7,0,2.6,2,'#2b1c33');return[eye(4,-3.4,st),eye(4,3.4,st)]}],
+  jelly:[28,8,f=>{for(let i=-2;i<=2;i++)line([[-2,i*3],[-7,i*3+(f?1.4:-1.4)],[-12,i*3.4-(f?1:-1)]],'#c58bff',1.1);el(2,0,8-f,9+f*.6,'#9a5fe0');el(3,0,6-f,6.6,'#c99cff');el(5,-2,1.6,2,'#f0dcff');return[[2,3,'#ffffff'],[1,-4,'#ffffff']]}],
+  jellyling:[16,8,f=>{for(let i=-1;i<=1;i++)line([[-1,i*2.4],[-6.4,i*3+(f?1:-1)]],'#c58bff',.9);el(1,0,4.4-f*.4,5,'#9a5fe0');el(2,0,2.6,3,'#c99cff');return[[2,-1,'#ffffff']]}],
+  lobber:[28,16,(f,st)=>{for(let i=0;i<5;i++){const y=(i-2)*2.6;line([[4,y*.6],[9,y+(f?1:-1)],[12,y*1.3]],'#e8875f',1.6)}el(-3,0,9,8.4,'#d9a24e');el(-4,0,6,5.6,'#a86b32');el(-4.6,0,3.2,3,'#d9a24e');el(-5,0,1.4,1.4,'#6d3f1c');el(5,0,3.6,4.6,'#f3a579');return[eye(6,-3,st),eye(6,3,st)]}],
+  shield:[36,32,f=>{for(const j of [-1,1]){for(let i=0;i<3;i++)line([[-7+i*3.6,j*6],[-9+i*4+f*j,j*13]],'#c9613f',1.8);line([[2,j*7],[8,j*11]],'#a8492e',2.6)}el(-2,0,8.6,9,'#d97a4a');el(-3,0,5,6,'#b35a36');poly([[7,-14],[12,-12],[14,0],[12,12],[7,14],[9,0]],'#a9b8a6');line([[10,-9],[11.6,0],[10,9]],'#6f8578',1.4);box(9,-2,3,4,'#d9b45a');return[[3,-4,ink],[3,4,ink]]}],
+  lamprey:[22,16,f=>{line([[-10,f?2.4:-2.4],[-5,f?-1.6:1.6],[0,f?1:-1],[5,0]],'#6d7f4a',3.8);line([[-9,f?2:-2],[-4,f?-1:1],[1,0]],'#94a864',1.2);el(6,0,3.6,3.8,'#8c9e5c');el(7.4,0,2.2,2.4,'#e0566a');el(7.6,0,.9,1,'#3a0f18');return[[5,-2,'#ffe359'],[5,2,'#ffe359']]}],
+  marrow:[88,16,(f,st)=>{const bone='#e8e0c4',dim='#a89f86';line([[-40,f?4:-4],[-28,0],[18,0]],dim,5);poly([[-32,0],[-43,-12+f*3],[-37,0],[-43,12+f*3]],bone);
+   for(let i=0;i<6;i++){const x=-24+i*7.4,w=13+Math.sin(i*.6+.4)*9;for(const j of [-1,1])line([[x,0],[x+3,j*w*.7],[x-2,j*w]],bone,2.6);el(x,0,2.8,2.6,bone)}
+   poly([[14,-15],[32,-10],[42,-2],[42,2],[32,10],[14,15],[19,0]],bone);poly([[24,-6],[40,-1],[24,-1]],dim);poly([[24,6],[40,1],[24,1]],dim);for(const j of [-1,1]){el(22,j*8,4,4.4,ink);el(23,j*8,1.8,2,st===3?'#6b6b7a':st?'#ff5f46':'#7affd0')}return[]}],
+  pearl:[80,1,(f,st)=>{const lip=(y,d,a,b)=>{poly([[-34,y],[-30,y+d*18],[-18,y+d*14],[-7,y+d*25],[5,y+d*15],[17,y+d*24],[27,y+d*13],[34,y],[20,y+d*3],[-20,y+d*3]],a);for(let i=-2;i<=2;i++)line([[i*5,y+d*3],[i*12,y+d*16]],b,1.6)}
+   if(st===2){lip(-10,-1,'#c98fb6','#8d5f86');el(0,0,28,15,'#4a1f45');el(0,3,22,11,'#e8779c');el(0,2,11,10,'#fdf6ff');el(-3,-1,4,3.6,'#ffffff');el(3,5,3,2.4,'#cdbbe8');lip(12,1,'#b47aa8','#8d5f86');return[[-15,-2,ink],[15,-2,ink],[-15,-3,'#ffe359'],[15,-3,'#ffe359']]}
+   const gap=st===1?3:0;lip(gap?-3:-1,-1,'#c98fb6','#8d5f86');lip(gap?3:1,1,'#a86f9c','#7a4f74');if(gap)el(0,0,26,2.4,'#ffd0f0');else line([[-33,0],[33,0]],ink,1.4);return[]}],
+  undertow:[64,32,(f,st)=>{const hide='#2f6f8f',pale='#7fd0d8';for(const j of [-1,1]){poly([[-10,j*13],[-28,j*24],[-16,j*8]],'#c95f8a');poly([[-2,j*15],[-14,j*29],[4,j*13]],'#e0799f')}
+   el(-8,0,18,15,hide);el(6,0,17,12,hide);poly([[10,-11],[28,-4],[28,4],[10,11]],hide);poly([[16,-3],[29,-1.6],[29,1.6],[16,3]],'#14334a');for(const j of [-1,1]){for(const x of [18,22,26])poly([[x,j*(5.6-(x-16)*.22)],[x+2,j*(5-(x-16)*.22)],[x+1,j*1.4]],'#f2fff5');line([[18,j*8],[30,j*(13+f*2)],[31,j*(19+f*2)]],pale,1.6);el(8,j*7.4,4.6,3.6,ink);el(9,j*7.4,2.8,2.2,'#ffd045');box(9,j*7.4-1.6,1,3.2,ink)}
+   line([[-22,0],[2,0]],pale,3);for(const x of [-18,-10,-2])line([[x,-7],[x+3,0],[x,7]],'#1f4f6c',1.4);return[]}],
+  coil:[36,16,f=>{for(const j of [-1,1])poly([[-4,j*11],[-9-f,j*17],[5,j*10]],'#c95f8a');el(0,0,14,13,'#2f6f8f');el(0,0,9,8.4,'#3b86a3');line([[-12,0],[12,0]],'#7fd0d8',3);line([[-6,-9],[-2,0],[-6,9]],'#1f4f6c',1.4);return[]}],
+  orb:[12,1,()=>{el(0,0,4.4,4.4,'#f3e9ff');el(-1,-1,1.6,1.6,'#ffffff');el(1.4,1.6,2,1.6,'#c9a8e8');return[]}],
+  rib:[22,8,()=>{line([[-8,5],[-4,-5],[4,-6],[8,3]],'#e8e0c4',3);el(-8,5,2,2,'#e8e0c4');el(8,3,2,2,'#e8e0c4');return[]}],
+  sting:[18,1,f=>{for(const [x,y,r] of [[-3,1,4],[3,-2,3.6],[2,4,2.6],[-1,-4,2]])el(x+(f?1:0),y,r,r*.8,'#7b3fb0');el(-2,0,1.6,1.4,'#c58bff');el(3,-2,1,1,'#f0dcff');return[]}],
+  inkbomb:[18,1,f=>{el(0,0,6.6,6.6,'#3b1550');el(-2,-2,2,2,'#9a5fe0');el(4+f,4,1.6,1.6,'#3b1550');return[]}]
+ }
+ mini.deep=send=>{const made=new Map();let x=0,y=0,row=0
+  return(name,frame=0,state=0,angle=0)=>{const d=deepArt[name];if(!d)return null;const [n,turns,art]=d,i=((Math.round(angle/TAU*turns)%turns)+turns)%turns,key=name+frame+state+'_'+i;let t=made.get(key)
+   if(!t){if(x+n>2048){x=0;y+=row;row=0}if(y+n>2048){made.clear();x=y=row=0}t={n,uv:[x/2048,y/2048,(x+n)/2048,(y+n)/2048]};send(bake(n,i/turns*TAU,()=>art(frame,state),name==='sting'),x,y);x+=n;row=Math.max(row,n);made.set(key,t)}
+   return t}}
  // Lagoons go in the first corner, where the shader clips them at the edge of the world. Then biggest first, so the rows pack tightly.
  const pools=mini.lagoon.fam.flatMap(f=>f.tiles)
  for(const t of [...pools,...queue.filter(t=>!pools.includes(t)).sort((a,b)=>b.n-a.n)]){[t.x,t.y]=place(t.n);t.uv=uv(t.x,t.y,t.n)}
@@ -517,7 +588,71 @@ g.seaIcons={}
   g.seaIcons[key]='<img alt="" class="sprite'+(key==='kraken'?' logo':'')+'" src="'+c.toDataURL()+'">'
  }
 }
-class Renderer{constructor(canvas){this.canvas=canvas;const gl=this.gl=canvas.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:false});if(!gl)throw Error('WebGL is required');let vs='attribute vec2 a;attribute vec2 uv;attribute vec4 color;uniform vec2 resolution;uniform vec4 rim;varying vec2 v;varying vec4 c;varying vec3 wp;void main(){gl_Position=vec4(a/resolution*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);v=uv;c=color;wp=vec3((a-rim.xy)/rim.z,rim.w);}';let fs='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 v;varying vec4 c;varying vec3 wp;uniform sampler2D tex;uniform float vs;void main(){vec4 px=texture2D(tex,vec2(v.x,v.y*vs))*c;if((v.y>=.75&&v.y<1.&&(v.x<.25||v.x>=.5)||v.y>=1.&&v.y<1.09375&&v.x<.234375)){vec2 q=floor(wp.xy*.5)*2.+1.;float r=length(q*.01)*100.,a=atan(q.y,q.x);float gap=max(max(.23-abs(a-.75),.24-abs(a-1.57)),.23-abs(a-2.39));float wf=clamp((gap+.038)*24.,0.,1.);float wob=floor((sin(a*37.)*5.+sin(a*83.)*3.)*.5)*2.;float lim=wp.z+(1.-wf)*190.+wob;if(r>lim)discard;if(v.x<.25&&wf>.5&&r>lim-68.){float b=(r-(lim-68.))/68.;if(b>.86)px.rgb=vec3(.92,1.,1.);else if(b>.60)px.rgb=mix(px.rgb,vec3(.40,.92,.97),.68);else if(b>.28)px.rgb=mix(px.rgb,vec3(.15,.76,.88),.40);}}gl_FragColor=px;}';function shader(type,s){let x=gl.createShader(type);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x}let prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);this.res=gl.getUniformLocation(prog,'resolution');this.rimLoc=gl.getUniformLocation(prog,'rim');this.vs=gl.getUniformLocation(prog,'vs');gl.uniform1f(this.vs,1);let tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);this.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.buf);this.data=new Float32Array(6*8*20000);gl.bufferData(gl.ARRAY_BUFFER,this.data.byteLength,gl.DYNAMIC_DRAW);for(let [name,n,off] of [['a',2,0],['uv',2,8],['color',4,16]]){let l=gl.getAttribLocation(prog,name);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,32,off)}gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);this.resize()}
+// ---- The Drained Deep's seabed: painted straight from the terrain, one texel per art pixel, in square chunks of 512 world units.
+const CHUNK=256,WSPAN=CHUNK*2
+const bits=(x,y)=>{let h=Math.imul(x|0,374761393)^Math.imul(y|0,668265263);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296}
+const soft=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);return(bits(i,j)*(1-u)+bits(i+1,j)*u)*(1-v)+(bits(i,j+1)*(1-u)+bits(i+1,j+1)*u)*v}
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))
+const INK=hex('#071932'),LIP=hex('#e2b98a'),FOAM=hex('#e6ffc4'),SHALLOW=hex('#4f9a5c'),DEEPER=hex('#24603f'),WET=['#2a1d3a','#3a2a4a','#4d3a58','#66495f'].map(hex),SLABS=['#8a6a68','#96766c','#7f6270','#a2836e','#8f7062'].map(hex),SAND=['#c29a6c','#b48a62'].map(hex),MOSS=['#4f7a52','#6b9455'].map(hex),GAP=hex('#4a3348'),WATER=['#06201b','#092a22','#0d3529','#124130'].map(hex),LACE=['#1f5c3f','#3d8a55'].map(hex)
+function paintWater(){
+ const N=256,img=new ImageData(N*2,N),d=img.data
+ const wrap=(x,y,n)=>{const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);const at=(a,b)=>bits(((a%n)+n)%n+n*7,((b%n)+n)%n);return(at(i,j)*(1-u)+at(i+1,j)*u)*(1-v)+(at(i,j+1)*(1-u)+at(i+1,j+1)*u)*v}
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+  const x=i/N,y=j/N,dth=((i&1)*2+(j&1)*3)%4/4,wx=x+(wrap(x*4,y*4,4)-.5)*.22,wy=y+(wrap(x*4+.5,y*4+.5,4)-.5)*.22
+  const deep=wrap(wx*5,wy*5,5)*.65+wrap(wx*13,wy*13,13)*.35
+  d.set([...WATER[Math.max(0,Math.min(3,Math.floor((deep-.25)*7+dth*.8)))],255],(j*N*2+i)*4)
+  const ridge=1-Math.abs(wrap(wx*9,wy*9,9)-.5)*2
+  if(ridge>.9&&wrap(x*6,y*6,6)>.42)d.set([...LACE[ridge>.965?1:0],ridge>.965?150:110],(j*N*2+N+i)*4)
+ }
+ return img
+}
+// Where the props stand: scattered over ground far enough from any water to hold them, the big ones first.
+function strew(T){const placed=[],R=WORLD_RADIUS
+ for(const [kind,half,step,odds] of [[0,104,430,.75],[1,104,520,.7],[2,92,470,.6],[3,66,390,.45],[4,66,370,.4],[7,34,300,.3],[5,34,170,.45],[6,34,190,.45],[8,14,130,.3]])
+  for(let y=-R;y<R;y+=step)for(let x=-R;x<R;x+=step){const u=bits(x+kind*7,y-kind*13),px=Math.round((x+bits(x,y+kind)*step*.8)/2)*2,py=Math.round((y+bits(y,x+kind)*step*.8)/2)*2
+   if(u>odds||Math.hypot(px,py)>R-260||T.depth(px,py)>-half*.85||placed.some(q=>Math.hypot(q.x-px,q.y-py)<(q.kind===kind&&half>60?1100:q.half+half)))continue;placed.push({kind,half,x:px,y:py})}
+ return placed}
+function paintChunk(T,cx,cy,props,images){
+ const img=new ImageData(CHUNK,CHUNK),d=img.data,x0=cx*WSPAN,y0=cy*WSPAN,R=WORLD_RADIUS
+ const put=(i,c,a=255)=>{d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=a}
+ for(let j=0;j<CHUNK;j++)for(let i=0;i<CHUNK;i++){
+  const x=x0+i*2+1,y=y0+j*2+1,k=(j*CHUNK+i)*4,ax=x>>1,ay=y>>1,dth=((ax&1)*2+(ay&1)*3)%4/4,r=Math.hypot(x,y)
+  let s=T.depth(x,y)
+  if(s>52){continue}
+  s+=(soft(x/22,y/22)-.5)*9
+  if(s>=0){
+   // Water next to the rock: broken foam at the foot, then a paler shelf that fades out.
+   if(s<7&&soft(x/9,y/9)>.42)put(k,FOAM,235);else if(s<20)put(k,SHALLOW,190);else if(s<34)put(k,DEEPER,dth<.5?190:110);else if(s<48&&dth>(s-30)/22)put(k,DEEPER,120)
+   continue}
+  if(s>-3){put(k,INK);continue}
+  // Cliffs face the bottom of the screen: rock with water just below it shows its wall.
+  if(s>-44&&T.depth(x,y+34)>0){const t=T.depth(x,y+12)>0?0:T.depth(x,y+22)>0?1:2,grain=soft(x/7,y/40)
+   if(T.depth(x,y+38)<=4||T.depth(x,y+36)<=0)put(k,LIP);else put(k,WET[Math.max(0,Math.min(3,t+(grain>.62?1:grain<.3?-1:0)))]);continue}
+  if(s>-9){put(k,T.depth(x,y-12)>0?LIP:WET[2]);continue}
+  // The plateau: cracked slabs of old seabed, with sand drifts, weed and grit.
+  const wx=x+(soft(x/40,y/40)-.5)*30,wy=y+(soft(x/40+9,y/40)-.5)*30,gi=Math.floor(wx/74),gj=Math.floor(wy/62);let a=1e9,b=1e9,id=0,oy=0
+  for(let u=gi-1;u<=gi+1;u++)for(let v=gj-1;v<=gj+1;v++){const px=(u+.15+.7*bits(u,v))*74,py=(v+.15+.7*bits(v,u))*62,q=Math.hypot(wx-px,(wy-py)*1.15);if(q<a){b=a;a=q;id=bits(u+91,v-37);oy=wy-py}else if(q<b)b=q}
+  const sand=soft(x/260+3,y/260),weed=soft(x/150,y/150+7),grit=bits(ax,ay)
+  let col
+  if(sand>.62){const rip=Math.sin((y+soft(x/70,y/70)*60)/11);col=rip>.55?SAND[1]:SAND[0];if(sand<.645&&dth<.5)col=SLABS[0]}
+  else if(b-a<4)col=GAP
+  else{col=SLABS[Math.floor(id*SLABS.length)];if(b-a<8&&oy>0)col=WET[3];else if(b-a<9&&oy<0)col=LIP
+   if(weed>.66&&soft(x/16,y/16)>.45)col=MOSS[soft(x/6,y/6)>.55?1:0]}
+  if(grit>.985)col=LIP;else if(grit<.014)col=WET[1]
+  // The deep interior is a shade darker, so the big plates read as raised ground.
+  if(s<-170&&dth<.5&&sand<=.62)col=[col[0]*.86,col[1]*.86,col[2]*.9]
+  put(k,col)
+ }
+ for(const q of props){const im=images[q.kind],n=im.width,left=Math.round((q.x-x0)/2-n/2),top=Math.round((q.y-y0)/2-n/2)
+  if(left>CHUNK||top>CHUNK||left+n<-4||top+n<-4)continue
+  for(const [ox,oy,shadow] of [[3,4,true],[0,0,false]])for(let j=0;j<n;j++)for(let i=0;i<n;i++){const from=(j*n+i)*4,X=left+i+ox,Y=top+j+oy;if(!im.data[from+3]||X<0||Y<0||X>=CHUNK||Y>=CHUNK)continue;const to=(Y*CHUNK+X)*4;if(!d[to+3])continue
+   if(shadow){d[to]*=.6;d[to+1]*=.55;d[to+2]*=.65}else put(to,[im.data[from],im.data[from+1],im.data[from+2]])}}
+ return img
+}
+// A small chart of the channels around (x,y), for the corner of the screen.
+g.drawChart=(ctx,T,x,y,cx,cy,rad,range)=>{for(let j=-rad;j<rad;j+=2)for(let i=-rad;i<rad;i+=2){if(Math.hypot(i+1,j+1)>rad)continue;const wx=x+(i+1)/rad*range,wy=y+(j+1)/rad*range;ctx.fillStyle=Math.hypot(wx,wy)>WORLD_RADIUS?'#3b1d63':T.depth(wx,wy)>0?'#2b6e48':'#b08a66';ctx.fillRect(cx+i,cy+j,2,2)}}
+const STORM_GLSL="uniform float stormTime;\nfloat hsh(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}\nfloat nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hsh(i),hsh(i+vec2(1.,0.)),f.x),mix(hsh(i+vec2(0.,1.)),hsh(i+vec2(1.,1.)),f.x),f.y);}\nvec2 spin(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(c*p.x-s*p.y,s*p.x+c*p.y);}\nvoid storm(){\n vec2 g=floor(wp.xy*.5),q=g*2.+1.;\n float r=length(q*.01)*100.,R=wp.z,T=stormTime;\n if(r<R-190.)discard;\n float a=atan(q.y,q.x),dth=mod(mod(g.x,2.)*2.+mod(g.y,2.)*3.,4.)/4.;\n float swell=sin(a*90.+T*1.9)*22.+sin(a*151.-T*2.7)*13.+sin(a*47.+T*1.1)*28.;\n float n1=nz(spin(q,T*.021)/130.),n2=nz(spin(q,-T*.034)/57.+19.);\n float e=r-R+swell+(n1-.5)*90.+(n2-.5)*45.;\n if(e<-62.)discard;\n if(e<-34.){if(dth>(e+62.)/28.||n2<.45)discard;gl_FragColor=vec4(.55,.42,.85,.85);return;}\n vec3 col;\n if(e<30.){\n  float churn=nz(spin(q,T*.09)/17.)+(dth-.5)*.25;\n  col=e<-12.?(churn>.5?vec3(.98,.93,1.):vec3(.80,.66,.98)):(churn>.62?vec3(.94,.86,1.):churn>.38?vec3(.66,.47,.91):vec3(.47,.27,.73));\n }else{\n  float far=e-30.;\n  vec2 warp=vec2(nz(spin(q,T*.05)/240.+7.),nz(spin(q,-T*.04)/240.+31.))-.5;\n  float roll=nz((spin(q,T*.028)+warp*260.)/150.),curl=nz((spin(q,-T*.046)-warp*190.)/66.+3.);\n  float wave=sin(far/34.-T*2.2+roll*9.+sin(a*63.+T*.8)*1.6);\n  float v=roll*.55+curl*.45+wave*.17-far/900.+(dth-.5)*.09;\n  col=v>.72?vec3(.71,.42,.93):v>.60?vec3(.52,.27,.77):v>.49?vec3(.37,.17,.60):v>.38?vec3(.25,.11,.45):v>.27?vec3(.16,.07,.31):vec3(.08,.04,.18);\n  if(wave>.93&&curl>.55&&far<420.)col=vec3(.86,.62,1.);\n }\n gl_FragColor=vec4(col,1.);\n}\n"
+class Renderer{constructor(canvas){this.canvas=canvas;const gl=this.gl=canvas.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:false});if(!gl)throw Error('WebGL is required');let vs='attribute vec2 a;attribute vec2 uv;attribute vec4 color;uniform vec2 resolution;uniform vec4 rim;varying vec2 v;varying vec4 c;varying vec3 wp;void main(){gl_Position=vec4(a/resolution*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);v=uv;c=color;wp=vec3((a-rim.xy)/rim.z,rim.w);}';let fs='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 v;varying vec4 c;varying vec3 wp;uniform sampler2D tex;uniform float vs;uniform float plain;\n'+STORM_GLSL+'void main(){if(plain>1.5){storm();return;}if(plain>.5){gl_FragColor=texture2D(tex,v)*c;return;}vec4 px=texture2D(tex,vec2(v.x,v.y*vs))*c;if((v.y>=.75&&v.y<1.&&(v.x<.25||v.x>=.5)||v.y>=1.&&v.y<1.09375&&v.x<.234375)){vec2 q=floor(wp.xy*.5)*2.+1.;float r=length(q*.01)*100.,a=atan(q.y,q.x);float gap=max(max(.23-abs(a-.75),.24-abs(a-1.57)),.23-abs(a-2.39));float wf=clamp((gap+.038)*24.,0.,1.);float wob=floor((sin(a*37.)*5.+sin(a*83.)*3.)*.5)*2.;float lim=wp.z+(1.-wf)*190.+wob;if(r>lim)discard;if(v.x<.25&&wf>.5&&r>lim-68.){float b=(r-(lim-68.))/68.;if(b>.86)px.rgb=vec3(.92,1.,1.);else if(b>.60)px.rgb=mix(px.rgb,vec3(.40,.92,.97),.68);else if(b>.28)px.rgb=mix(px.rgb,vec3(.15,.76,.88),.40);}}gl_FragColor=px;}';function shader(type,s){let x=gl.createShader(type);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x}let prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);this.res=gl.getUniformLocation(prog,'resolution');this.rimLoc=gl.getUniformLocation(prog,'rim');this.vs=gl.getUniformLocation(prog,'vs');this.plain=gl.getUniformLocation(prog,'plain');this.prog=prog;this.stormTime=gl.getUniformLocation(prog,'stormTime');gl.uniform1f(this.vs,1);let tex=this.atlasTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);this.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.buf);this.data=new Float32Array(6*8*20000);gl.bufferData(gl.ARRAY_BUFFER,this.data.byteLength,gl.DYNAMIC_DRAW);for(let [name,n,off] of [['a',2,0],['uv',2,8],['color',4,16]]){let l=gl.getAttribLocation(prog,name);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,32,off)}gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);this.resize()}
 // Pixel mode: 0 = classic, 1 = about 640x360 with one art pixel per 2 world units.
 setPixel(mode){this.pixel=mode;if(mode&&!this.mini)this.loadMini();this.resize()}
 // Doubles the texture height: the classic atlas stays on top and pixel-mode sprites fill the lower half.
@@ -596,11 +731,87 @@ quad(name,x,y,w,h,angle=0,r=1,g=1,b=1,a=1){
  this.n=n
 }
 end(){let gl=this.gl;gl.bufferSubData(gl.ARRAY_BUFFER,0,this.data.subarray(0,this.n));gl.drawArrays(gl.TRIANGLES,0,this.n/8)}
+// Level 2's water: still depths, two layers of drifting scum, streaks sucked down the spiral toward the drain, and rain rings.
+drowned(T,ox,oy,sc,w,h,t){
+ const gl=this.gl
+ if(!this.water){const tex=this.water=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,paintWater());for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
+ this.flush();gl.bindTexture(gl.TEXTURE_2D,this.water)
+ const size=512*sc,d=this.data
+ const layer=(u,dx,dy,a)=>{dx=Math.round(dx/2)*2*sc;dy=Math.round(dy/2)*2*sc;for(let X=((ox+dx)%size+size)%size-size;X<w;X+=size)for(let Y=((oy+dy)%size+size)%size-size;Y<h;Y+=size){if(this.n>=d.length-48)return;for(let i=0;i<6;i++){const right=i===1||i===2||i===4,down=i===2||i>=4;let n=this.n;d[n++]=X+(right?size:0);d[n++]=Y+(down?size:0);d[n++]=u+(right?.5:0);d[n++]=down?1:0;d[n++]=1;d[n++]=1;d[n++]=1;d[n++]=a;this.n=n}}}
+ layer(0,0,0,1);layer(.5,t*14,t*5+Math.sin(t*.7)*12,.6);layer(.5,-t*9+256,t*11+Math.sin(t*.9+2)*12+128,.35)
+ gl.uniform1f(this.plain,1);this.flush();gl.uniform1f(this.plain,0);gl.bindTexture(gl.TEXTURE_2D,this.atlasTex)
+ const dot=(x,y,c,a)=>this.quad('white',Math.round(x/2)*2*sc+ox,Math.round(y/2)*2*sc+oy,4*sc,4*sc,0,c[0],c[1],c[2],a)
+ const GW=132,GH=108
+ for(let i=Math.floor(-ox/sc/GW)-1;i<(w-ox)/sc/GW+1;i++)for(let j=Math.floor(-oy/sc/GH)-1;j<(h-oy)/sc/GH+1;j++){
+  const q=bits(i,j),q2=bits(j+31,i-17),life=(t*(.32+q*.2)+q2*7)%1
+  let x=(i+bits(i+5,j))*GW,y=(j+bits(i,j+9))*GH
+  if(Math.hypot(x,y)>WORLD_RADIUS-90||T.depth(x,y)<40)continue
+  if(q<.6){
+   // A current streak: slides along the spiral arm, curving as it goes, and fades in and out.
+   const fade=Math.sin(life*Math.PI),len=9+Math.floor(q2*9)
+   const r=Math.hypot(x,y)||1,a0=Math.atan2(y,x),flow=(life-.5)*90
+   for(let k=0;k<len;k++){const back=flow-k*4,rr=Math.max(20,r-back*.5),a=a0-back*.85/r+Math.sin(k*.55+t*3+q*20)*3/r;dot(Math.cos(a)*rr,Math.sin(a)*rr,k<3?[.76,1,.66]:[.34,.72,.46],fade*(k<3?.85:.6)*(1-k/len*.6))}
+  }else if(life<.55){
+   // A raindrop: a flat ring that opens and thins out.
+   const u=life/.55,rad=3+u*(14+q2*12),n=Math.max(8,Math.round(rad))
+   for(let k=0;k<n;k++){if(u>.6&&(k&1))continue;const a=k/n*TAU;dot(x+Math.cos(a)*rad,y+Math.sin(a)*rad*.55,[.72,.96,.74],(1-u)*.8)}
+   if(u<.2)dot(x,y-4,[1,1,.9],.9)
+  }
+ }
+}
+// Level 2's hazards and creatures, from their own sheet. Body coils go down first, then small foes, then the Undertow's head.
+deepLayer(s,ox,oy,sc,w,h,t){
+ const gl=this.gl,pixel=this.px,d=this.data
+ if(!this.deepTex){const tex=this.deepTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,2048,2048,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v)
+  this.deepPick=this.mini.deep((img,x,y)=>{gl.bindTexture(gl.TEXTURE_2D,tex);gl.texSubImage2D(gl.TEXTURE_2D,0,x,y,gl.RGBA,gl.UNSIGNED_BYTE,img)})}
+ this.flush();gl.bindTexture(gl.TEXTURE_2D,this.deepTex);gl.uniform1f(this.plain,1)
+ const put=(name,x,y,frame=0,state=0,angle=0,c=[1,1,1],a=1,lift=0)=>{
+  let X=x*sc+ox,Y=(y-lift)*sc+oy;if(X<-200*sc||X>w+200*sc||Y<-200*sc||Y>h+200*sc||this.n>=d.length-48)return
+  const q=this.deepPick(name,frame,state,angle);if(!q)return
+  const z=q.n*2*sc;X=Math.round(X/(2*sc))*2*sc;Y=Math.round(Y/(2*sc))*2*sc
+  for(let i=0;i<6;i++){const right=i===1||i===2||i===4,down=i===2||i>=4;let n=this.n;d[n++]=X+(right?z/2:-z/2);d[n++]=Y+(down?z/2:-z/2);d[n++]=q.uv[right?2:0];d[n++]=q.uv[down?3:1];d[n++]=c[0];d[n++]=c[1];d[n++]=c[2];d[n++]=a;this.n=n}}
+ for(const o of s.hazards||[]){const f=Math.floor(t*3+o.id)&1
+  if(o.kind==='sting')put('sting',o.x,o.y,f,0,0,[1,1,1],Math.min(1,o.t/o.max*3)*.8)
+  else if(o.kind==='pearl')put('orb',o.x,o.y)
+  else if(o.kind==='rib')put('rib',o.x,o.y,0,0,o.id*2.4,[1,1,1],o.t/o.max<.2&&f?.4:1)
+  else{const u=Math.max(0,Math.min(1,o.t/o.max)),n=Math.round(o.r/4),spin=t*1.5
+   for(let i=0;i<n;i++){const a=i/n*TAU+spin;put('orb',o.x+Math.cos(a)*o.r,o.y+Math.sin(a)*o.r,0,0,0,[.62,.3,.85],.9)}
+   put('inkbomb',o.x,o.y,f,0,0,[1,1,1],1,u*u*150)}}
+ const order=e=>e.type==='coil'?0:e.type==='undertow'?2:1
+ for(const e of s.enemies.filter(e=>e.deep&&!e.dead&&e.state!==4&&!e.under).sort((a,b)=>order(a)-order(b)||b.id-a.id)){
+  const beat=e.type==='pearl'?0:Math.floor(t*(e.state===2?12:6)+e.id)&1,shake=e.state===1?Math.sin(t*40+e.id)*2:0
+  const c=e.hit>0?[1,.45,.45]:iced(e)?[.55,.85,1]:e.state===3?[.7,.7,.85]:[1,1,1]
+  put(e.type,e.x+shake,e.y,beat,e.state||0,e.angle,c,e.type==='glass'?.88:1)
+  if(e.state===3)for(let i=0;i<3;i++){const a=t*5+i*TAU/3;put('orb',e.x+Math.cos(a)*14,e.y-e.r+Math.sin(a)*5,0,0,0,[1,.9,.4])}}
+ this.flush();gl.uniform1f(this.plain,0);gl.bindTexture(gl.TEXTURE_2D,this.atlasTex)
+}
+// Draws the seabed chunks in view, painting any that are new. Sixty-four of them fit one 2048 texture; the least recently seen is replaced.
+seabed(T,ox,oy,sc,w,h){
+ const gl=this.gl
+ if(!this.ground){const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,2048,2048,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);this.ground={tex}}
+ const G=this.ground
+ if(G.terrain!==T){const set=bakeMini(()=>{});Object.assign(G,{terrain:T,slots:new Map(),stamp:0,props:strew(T),images:set.props.map(([n,art])=>set.prop(n,art))})}
+ G.stamp++;this.flush();gl.bindTexture(gl.TEXTURE_2D,G.tex)
+ const load=(cx,cy)=>{const key=cx+','+cy;let q=G.slots.get(key)
+  if(!q){let i=G.slots.size;if(i>=64){let old,at=1e18;for(const [k,v] of G.slots)if(v.seen<at){at=v.seen;old=k}i=G.slots.get(old).i;G.slots.delete(old)}
+   G.slots.set(key,q={i,seen:0});gl.texSubImage2D(gl.TEXTURE_2D,0,(i%8)*CHUNK,(i>>3)*CHUNK,gl.RGBA,gl.UNSIGNED_BYTE,paintChunk(T,cx,cy,G.props,G.images))}
+  q.seen=G.stamp;return q}
+ const ax=Math.floor(-ox/sc/WSPAN),bx=Math.floor((w-ox)/sc/WSPAN),ay=Math.floor(-oy/sc/WSPAN),by=Math.floor((h-oy)/sc/WSPAN),size=WSPAN*sc,d=this.data
+ for(let cx=ax;cx<=bx;cx++)for(let cy=ay;cy<=by;cy++){const q=load(cx,cy),u=(q.i%8)/8,v=(q.i>>3)/8,X=cx*size+ox,Y=cy*size+oy
+  if(this.n>=d.length-48)break
+  for(let i=0;i<6;i++){const right=i===1||i===2||i===4,down=i===2||i>=4;let n=this.n;d[n++]=X+(right?size:0);d[n++]=Y+(down?size:0);d[n++]=u+(right?.125:0);d[n++]=v+(down?.125:0);d[n++]=1;d[n++]=1;d[n++]=1;d[n++]=1;this.n=n}}
+ gl.uniform1f(this.plain,1);this.flush();gl.uniform1f(this.plain,0)
+ // One chunk a frame is painted ahead of the view, so sailing on does not stutter.
+ ahead:for(let cx=ax-1;cx<=bx+1;cx++)for(let cy=ay-1;cy<=by+1;cy++)if(!G.slots.has(cx+','+cy)){load(cx,cy);break ahead}
+ gl.bindTexture(gl.TEXTURE_2D,this.atlasTex)
+}
+flush(){if(this.n)this.end();this.n=0}
+stormWall(w,h,t){const gl=this.gl,d=this.data;this.flush();for(let i=0;i<6;i++){const right=i===1||i===2||i===4,down=i===2||i>=4;let n=this.n;d[n++]=right?w:0;d[n++]=down?h:0;d[n++]=0;d[n++]=0;d[n++]=1;d[n++]=1;d[n++]=1;d[n++]=1;this.n=n}gl.uniform1f(this.plain,2);gl.uniform1f(this.stormTime,t%600);this.flush();gl.uniform1f(this.plain,0)}
 draw(s,time){
  this.begin()
  if(!this.ships)this.ships=new WeakMap()
  if(!this.wins)this.wins=new WeakMap()
- let p=s.p,sc=this.scale,w=this.cw,h=this.ch,m=s.weather,t=s.t||time,k=Math.floor(t*10)%8
+ let p=s.p,sc=this.scale,w=this.cw,h=this.ch,T=s.terrain,m=T?Math.max(.3,s.weather):s.weather,t=s.t||time,k=Math.floor(t*10)%8
  let win=this.wins.get(s);if(!win)this.wins.set(s,win={kx:p.x,ky:p.y-120,at:0})
  for(let e of s.enemies)if(e.type==='kraken'){win.kx=e.x;win.ky=e.y}
  if(s.krakenPos){win.kx=s.krakenPos[0];win.ky=s.krakenPos[1]}
@@ -632,22 +843,25 @@ draw(s,time){
  let X=x*sc+ox,Y=y*sc+oy,rad=Math.max(u,v)*sc
  if(X<-rad||X>w+rad||Y<-rad||Y>h+rad)return
  this.part(name,v0,v1,X,Y,u*sc,v*sc,ang,r,g,b,a)}
+ // A big ring made of small sprites, so it can grow without stretching one picture.
+ const halo=(name,x,y,rad,size,r,g,b,a,turn=0)=>{if(rad<=0)return;const n=Math.max(8,Math.round(rad*TAU/26));for(let i=0;i<n;i++){const z=turn+i*TAU/n;Q(name,x+cos(z)*rad,y+sin(z)*rad,size,size,z+Math.PI/2,r,g,b,a)}}
  // Crisp 1:1 parallax starry cosmos beneath the world edge whenever the rim is near the screen.
- if(Math.hypot(camX,camY)>WORLD_RADIUS-Math.hypot(w,h)/sc-280){
+ if(!T&&Math.hypot(camX,camY)>WORLD_RADIUS-Math.hypot(w,h)/sc-280){
   const px=ox*.35+w*.325,py=oy*.35+h*.325,ts=1024*sc
   for(let sx=Math.floor(-px/ts)*ts;sx<w-px+ts;sx+=ts)
   for(let sy=Math.floor(-py/ts)*ts;sy<h-py+ts;sy+=ts)this.quad('cosmos',sx+px+ts*.5,sy+py+ts*.5,ts+.5,ts+.5,0)
  }
- for(let x=Math.floor(-ox/sc/1024)*1024;x<(w-ox)/sc;x+=1024)
+ if(T)this.drowned(T,ox,oy,sc,w,h,t)
+ else for(let x=Math.floor(-ox/sc/1024)*1024;x<(w-ox)/sc;x+=1024)
  for(let y=Math.floor(-oy/sc/1024)*1024;y<(h-oy)/sc;y+=1024)if(Math.hypot(x+512,y+512)<WORLD_RADIUS+1024)Q('sea',x+512,y+512,1024.5,1024.5,0,1-m*.33,1-m*.43,1-m*.24)
- for(let x=Math.floor(-ox/sc/106)-1;x<(w-ox)/sc/106+1;x++)
+ if(!T)for(let x=Math.floor(-ox/sc/106)-1;x<(w-ox)/sc/106+1;x++)
  for(let y=Math.floor(-oy/sc/76)-1;y<(h-oy)/sc/76+1;y++){
  let z=field[((x&255)<<8)+(y&255)],px=x*106+z*100+sin(t+z*58)*6,py=y*76+cos(z*76)*33+sin(t*1.3+z*34)*5,alpha=.5+.5*sin(t*1.8+z*67)
  if(Math.hypot(px,py)>WORLD_RADIUS-40)continue
  Q('ripple'+((k+Math.floor(z*8))%8),px,py,32+z*62,14+z*17,.08*sin(z*63),.78,1,1,(.08+alpha*.32)*(1-m*.44))
  if(z>.74&&alpha>.6)Q('shine',px,py,12,12,0,1,1,1,(alpha-.6)*1.9)}
  // Vertical pixel-locked waterfalls (+Y gravity, 4-unit/2-texel single-pixel steps, zero rotation or stretching) along the three southern flat-earth gaps.
- if((h-oy)/sc>2400){
+ if(!T&&(h-oy)/sc>2400){
   const x0=Math.floor((-ox/sc-16)/4)*4,x1=Math.ceil(((w-ox)/sc+16)/4)*4,wfFrame='fall'+(Math.floor(t*9)%4)
   for(let wx=x0;wx<=x1;wx+=4){
    let cx=wx+2;if(Math.abs(cx)>=WORLD_RADIUS-20)continue
@@ -663,17 +877,29 @@ draw(s,time){
    this.slice(wfFrame,slot/64,(slot+1)/64,X,Y,4.15*sc,256*sc,1-m*.28,1-m*.26,1-m*.12)
   }
  }
+ if(T){
+  this.seabed(T,ox,oy,sc,w,h)
+  // The storm wall, surf breaking against it, and lightning inside it.
+  if(Math.hypot(camX,camY)>WORLD_RADIUS-Math.hypot(w,h)/sc-200){const at=Math.atan2(camY,camX)
+   this.stormWall(w,h,t)
+   for(let i=-30;i<=30;i++){const n=Math.round(at*WORLD_RADIUS/90)+i,a=n*90/WORLD_RADIUS,beat=(t*1.3+field[n&65535]*5)%1,rr=WORLD_RADIUS-20-beat*34;Q('spray'+Math.min(7,Math.floor(beat*8)),cos(a)*rr,sin(a)*rr,90,90,a,1,1,1,1-beat)}
+   const cycle=Math.floor(t*1.7),flash=(t*1.7)%1
+   if(flash<.3){const a=at+(field[cycle&65535]-.5)*.3,far=WORLD_RADIUS+60,end=far+160+field[(cycle*7)&65535]*140;if(this.px)this.bolt(cos(a)*far*sc+ox,sin(a)*far*sc+oy,cos(a+.02)*end*sc+ox,sin(a+.02)*end*sc+oy,cycle,1-flash*3);Q('shine',cos(a)*far,sin(a)*far,140,140,0,.7,.7,1,.8-flash*2)}}
+ }
  for(let o of s.obstacles){let r=o.r;Q('lagoon',o.x,o.y,r*4.4,r*4.4,0,1,1,1,1-m*.58)}
  for(let o of s.obstacles){let r=o.r,d=r*2.42,surf=r*(2.49+.105*sin(t*2+o.x));if(this.px)Q('shore'+o.style,o.x,o.y,d+14,d+14,0,.77,1,1,.28+.22*sin(t*2+o.x));else Q('shore'+o.style,o.x,o.y,surf,surf,0,.77,1,1,.44);Q('shore'+o.style,o.x,o.y,d,d,0,1-m*.3,1-m*.28,1-m*.1)}
  for(let o of s.obstacles){let d=o.r*2.42;Q('beach'+o.style,o.x,o.y,d,d,0,1-m*.3,1-m*.28,1-m*.1)}
  for(let o of s.obstacles){let d=o.r*2.42;Q('canopy'+o.style,o.x,o.y,d,d,0,1-m*.3,1-m*.28,1-m*.1)}
  for(let l of s.loot){let f=sin(time*5+l.phase),sz=l.heal?30:l.value>4?19:14;Q(l.heal?'crate':'coin',l.x,l.y+f*1.5,sz*(l.heal?1:.77+.23*f),sz);if(f>.95)Q('shine',l.x+3,l.y-2,9,9)}
  for(let b of s.mines){Q('barrel',b.x,b.y,31,31,.1*sin(t*4));Q('shine',b.x,b.y-9,12,12,0,1,.55,.1,.75)}
- for(let e of s.enemies){
+ if(T)this.deepLayer(s,ox,oy,sc,w,h,t)
+ for(let e of s.enemies){if(e.deep)continue;
  let ex=e.x,ey=e.y, ship=e.type==='skiff'||e.type==='ghost'||e.type==='flagship',boss=e.type==='kraken',size=e.r*(ship?2.6:2.35),a=boss?0:e.angle+Math.PI/2,f=Math.floor(t*(ship?6:12)+e.phase*3),ea=1
+ if(iced(e)){Q(e.type+(ship?'_0':'0'),ex,ey,size,size,a,.62,1.25,1.7);const d=Math.min(44,size+8);Q('bubble',ex,ey,d,d,0,1,1,1,.9);if((e.id+Math.floor(t*6))%9===0)Q('shine',ex-size*.2,ey-size*.2,14,14);continue}
  if(winEl>1.25){let bu=Math.min(1,(winEl-1.25)/1.05);if(bu>=1)continue;let dx=ex-win.kx,dy=ey-win.ky,d=Math.hypot(dx,dy)||1;ex+=dx/d*bu*420;ey+=dy/d*bu*420;a+=bu*11;size*=1-bu*.45;ea=1-bu}
  if(e.type==='flagship')Q('surge',ex,ey,490,490,-t*1.2,.55,1,.9,(.22+.05*sin(t*3))*ea)
  if(ship||e.type==='shark'||e.type==='manta'||(e.type==='hermit'&&e.charge>0))Q('foam'+(f%8),ex-cos(e.angle)*e.r,ey-sin(e.angle)*e.r,size,size,a,1,1,1,(e.charge>0?.85:.46)*ea)
+ if(e.scared>0){Q(e.type+(ship?'_'+(f%4):f%8),ex+2*Math.round(sin(t*30+e.id)),ey,size,size,a,.55,1.35,1.4,.85);continue}
  if(e.type==='fish'){
   // Stagger dives, and keep nearby threats at the surface.
   const depth=(.5+.5*sin(t*(3.4+.35*cos(e.phase))+e.phase))*Math.min(1,Math.max(0,(s.players.reduce((d,q)=>q.dead?d:Math.min(d,Math.hypot(ex-q.x,ey-q.y)),1e9)-55)/80))
@@ -689,12 +915,24 @@ draw(s,time){
  case 'wave':case 'slam':{let d=2.22*r*(1-f*f);Q('surge',x,y,d,d,t,1,1,1,Math.sqrt(f));Q('surge',x,y,d*.8,d*.8,-t,.32,.92,1,f);break}
  case 'warning':Q('warning',x,y,175,175,0,1,1,1,.8+.2*cos(t*22));break
  case 'explosion':{let d=2.2*r*(1-f*f*f);Q('fuse',x,y,d,d,u,1,1,1,Math.sqrt(f));Q('spray'+Math.min(7,Math.floor(u*8)),x,y,d*1.4,d*1.4,0,1,.64,.2);break}
+ case 'keg':Q('barrel',x,y,31,31);Q('shine',x,y-9,f<.35?24:14,f<.35?24:14,0,1,.55,.1,k&1?1:.5);break
+ case 'freeze':for(let j=0;j<3;j++)halo('shine',x,y,(u-j*.09)*700,18-j*4,.6,.95,1,f);break
+ case 'dread':for(let j=0;j<4;j++){const q=u*1.5-j*.17;if(q<1)halo('shine',x,y,q*640,j&1?36:20,j&1?.75:.3,1,j&1?1:.85,(1-q)*.9)}break
+ case 'shatter':for(let i=0;i<9;i++){const a=i*TAU/9+x,z=10+(r-10)*(1-f*f);Q('shine',x+cos(a)*z,y+sin(a)*z,20*f+6,20*f+6,0,.65,.95,1,Math.sqrt(f))}break
+ case 'gild':for(let i=0;i<6;i++){const a=i*TAU/6+x,z=6+(r+10)*(1-f*f);Q('shine',x+cos(a)*z,y+sin(a)*z,20*f+6,20*f+6,0,1,.85,.3,Math.sqrt(f))}break
+ case 'geyser':{const k=Math.min(7,Math.floor(u*8)),d=2.2*r*(1-f*f);Q('surge',x,y,d,d,t,1,1,1,Math.sqrt(f));halo('spray'+k,x,y,r*(.3+.6*(1-f*f)),110,1,1,1,Math.sqrt(f)*.9);if(u<.7)Q('spray'+Math.min(7,Math.floor(u*11)),x,y,220,220,0,1,1,1,1);break}
+ case 'fling':{const q=s.players[e.player];if(!q||q.dead)break;const z=flingRadius(u);halo('dash',q.x,q.y,z,10,.6,.75,.85,.9,u*5);for(let i=0;i<8;i++){const a=u*5+i*TAU/8;Q('spray'+Math.floor(u*32+i)%8,q.x+cos(a-.16)*z,q.y+sin(a-.16)*z,80,80,0,1,1,1,.8);for(let j=1;j<4;j++)Q('shine',q.x+cos(a-j*.13)*(z-j*3),q.y+sin(a-j*.13)*(z-j*3),26-j*5,26-j*5,0,.75,.95,1,1-j*.2);Q('anchor',q.x+cos(a)*z,q.y+sin(a)*z,35,35,a+Math.PI/2,1,.86,1)}break}
+ case 'lure':{const beat=.5+.5*sin(e.life*(e.life<1.2?26:8)),z=e.life<1.2?48:36;Q('whirlpool',x,y,168,168,-t*2,.6,1,1,.55);Q('surge',x,y,96+48*beat,96+48*beat,t,.5,1,.95,.6);Q('bubble',x,y,40,40);Q('shine',x,y,z+12*beat,z+12*beat,0,.6,1,.95);for(let i=0;i<3;i++){const a=t*3+i*TAU/3;Q('shine',x+cos(a)*34,y+sin(a)*34,12,12,0,.8,.6,1)}break}
  case 'flash':Q('shine',x,y,55*f,55*f,t,1,.8,.4);break
+ case 'dash':break
  default:Q('spray'+Math.min(7,Math.floor(u*8)),x,y,r*3+15,r*3+15,x,1,1,1,f)
  }}
- for(let b of s.shots){let a=Math.atan2(b.vy,b.vx),har=b.kind==='harpoon',l=har?47:38
- Q('trail',b.x-cos(a)*l*.38,b.y-sin(a)*l*.38,l,har?14:24,a,1,har?1:.88,har?1:.48)
- if(har)Q('harpoon',b.x,b.y,28,19,a)}
+ for(let b of s.shots){let a=Math.atan2(b.vy,b.vx),har=b.kind==='harpoon'
+ if(!har){Q('trail',b.x-cos(a)*14,b.y-sin(a)*14,38,24,a,1,.88,.48);continue}
+ // A swaying rope trails behind the spear, but never past the ship that threw it.
+ let rope=150;for(const q of s.players)rope=Math.min(rope,Math.hypot(q.x-b.x,q.y-b.y)-14)
+ for(let j=34;j<rope;j+=11){const w=sin(j*.09-time*14)*(j-34)*.07;Q('dash',b.x-cos(a)*j-sin(a)*w,b.y-sin(a)*j+cos(a)*w,10,10,a,.95,.78,.5)}
+ Q('harpoon',b.x,b.y,64,30,a)}
  const many=s.players.length>1
  if(winEl>=1.25)this.krakenSurface(win.kx,win.ky,winEl-1.25,Q,time)
  for(const q of s.players)if(q!==p&&!q.gone)this.ship(q,s,Q,P,k,m,many,time,winEl)
@@ -867,11 +1105,13 @@ ship(p,s,Q,P,k,m,many,time,winEl){
   return
  }
  let hop=0,wiggle=0
+ const skip=s.effects.find(e=>e.kind==='dash'&&e.player===p.i)
+ if(skip){const u=1-skip.life/skip.max,h=Math.abs(sin(u*Math.PI*3));hop=h*20;for(let i=1;i<6;i++)Q('shine',p.x-cos(p.angle)*i*17,p.y-sin(p.angle)*i*17-hop,24-i*3,24-i*3,0,1,.8,.4,1-i*.16);Q('smoke',p.x,p.y+8,34,20,0,.1,.2,.3,.45);if(h<.4)Q('spray'+Math.floor(h*10),p.x-cos(p.angle)*12,p.y+6-sin(p.angle)*12,80,80,0,1,1,1,.95)}
  if(winEl>.3){let hp=(winEl-.3)*6.2+p.i;hop=Math.abs(sin(hp))*13;wiggle=sin(hp)*.14;if(hop<3.2)Q('ripple'+(k%8),p.x,p.y+8,54+p.stage*10,26+p.stage*5,0,1,1,1,.55)}
  if(many){const c=crewTint[p.i%crewTint.length];Q('mark',p.x,p.y,70+p.stage*15,70+p.stage*15,0,...c,.5)}
  if(p.safe>0)Q('surge',p.x,p.y,96+p.stage*12,96+p.stage*12,t*2,1,1,1,.6+.3*sin(t*14))
- let n=p.passives.anchors||0
- if(n)for(let i=0;i<Math.min(n+1,5);i++){let a=s.t*2.2+i*TAU/Math.min(n+1,5),r=55+n*7
+ const ring=anchorRing(p),r=ring.r
+ if(!s.effects.some(e=>e.kind==='fling'&&e.player===p.i))for(let i=0;i<ring.n;i++){let a=s.t*ring.spin+i*TAU/ring.n
  for(let j=1;j<5;j++)Q('shine',p.x+cos(a-j*.07)*r,p.y+sin(a-j*.07)*r,18-j*2,18-j*2,a,.9,.5,1,1-j*.19)
  Q('anchor',p.x+cos(a)*r,p.y+sin(a)*r,35,35,a+Math.PI/2,1,.86,1)}
  let sz=46+p.stage*15,a=p.angle

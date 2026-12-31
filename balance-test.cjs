@@ -22,6 +22,6 @@ const {summarize,interval,Pool}=require('./balance-lab.cjs');
  for(let i=0;i<STRATEGIES.length;i++)assert.equal(sample.filter(c=>c.strategy===STRATEGIES[i]).length,Math.round(STRATEGY_WEIGHTS[i]*100));
  const r=simulate(cfg,{spawn:.75});assert.deepEqual(r,simulate(cfg,{spawn:.75}));assert(r.seconds>0&&r.seconds<=1200.1);assert.equal(r.won,r.bossKilled);assert.equal(r.level,r.choices+1);
  const pool=new Pool(2);try{assert.deepEqual(await pool.run(cfg,{spawn:.75}),r)}finally{await pool.close()}
- const summary=summarize([r,{...r,won:false,seconds:90,minHp:0,death:{type:'fish',attack:'contact'},checkpoints:r.checkpoints.slice(0,1)}]);assert.equal(summary.n,2);assert.equal(summary.minutes[0].alive,2);assert.equal(summary.earlyDeaths,.5);assert(interval(70,100)[0]<.7&&interval(70,100)[1]>.7);
+ const summary=summarize([{...r,seconds:300},{...r,won:false,seconds:90,minHp:0,death:{type:'fish',attack:'contact'},checkpoints:r.checkpoints.slice(0,1)}]);assert.equal(summary.n,2);assert.equal(summary.minutes[0].alive,2);assert.equal(summary.earlyDeaths,.5);assert(interval(70,100)[0]<.7&&interval(70,100)[1]>.7);
  console.log('Balance tests passed: headless equivalence, tuning controls, population mix, determinism, worker equivalence, aggregation.');
 })().catch(e=>{console.error(e);process.exitCode=1});

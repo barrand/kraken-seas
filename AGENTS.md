@@ -6,6 +6,8 @@ Kraken Seas is a browser game in plain JavaScript, HTML and WebGL 1. It has no d
 - `sim.js`: game rules. Fixed-step 60 Hz, seeded and deterministic, no DOM or WebGL. Do not use `Math.random` or the clock here.
 - `render.js`: drawing only. It never decides game outcomes.
 - `game.js`: input, menus, sound.
+- `supers.html`: a self-playing demo of each captain's super, using the real `sim.js` and `render.js`.
+- `portraits.js`: captain portrait pixels, shared by the captain screen and the tome.
 - `net.js`: binary format shared by server, Web Worker and browser; change all sides together.
 - `room.js`: authoritative co-op room shared by the browser Host Web Worker (`rtc.js`) and Node (`room.cjs`). Keep `sim.js`, `net.js` and `room.js` DOM-free with their `__init*` exports intact so `rtc.js` can bundle them into an inline `Blob` Worker.
 - `rtc.js`: browser-hosted online co-op (up to 20 players) over WebRTC DataChannels + Host Web Worker.
@@ -28,7 +30,7 @@ One screen, card or icon uses one pixel size, and every art pixel covers a whole
 | --- | --- | --- |
 | Gameplay (pixel mode, the default) | about 640×360; 1 art pixel = 2 world units | `resizePixel()` in `render.js` |
 | Tome cards | same sprites and scale as gameplay; small creatures zoom the whole card | `fitCard()` in `tome.html` |
-| Captain portraits | sprite about 95×97, like Shella (the reference); up to 126 rows tall, where the card may crop the bottom. All five share one pixel size, picked to fit 97 rows | `PORTRAITS`, `fitCard()` in `tome.html` |
+| Captain portraits | sprite about 95×97, like Shella (the reference); up to 126 rows tall, where the card may crop the bottom. All five share one pixel size, picked to fit 97 rows | `PORTRAITS` in `portraits.js`, `fitCard()` in `tome.html`, `fitCaptains()` in `game.js` |
 | Menu and weapon icons | 20×20; the title Kraken is 40×40 | `icon()` in `render.js`, `artSizes()` in `game.js` |
 
 - **Never stretch or rotate a finished sprite.** Draw it at its final size in `bakeMini()`: `add()` bakes every facing of ships and creatures, `family()` bakes a set of fixed sizes for effects and islands, and the nearest one is used. Only deliberate swelling, sinking and oversized victory effects may scale.

@@ -3,7 +3,10 @@
 Original naval survival roguelite for one player, or two to three on the same Wi-Fi. The Kraken rises after nine minutes, and sinking it wins the run. The game's runtime is dependency-free JavaScript, HTML and WebGL 1. No installation or internet is required for the bundled Kraken Seas.html. Open that file in a current desktop browser with hardware acceleration enabled.
 
 ## Controls
-WASD or arrows: steer; all weapons automatically target and fire. Space: Tidal Surge (unlocks ready at level 2; 60-second cooldown after each use); Escape: pause. F2 toggles developer tools. Level-up choices pause the timer; click or press 1/2/3. Fullscreen button enters browser fullscreen where supported. Once the Kraken rises, a purple marker shows its remaining hull, and an arrow points to it when it is off screen. There is no time limit: the sea keeps getting rougher until the Kraken or your ship goes down.
+WASD or arrows: steer; all weapons automatically target and fire. Space: your captain's super (unlocks ready at level 2, then recharges in 18 to 60 seconds; watch them all at `/supers`); Escape: pause. F2 toggles developer tools. Level-up choices pause the timer; click or press 1/2/3. Fullscreen button enters browser fullscreen where supported. Once the Kraken rises, a purple marker shows its remaining hull, and an arrow points to it when it is off screen. There is no time limit: the sea keeps getting rougher until the Kraken or your ship goes down.
+
+## Levels
+Pick a level on the captain screen (the host picks in co-op). **Level 1, Open Waters** is the island sea. **Level 2, The Drained Deep** is a drained seabed: ships and foes keep to the channels between dry rock plates, inside a purple storm wall. It has its own eight foes, two mini-bosses (Marrowback at 5:00, Mother Pearl at 7:45) and a final boss, The Undertow, at 9:00. Sinking it wins; see LEVEL2_ENEMIES.md. `?level=2&play` jumps straight in.
 
 ## Playing with friends (2-3 players, same Wi-Fi)
 1. On one computer, with Node 18+ installed, run `npm start` in this folder. It prints the address friends should open, for example `http://192.168.0.20:8080`.
@@ -14,13 +17,13 @@ If friends cannot connect: check they are on the same network (guest networks of
 
 What is different from solo:
 - **The sea never stops.** Upgrade cards appear at the bottom while you sail; pick with 1/2/3 or a click. Escape opens a menu but does not pause.
-- **Rescue.** A sunk ship leaves a wreck. A crewmate who stays inside its ring for 4 seconds brings it back at half hull, with 2.5 seconds of protection. Two rescuers take half the time; progress slowly drains if the ring is empty. The run is lost only when every ship is down at once.
+- **Rescue.** A sunk ship leaves a wreck. A crewmate who stays inside its ring for 4 seconds (about 3 for Barnaby) brings it back at half hull, with 2.5 seconds of protection. Two rescuers take half the time; progress slowly drains if the ring is empty. The run is lost only when every ship is down at once.
 - **Shared gold.** Whoever picks up a coin, its value is split equally across the crew, so nobody falls behind.
 - **Finding each other.** An arrow at the screen edge points to each off-screen crewmate with the distance. For a sunk crewmate it turns large and red. The ring fills with gold as the rescue progresses and a countdown shows the seconds left.
 - **Dropped connections.** The game reconnects by itself. After 8 seconds away your ship leaves the sea; if you return later you come back as a wreck to be rescued.
 
 ## Weapon progression
-Select Flintlock or Harpoon before the run. Each has five ranks. Flintlock adds damage, additional shots, and reload speed; Harpoon adds damage, piercing, reload speed and a second projectile. Four additional passive weapons (Broadside, Powder Kegs, Cursed Anchors, Storm Mast) also have five ranks. Rank upgrades compete with ship-attribute choices at each level. Ship evolution remains at levels 5, 10 and 15.
+Choose a captain before the run. Each captain brings one starting weapon: the Castaway has the Flintlock, Barnaby the Harpoon, Finn & Bones the Broadside, Shella the Cursed Anchors and Volta the Storm Mast. Perks are in `CAPTAINS` in sim.js. Each weapon has five ranks. Flintlock adds damage, additional shots, and reload speed; Harpoon adds damage, piercing, reload speed and a second projectile. Four additional passive weapons (Broadside, Powder Kegs, Cursed Anchors, Storm Mast) also have five ranks. Rank upgrades compete with ship-attribute choices at each level. Ship evolution remains at levels 5, 10 and 15.
 
 ## Developing
 Requires Node 18+ for local server/test/build; no npm dependencies.

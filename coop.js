@@ -57,11 +57,11 @@ class Coop{
   case'fx':this.queue.push(m);break;
   case'notice':this.ui.notify(m.text.toUpperCase());break;
   case'end':this.over=m;this.clearHud();this.ui.end(m);break}}
- begin(m){this.lobby=null;this.over=null;this.crew=m.crew;this.seat=m.seat;const v=this.view=new Sim(m.seed,m.crew[0].primary,{players:m.crew.map(c=>c.primary),headless:true});v.obstacles=m.obstacles;v.indexObstacles?.();v.p=v.players[m.seat];
+ begin(m){this.lobby=null;this.over=null;this.crew=m.crew;this.seat=m.seat;const v=this.view=new Sim(m.seed,m.crew[0].primary,{players:m.crew.map(c=>c.primary),headless:true,level:m.level});v.obstacles=m.obstacles;v.indexObstacles?.();v.p=v.players[m.seat];
   this.me={...v.p};this.snaps=[];this.queue=[];this.sent=[];this.seq=0;this.acc=0;this.clock=null;this.ox=this.oy=0;this.cardKey='';this.rosterOpen=m.crew.length<=4;this.buildHud();this.ui.started(v)}
  hud(m){const v=this.view;if(!v)return;const {type,kills,boss,pending,...mine}=m;Object.assign(v.p,mine);v.p.pending=pending;v.kills=kills;v.bossSpawn=boss;this.me.speed=m.speed;this.cards(pending)}
  snapshot(w){const v=this.view;if(!v||this.over)return;const now=performance.now()/1000,off=w.t-now;if(this.clock===null||Math.abs(off-this.clock)>.5)this.clock=off;else this.clock+=(off-this.clock)*(off>this.clock?.05:.02);
-  for(const k of ['enemies','shots','loot','mines']){const map=new Map(),arr=w[k];for(let i=0;i<arr.length;i++)map.set(arr[i].id,arr[i]);w[k+'By']=map}
+  for(const k of ['enemies','shots','loot','mines','hazards']){const map=new Map(),arr=w[k];for(let i=0;i<arr.length;i++)map.set(arr[i].id,arr[i]);w[k+'By']=map}
   this.snaps.push(w);while(this.snaps.length>40)this.snaps.shift();
   const me=this.me,q=w.players[w.me],x=me.x,y=me.y,wasDead=me.dead;Object.assign(me,w.own,{stage:q.stage,dead:q.dead});this.sent=this.sent.filter(i=>!behind(i.seq,w.ack));if(!me.dead)for(const i of this.sent)v.move(me,i,DT);
   this.ox+=x-me.x;this.oy+=y-me.y;if(Math.hypot(this.ox,this.oy)>150||wasDead!==me.dead)this.ox=this.oy=0}
@@ -69,7 +69,7 @@ class Coop{
   const src=a[k],by=b[k+'By'],out=this.pools[k];out.length=src.length;
   for(let i=0;i<src.length;i++){
    const e=src[i],n=by.get(e.id);let o=out[i];if(!o)o=out[i]={};
-   o.id=e.id;o.type=e.type;o.hit=e.hit;o.kind=e.kind;o.value=e.value;o.heal=e.heal;
+   o.id=e.id;o.type=e.type;o.hit=e.hit;o.frozen=e.frozen;o.scared=e.scared;o.kind=e.kind;o.value=e.value;o.heal=e.heal;o.state=e.state;o.deep=DEEP.has(e.type);o.under=e.state===4;o.r=e.r;o.t=e.t;o.max=e.max;
    if(n){o.x=lerp(e.x,n.x,u);o.y=lerp(e.y,n.y,u);o.angle=e.angle===undefined?0:arc(e.angle,n.angle,u)}
    else{o.x=e.x;o.y=e.y;o.angle=e.angle||0}
   }
@@ -81,11 +81,11 @@ class Coop{
   const t=Math.min(now+this.clock-NET.delay,this.snaps.at(-1).t);while(this.snaps.length>2&&this.snaps[1].t<=t)this.snaps.shift();
   const a=this.snaps[0],b=this.snaps[1]||a,u=b===a?0:Math.max(0,Math.min(1,(t-a.t)/(b.t-a.t))),latest=this.snaps.at(-1);v.t=Math.max(v.t,Math.min(t,b.t));
   v.enemies=this.mixPool('enemies',a,b,u);
-  let tracked=null;for(let i=0;i<v.enemies.length;i++){const e=v.enemies[i];if(e.type==='kraken'){tracked=e;break}if(!tracked&&(e.type==='flagship'||e.type==='hermit'))tracked=e}
+  const tracked=bossOf(v.enemies);
   for(let i=0;i<v.enemies.length;i++){const e=v.enemies[i];e.r=TYPES[e.type][3];e.phase=e.id*2.399963%TAU;if(tracked&&e.type===tracked.type){e.hp=latest.boss;e.maxHp=1}}
   v.shots=this.mixPool('shots',a,b,u);for(let i=0;i<v.shots.length;i++){const e=v.shots[i];e.vx=Math.cos(e.angle);e.vy=Math.sin(e.angle)}
   v.loot=this.mixPool('loot',a,b,u);for(let i=0;i<v.loot.length;i++){const e=v.loot[i];e.phase=e.id*2.399963%TAU}
-  v.mines=this.mixPool('mines',a,b,u);
+  v.mines=this.mixPool('mines',a,b,u);v.hazards=this.mixPool('hazards',a,b,u);
   v.players.forEach((p,i)=>{const n=latest.players[i],s=p===v.p?n:a.players[i],e=b.players[i];if(!n||!s||!e)return;Object.assign(p,{dead:s.dead,gone:n.gone,offline:n.offline,stage:s.stage,hit:s.hit?.1:0,safe:s.safe?1:0,rescue:n.rescue*RESCUE.time,savior:n.savior,hull:n.hull,choosing:n.choosing});
    if(p===v.p){p.hp=n.hull*p.maxHp;return}p.level=n.level;p.passives.anchors=s.anchors;const jump=Math.hypot(e.x-s.x,e.y-s.y)>200;p.x=jump?e.x:lerp(s.x,e.x,u);p.y=jump?e.y:lerp(s.y,e.y,u);p.angle=arc(s.angle,e.angle,u)});
   const fade=Math.exp(-dt*12);this.ox*=fade;this.oy*=fade;v.p.x=me.x+this.ox;v.p.y=me.y+this.oy;v.p.angle=me.angle;
@@ -159,6 +159,7 @@ class Coop{
   ctx.clearRect(0,0,S,S);
   ctx.fillStyle='rgba(6,24,36,0.82)';ctx.beginPath();ctx.arc(C,C,R+4,0,TAU);ctx.fill();
   ctx.strokeStyle='rgba(94,145,165,0.65)';ctx.lineWidth=1.5;ctx.stroke();
+  if(v.terrain)g.drawChart(ctx,v.terrain,me.x,me.y,C,C,R+2,RANGE);
   ctx.strokeStyle='rgba(94,145,165,0.22)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(C,C,R*0.5,0,TAU);ctx.stroke();
   for(let i=0;i<v.players.length;i++){
    const q=v.players[i];if(q.gone)continue;
@@ -170,10 +171,10 @@ class Coop{
     ctx.fillStyle=COLORS[i%COLORS.length];ctx.beginPath();ctx.arc(px,py,q===me?3:2.2,0,TAU);ctx.fill();
    }
   }
-  const boss=v.enemies.find(e=>e.type==='kraken')||v.enemies.find(e=>e.type==='flagship'||e.type==='hermit');
+  const boss=bossOf(v.enemies);
   if(boss){
    const dx=boss.x-me.x,dy=boss.y-me.y,d=Math.hypot(dx,dy),u=d>RANGE?RANGE/d:1,px=C+(dx*u)/RANGE*R,py=C+(dy*u)/RANGE*R;
-   ctx.fillStyle=boss.type==='kraken'?'#d9a2ff':boss.type==='hermit'?'#ffcf5c':'#63f5d8';
+   ctx.fillStyle=BOSS_INFO[boss.type][1];
    ctx.beginPath();ctx.arc(px,py,3.8,0,TAU);ctx.fill();
   }
  }
