@@ -63,6 +63,8 @@ const DEFAULT_BALANCE=Object.freeze({spawn:1,lateSpawn:1,enemyHp:1,enemyDamage:1
 const SOLO={spawn:.68,lateSpawn:.75,enemyHp:.66,enemyDamage:.6,xpThreshold:.63};
 function crewBalance(n){n=Math.max(1,Math.min(20,n|0));if(n===1)return SOLO;if(n===2)return{...SOLO,enemyHp:.858,enemyDamage:.78};if(n===3)return{...SOLO,enemyHp:1.056,enemyDamage:.96};const sd=Math.sqrt(n-3);return{...SOLO,enemyHp:Math.min(2,+(1.056+sd*.24).toFixed(3)),enemyDamage:Math.min(1.6,+(.96+sd*.15).toFixed(3)),xpThreshold:Math.max(.55,+(.63-sd*.018).toFixed(3)),krakenHp:Math.min(1.8,+(1+sd*.18).toFixed(3))}}
 const CREW_BALANCE=Object.freeze(Object.fromEntries(Array.from({length:20},(_,i)=>[i+1,Object.freeze(crewBalance(i+1))])));
+// The single-player game, tuned per level so practice bots win about 70%. Co-op rooms use CREW_BALANCE.
+const SOLO_BALANCE=Object.freeze({1:Object.freeze({...SOLO,enemyHp:1.16,enemyDamage:1.06}),2:Object.freeze({...SOLO,enemyHp:.87,enemyDamage:.78})});
 function balanceConfig(overrides={}){if(!overrides||typeof overrides!=='object'||Array.isArray(overrides))throw Error('Balance settings must be an object');const result={...DEFAULT_BALANCE};for(const [key,value] of Object.entries(overrides)){if(!Object.prototype.hasOwnProperty.call(DEFAULT_BALANCE,key)||typeof value!=='number'||!Number.isFinite(value)||value<.25||value>2)throw new Error('Invalid balance setting: '+key+'='+value);result[key]=value}return result}
 class Sim{constructor(seed=92831,primary='flintlock',options={}){this.balance=balanceConfig(options.balance);this.headless=!!options.headless;this.lastDamage=null;this.seed=seed>>>0;this.t=0;this.tick=0;this.id=0;this.itemId=0;this.rescue=options.rescue!==false;this.shareGold=options.shareGold!==false;this.players=[];this.multi=false;this.pauseOnLevel=options.pauseOnLevel;this.viewW=options.viewW||1280;this.viewH=options.viewH||720;this.dense=new Uint16Array(WORLD_SPAN*WORLD_SPAN);this.coinDense=new Uint16Array(WORLD_SPAN*WORLD_SPAN);this.pile=new Array(WORLD_SPAN*WORLD_SPAN).fill(null);this.reach=Array.from({length:WORLD_SPAN*WORLD_SPAN},()=>[]);this.reached=[];for(let w of Array.isArray(options.players)?options.players:Array.from({length:Math.max(1,options.players|0)},()=>primary))this.addPlayer(w);this.p=this.players[0];this.enemies=[];this.shots=[];this.loot=[];this.effects=[];this.mines=[];this.powers=[];this.grid=new Grid();this.kills=0;this.status='playing';this.bossSpawn=false;this.bossKilled=false;this.events=[];this.stats={damage:0,byWeapon:{},spawned:0,drop:0,peak:0};this.obstacles=[];this.hazards=[];this.level=options.level===2?2:1;this.terrain=this.level===2?makeTerrain(this.seed):null;this.navs=[];if(!this.terrain)this.addIslands();this.indexObstacles()}
  addIslands(){const gridN=Math.floor(WORLD_RADIUS/450);for(let y=-gridN;y<=gridN;y++)for(let x=-gridN;x<=gridN;x++){if(!x&&!y)continue;let ix=x*450+(this.rand()-.5)*180,iy=y*450+(this.rand()-.5)*180,r=45+this.rand()*48,st=Math.floor(this.rand()*3);if(H(ix,iy)<WORLD_RADIUS-390&&this.rand()<.70)this.obstacles.push({x:ix,y:iy,r,style:st})}
@@ -87,13 +89,15 @@ rand(){this.seed=(Math.imul(1664525,this.seed)+1013904223)>>>0;return this.seed/
 addEnemy(type,x,y,chase=this.multi?-1:0,extra={}){let [hp,speed,dmg,r,xp]=TYPES[type],big=BOSSES.has(type),scale=(1+Math.pow(this.t/600,1.6)*1.8)*(big&&this.multi?this.players.length:1)*(type==='kraken'?this.balance.krakenHp:1);let e={id:++this.id,type,x,y,deep:DEEP.has(type),state:0,st:0,hp:hp*scale*this.balance.enemyHp,maxHp:hp*scale*this.balance.enemyHp,speed:speed*(1+this.t/600*.1),dmg:dmg*this.balance.enemyDamage,r,xp,angle:0,hit:0,dead:false,warn:0,attack:type==='hermit'?3.5:type==='flagship'?7:4,charge:0,coinTick:0,cx:0,cy:0,phase:this.rand()*TAU,chase,...extra};this.enemies.push(e);this.stats.spawned++;if(this.multi)this.dense[this.cell(x,y)]++;return e}
 offscreenPos(w=this.viewW,h=this.viewH,p=this.p){w=w||this.viewW;h=h||this.viewH;const hw=w/2+75,hh=h/2+75;for(let k=0;k<16;k++){let a=this.rand()*TAU,ca=Math.cos(a),sa=Math.sin(a),r=Math.min(hw/Math.max(1e-4,Math.abs(ca)),hh/Math.max(1e-4,Math.abs(sa))),sx=p.x+ca*r,sy=p.y+sa*r;if(H(sx,sy)>WORLD_RADIUS-130||(this.terrain&&!this.terrain.near(this.navs[p.i],sx,sy,p.x,p.y)))continue;if(this.multi&&this.players.some(q=>!q.dead&&Math.abs(sx-q.x)<hw-15&&Math.abs(sy-q.y)<hh-15))continue;return[sx,sy]}if(this.terrain)return this.terrain.spawn(this.navs[p.i]||this.terrain.field(p.x,p.y),p.x,p.y,hw,hh,this.rand());let a=Math.atan2(-p.y,-p.x)+(this.rand()-.5)*1.1,ca=Math.cos(a),sa=Math.sin(a),r=Math.min(hw/Math.max(1e-4,Math.abs(ca)),hh/Math.max(1e-4,Math.abs(sa)));return[p.x+ca*r,p.y+sa*r]}
 spawnEnemy(w=this.viewW,h=this.viewH,p=this.p){if(this.terrain)return this.spawnDeep(w,h,p);let [sx,sy]=this.offscreenPos(w,h,p),t=this.t,u=this.rand(),type='fish';
-if(t>435)type=u<.16?'eel':u<.31?'ghost':u<.39?'manta':u<.54?'puffer':u<.71?'crab':u<.82?'skiff':u<.90?'shark':'fish';
-else if(t>390)type=u<.19?'ghost':u<.28?'manta':u<.45?'puffer':u<.64?'crab':u<.78?'skiff':u<.88?'shark':'fish';
-else if(t>345)type=u<.11?'manta':u<.31?'puffer':u<.53?'crab':u<.70?'skiff':u<.84?'shark':'fish';
-else if(t>255)type=u<.22?'puffer':u<.45?'crab':u<.65?'skiff':u<.80?'shark':'fish';
-else if(t>210)type=u<.30?'crab':u<.54?'skiff':u<.72?'shark':'fish';
+// Three kinds at a time, four at the very end: each newcomer takes the place of the easiest one, so a late surge stays readable.
+if(t>435)type=u<.36?'eel':u<.60?'ghost':u<.76?'manta':'puffer';
+else if(t>390)type=u<.32?'ghost':u<.48?'manta':'puffer';
+else if(t>345)type=u<.14?'manta':u<.57?'puffer':'crab';
+else if(t>255)type=u<.30?'puffer':u<.62?'crab':'skiff';
+else if(t>210)type=u<.30?'crab':u<.64?'skiff':'shark';
 else if(t>105)type=u<.42?'skiff':u<.64?'shark':'fish';
 else if(t>45)type=u<.60?'shark':'fish';
+if(t>255)p.spawn-=.25; // these casts are tougher, so fewer of them come
 if(type==='manta'){let aim=Math.atan2(p.y-sy,p.x-sx)+(this.rand()-.5)*.28,px=-Math.sin(aim),py=Math.cos(aim),bx=-Math.cos(aim),by=-Math.sin(aim);for(let m=0;m<3;m++){let side=m===0?0:m===1?1:-1,back=m?34:0,mx=sx+bx*back+px*side*38,my=sy+by*back+py*side*38;if(H(mx,my)<WORLD_RADIUS-90&&!(this.terrain?.depth(mx,my)<30))this.addEnemy('manta',mx,my,p.i,{gx:Math.cos(aim),gy:Math.sin(aim)})}p.spawn=Math.max(-2,p.spawn-1.8);return}
 this.addEnemy(type,sx,sy,p.i)}
 nearest(x,y,max=650){let best=null,d=max*max;this.grid.near(x,y,max,e=>{let v=(e.x-x)**2+(e.y-y)**2;if(v<d){d=v;best=e}});return best}
@@ -164,7 +168,7 @@ let sx=0,sy=0,count=0;this.grid.near(e.x,e.y,e.r*1.4+10,q=>{if(q===e||count>=5)r
 this.grid.build(this.enemies);for(let s of this.shots){s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;if(s.life<=0)continue;this.grid.near(s.x,s.y,70,e=>{if(s.life<=0||s.hit.has(e.id))return;if((e.x-s.x)**2+(e.y-s.y)**2<(e.r+(s.r||5))**2){s.hit.add(e.id);if(e.type==='shield'&&(s.vx*Math.cos(e.angle)+s.vy*Math.sin(e.angle))<-.5*H(s.vx,s.vy)){this.damage(e,s.dmg*.12,s.kind);s.life=0;return}this.damage(e,s.dmg,s.kind);if(s.push&&!BOSSES.has(e.type)&&e.type!=='lurker'){const v=H(s.vx,s.vy);e.x+=s.vx/v*s.push;e.y+=s.vy/v*s.push}if(s.skips>0&&this.skip(s))return;if(--s.pierce<=0)s.life=0}})}for(let b of this.mines){b.life-=dt;b.arm-=dt;if(b.arm<=0&&(this.nearest(b.x,b.y,45)||b.life<=0)){this.area(b.x,b.y,45+b.rank*9,(30+b.rank*13)*(P[b.owner]||P[0]).damage,'barrels',20);this.effect('explosion',b.x,b.y,.38,{r:45+b.rank*9});b.life=0}}
 if(multi){this.stampReach();this.coinDense.fill(0)}for(let c of this.loot){if(multi)this.coinDense[this.cell(c.x,c.y)]++;let p=multi?this.collector(c):P[0];if(!p)continue;let dx=p.x-c.x,dy=p.y-c.y,d=H(dx,dy);if(d<p.magnet){let sp=280+Math.max(0,p.magnet-d)*4;c.x+=dx/Math.max(d,1)*sp*dt;c.y+=dy/Math.max(d,1)*sp*dt;if(d<18){if(c.heal){p.hp=Math.min(p.maxHp,p.hp+25);this.emit('heal',{player:p.i})}else{if(multi&&this.shareGold){p.coins+=c.value;let n=0;for(let q of P)if(!q.gone)n++;for(let q of P)if(!q.gone){q.gold+=c.value/n;q.totalGold+=c.value/n}}else{p.gold+=c.value;p.totalGold+=c.value}this.emit('coin',{player:p.i})}c.dead=true}}}if(this.terrain)this.deepStep(dt);for(let e of this.effects)e.life-=dt;compact(this.enemies,e=>{if(e.dead)return false;if(BOSSES.has(e.type))return true;let q=P[e.chase]||P[0];return H(e.x-q.x,e.y-q.y)<2000});compact(this.shots,s=>s.life>0);compact(this.loot,c=>!c.dead);compact(this.mines,b=>b.life>0);compact(this.effects,e=>e.life>0);this.stats.peak=Math.max(this.stats.peak,this.enemies.length);
 // Sinking the Kraken, which rises at 540 seconds, wins the run; there is no time limit. A ship at 0 hull is down, and the run is lost when every ship is down at once.
-if(multi&&this.rescue)this.rescueStep(dt);let afloat=0;for(let p of P){if(p.dead)continue;if(p.hp<=0){p.hp=0;p.dead=true;p.rescue=0;p.sunk++;if(!multi)p.pending=null;else p.vx=p.vy=0;this.emit('down',{player:p.i})}else afloat++}if(this.bossKilled){this.spoils-=dt;if(this.spoils<=0||!this.loot.some(c=>c.bounty)){this.spoils=0;this.status='won';this.emit('end')}return}if(!afloat){this.status='dead';this.emit('end');return}for(let p of P)if(!p.dead)this.checkLevel(p)}
+if(multi&&this.rescue)this.rescueStep(dt);let afloat=0;for(let p of P){if(p.dead)continue;if(p.hp<=0){p.hp=0;p.dead=true;p.rescue=0;p.sunk++;if(!multi)p.pending=null;else p.vx=p.vy=0;this.emit('down',{player:p.i})}else afloat++}if(this.bossKilled){this.spoils-=dt;if(this.hoard&&this.spoils<=SPOILS.time)this.spillHoard();if(this.spoils<=0||!(this.hoard||this.loot.some(c=>c.bounty))){this.spoils=0;this.status='won';this.emit('end')}return}if(!afloat){this.status='dead';this.emit('end');return}for(let p of P)if(!p.dead)this.checkLevel(p)}
 }
 
 // ---- Level 2 creatures and hazards. e.state is what the renderer shows: 0 normal, 1 winding up, 2 attacking (charging, rolling, open), 3 stunned, 4 submerged.
@@ -173,14 +177,15 @@ Object.assign(Sim.prototype,{
  // A random spot of water between near and far from a ship whose distance to the shore is between lo and hi.
  spot(p,near,far,lo,hi){for(let k=0;k<40;k++){const a=this.rand()*TAU,r=near+this.rand()*(far-near),x=p.x+Math.cos(a)*r,y=p.y+Math.sin(a)*r,d=this.terrain.depth(x,y);if(d>lo&&d<hi&&H(x,y)<WORLD_RADIUS-90&&(hi<40||this.terrain.near(this.navs[p.i],x,y,p.x,p.y)))return[x,y]}return null},
  spawnDeep(w,h,p){const t=this.t,u=this.rand();let type='glass';
-  if(t>435)type=u<.10?'lamprey':u<.18?'shield':u<.23?'lobber':u<.33?'jelly':u<.40?'lurker':u<.52?'roller':u<.68?'pike':'glass';
-  else if(t>390)type=u<.09?'shield':u<.15?'lobber':u<.27?'jelly':u<.35?'lurker':u<.50?'roller':u<.70?'pike':'glass';
-  else if(t>345)type=u<.07?'lobber':u<.31?'jelly':u<.40?'lurker':u<.58?'roller':u<.78?'pike':'glass';
-  else if(t>255)type=u<.18?'jelly':u<.28?'lurker':u<.50?'roller':u<.72?'pike':'glass';
-  else if(t>210)type=u<.12?'lurker':u<.40?'roller':u<.66?'pike':'glass';
+  if(t>435)type=u<.30?'lamprey':u<.48?'shield':'lobber';
+  else if(t>390)type=u<.20?'shield':u<.60?'lobber':'jelly';
+  else if(t>345)type=u<.30?'lobber':u<.62?'jelly':'roller';
+  else if(t>255)type=u<.30?'jelly':u<.42?'lurker':'roller';
+  else if(t>210)type=u<.12?'lurker':u<.54?'roller':'pike';
   else if(t>105)type=u<.30?'roller':u<.55?'pike':'glass';
   else if(t>45)type=u<.45?'pike':'glass';
-  if(type==='lurker'){const q=this.spot(p,270,620,8,30);if(q){const e=this.addEnemy('lurker',q[0],q[1],p.i);e.hx=e.x;e.hy=e.y;return}type='glass'}
+  if(t>210)p.spawn-=.4; // these casts are tougher, so fewer of them come
+  if(type==='lurker'){const q=this.spot(p,270,620,8,30);if(q){const e=this.addEnemy('lurker',q[0],q[1],p.i);e.hx=e.x;e.hy=e.y;return}type='roller'}
   const [sx,sy]=this.offscreenPos(w,h,p);
   // Glasslings arrive as a school, which counts for several spawns.
   if(type==='glass'){for(let i=0;i<5;i++){const a=i*2.4,r=8+i*7;this.addEnemy('glass',sx+Math.cos(a)*r,sy+Math.sin(a)*r,p.i)}p.spawn=Math.max(-3,p.spawn-2.2);return}
@@ -234,12 +239,13 @@ Object.assign(Sim.prototype,{
    for(const q of P){if(q.dead)continue;const x=q.x-h.x,y=q.y-h.y,dd=H(x,y),rr=h.r+this.radiusOf(q)*.8;if(dd>=rr)continue;if(this.hurtShip(q,h.dmg,h.kind==='pearl'?'pearl':h.kind==='rib'?'marrow':'jelly',h.kind)&&h.kind==='pearl')h.t=0;if(h.kind==='rib'&&dd>0&&!(q.dash>0)){q.x=h.x+x/dd*rr;q.y=h.y+y/dd*rr;this.collideIsland(q,this.radiusOf(q))}}}
   compact(this.hazards,h=>h.t>0)}
 });
-// The sea goes quiet and the last boss's hoard spills out. Nothing can hurt anyone while it is being gathered.
-Object.assign(Sim.prototype,{dropBounty(boss){this.spoils=SPOILS.time;this.hazards.length=0;this.mines.length=0;
- for(const e of this.enemies)if(!e.dead){e.dead=true;this.effect('splash',e.x,e.y,.32,{r:e.r})}
+// The sea goes quiet, the last boss swells and bursts, and then its hoard spills out. Nothing can hurt anyone while it is being gathered.
+Object.assign(Sim.prototype,{dropBounty(boss){this.spoils=SPOILS.burst+SPOILS.time;this.hoard={x:boss.x,y:boss.y};this.hazards.length=0;this.mines.length=0;
+ for(const e of this.enemies)if(!e.dead){e.dead=true;this.effect('splash',e.x,e.y,.32,{r:e.r})}},
+ spillHoard(){const boss=this.hoard;this.hoard=null;
  for(let i=0;i<SPOILS.pieces;i++){const a=i*2.399963,r=45+i*4,c={id:++this.itemId,x:boss.x+Math.cos(a)*r,y:boss.y+Math.sin(a)*r,value:SPOILS.value,phase:a,bounty:true},far=H(c.x,c.y),max=WORLD_RADIUS-60;if(far>max){c.x*=max/far;c.y*=max/far}if(this.terrain)this.terrain.push(c,20);this.loot.push(c)}}});
-const SPOILS=Object.freeze({time:20,pieces:36,value:5});
-Object.assign(g,{__initSim:initSim,BOSS_INFO,bossOf,FINALS,DEEP,Sim,TYPES,BOSSES,WEAPONS,STATS,TAU,DEFAULT_BALANCE,CREW_BALANCE,crewBalance,RESCUE,PRIMARY,CAPTAINS,captainOf,anchorRing,POWER,flingRadius,iced,WORLD_RADIUS,isWaterfall,balanceConfig,LEVELS});if(typeof module!=='undefined')module.exports={Sim,TYPES,BOSSES,WEAPONS,STATS,TAU,DEFAULT_BALANCE,CREW_BALANCE,crewBalance,RESCUE,PRIMARY,CAPTAINS,captainOf,anchorRing,POWER,flingRadius,iced,WORLD_RADIUS,isWaterfall,balanceConfig,LEVELS,BOSS_INFO,bossOf,FINALS,DEEP};})(globalThis);
+const SPOILS=Object.freeze({burst:1.25,time:5,pieces:36,value:5});
+Object.assign(g,{__initSim:initSim,BOSS_INFO,bossOf,FINALS,DEEP,Sim,TYPES,BOSSES,WEAPONS,STATS,TAU,DEFAULT_BALANCE,CREW_BALANCE,SOLO_BALANCE,crewBalance,RESCUE,PRIMARY,CAPTAINS,captainOf,anchorRing,POWER,flingRadius,iced,WORLD_RADIUS,isWaterfall,balanceConfig,LEVELS});if(typeof module!=='undefined')module.exports={Sim,TYPES,BOSSES,WEAPONS,STATS,TAU,DEFAULT_BALANCE,CREW_BALANCE,SOLO_BALANCE,crewBalance,RESCUE,PRIMARY,CAPTAINS,captainOf,anchorRing,POWER,flingRadius,iced,WORLD_RADIUS,isWaterfall,balanceConfig,LEVELS,BOSS_INFO,bossOf,FINALS,DEEP};})(globalThis);
 
 
 

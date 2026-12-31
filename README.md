@@ -69,7 +69,7 @@ What changes when there is more than one ship:
 
 ### Co-op balance
 
-`CREW_BALANCE` in sim.js holds one setting per crew size. Compared with solo, enemies have 1.3 times the hull and damage for two ships and 1.6 times for three. `npm run balance:coop` plays crews of mixed-skill bots that stay within about a screen of each other, rescue wrecks and take 2.5 seconds to pick each upgrade:
+`CREW_BALANCE` in sim.js holds one setting per crew size. Compared with a one-ship room, enemies have 1.3 times the hull and damage for two ships and 1.6 times for three. `npm run balance:coop` plays crews of mixed-skill bots that stay within about a screen of each other, rescue wrecks and take 2.5 seconds to pick each upgrade:
 
 | Ships | Games | Wins (95% range) | Kraken fight in winning runs |
 |---|---|---|---|
@@ -137,7 +137,7 @@ a proposed configuration JSON. Open the HTML locally in your browser; generated
 reports are ignored by Git. The tuning report has a **Play demo with proposed
 settings** link. This previews the configuration in the actual game without changing
 the defaults. The game also accepts a `seed` URL parameter for reproducible manual runs.
-The normal game uses its original seed and the tuned `CREW_BALANCE[1]` settings; the lab's own baseline is still the original balance (all multipliers 1).
+The normal game uses its original seed and the tuned `SOLO_BALANCE` settings in sim.js, one per level; the lab's own baseline is still the original balance (all multipliers 1).
 
 ### How the lab models players
 
@@ -180,7 +180,7 @@ has not done so after 20 minutes counts as a loss. The tuner never silently chan
 These results predate the Kraken ending: a win here meant surviving 600 seconds.
 
 The proposed demo configuration is saved in `balance-demo.proposed.json`. It is
-now the solo default (`CREW_BALANCE[1]` in sim.js). In the first successful search, 14/20 training games won;
+now the setting for a one-ship co-op room (`CREW_BALANCE[1]` in sim.js). In the first successful search, 14/20 training games won;
 a separate 40-case test yielded 30/40 wins (75%) versus 0/40 on the original
 configuration. A further 100-case confirmation using independently stratified
 skill and strategy distributions yielded 73/100 wins (95% Wilson interval

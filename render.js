@@ -883,8 +883,11 @@ draw(s,time){
  let win=this.wins.get(s);if(!win)this.wins.set(s,win={kx:p.x,ky:p.y-120,at:0})
  for(let e of s.enemies)if(e.type==='kraken'){win.kx=e.x;win.ky=e.y}
  if(s.krakenPos){win.kx=s.krakenPos[0];win.ky=s.krakenPos[1]}
- if(s.bossKilled&&!(s.spoils>0)&&!win.at)win.at=time
- const winEl=s.bossKilled&&!(s.spoils>0)?Math.max(0,time-win.at):-1
+ if(s.bossKilled&&!win.at)win.at=time
+ // The boss dies at once (winEl); the fireworks wait until the bounty is in (partyEl).
+ const winEl=s.bossKilled?Math.max(0,time-win.at):-1
+ if(winEl>1.3&&!(s.spoils>0)&&!win.done)win.done=time
+ const partyEl=win.done?time-win.done:-1
  if(winEl>1.1)m*=Math.max(0,1-(winEl-1.1)/1.2)
  let camX=p.x,camY=p.y,pst=this.ships.get(p)
  if(p.dead&&pst&&!pst.dead){pst.dead=true;pst.sunkAt=time}
@@ -895,7 +898,7 @@ draw(s,time){
  }
  if(winEl>=0){
   if(Math.hypot(win.kx-p.x,win.ky-p.y)<950){
-   const sm=u=>u*u*(3-2*u),pIn=sm(Math.min(1,winEl/.35)),pOut=winEl<2.35?1:sm(Math.max(0,1-(winEl-2.35)/1.05)),pan=.55*pIn*pOut
+   const sm=u=>u*u*(3-2*u),pIn=sm(Math.min(1,winEl/.35)),pOut=winEl<1.6?1:sm(Math.max(0,1-(winEl-1.6)/.7)),pan=.55*pIn*pOut
    camX+=(win.kx-p.x)*pan;camY+=(win.ky-p.y)*pan
   }
   if(winEl>1.25&&winEl<1.8){let sh=(1-(winEl-1.25)/.55)**2*15;camX+=sin(time*61)*sh;camY+=cos(time*53)*sh}
@@ -958,7 +961,7 @@ draw(s,time){
  for(let o of s.obstacles){let r=o.r,d=r*2.42,surf=r*(2.49+.105*sin(t*2+o.x));if(this.px)Q('shore'+o.style,o.x,o.y,d+14,d+14,0,.77,1,1,.28+.22*sin(t*2+o.x));else Q('shore'+o.style,o.x,o.y,surf,surf,0,.77,1,1,.44);Q('shore'+o.style,o.x,o.y,d,d,0,1-m*.3,1-m*.28,1-m*.1)}
  for(let o of s.obstacles){let d=o.r*2.42;Q('beach'+o.style,o.x,o.y,d,d,0,1-m*.3,1-m*.28,1-m*.1)}
  for(let o of s.obstacles){let d=o.r*2.42;Q('canopy'+o.style,o.x,o.y,d,d,0,1-m*.3,1-m*.28,1-m*.1)}
- for(let l of s.loot){let f=sin(time*5+l.phase),sz=l.heal?30:l.value>4?19:14;if(s.spoils>0&&!l.heal&&l.id%3)Q('gem',l.x,l.y+f*3,22,22,f*.2,...[[1,.3,.4],[1,.72,.25],[1,.5,.2]][(l.id>>2)%3],1);else Q(l.heal?'crate':'coin',l.x,l.y+f*1.5,sz*(l.heal?1:.77+.23*f)*(s.spoils>0?1.4:1),sz*(s.spoils>0?1.4:1));if(f>.95)Q('shine',l.x+3,l.y-2,9,9)}
+ for(let l of s.loot){let f=sin(time*5+l.phase),sz=l.heal?30:l.value>4?19:14;Q(l.heal?'crate':'coin',l.x,l.y+f*1.5,sz*(l.heal?1:.77+.23*f),sz);if(f>.95)Q('shine',l.x+3,l.y-2,9,9)}
  for(let b of s.mines){Q('barrel',b.x,b.y,31,31,.1*sin(t*4));Q('shine',b.x,b.y-9,12,12,0,1,.55,.1,.75)}
  if(T)this.deepLayer(s,ox,oy,sc,w,h,t)
  for(let e of s.enemies){if(e.deep)continue;
@@ -1003,9 +1006,9 @@ draw(s,time){
  Q('harpoon',b.x,b.y,64,30,a)}
  const many=s.players.length>1
  if(winEl>=1.25)this.krakenSurface(win.kx,win.ky,winEl-1.25,Q,time)
- for(const q of s.players)if(q!==p&&!q.gone)this.ship(q,s,Q,P,k,m,many,time,winEl)
- this.ship(p,s,Q,P,k,m,many,time,winEl)
- if(winEl>=0)this.krakenParty(win.kx,win.ky,camX,camY,p,s,winEl,Q,time)
+ for(const q of s.players)if(q!==p&&!q.gone)this.ship(q,s,Q,P,k,m,many,time,partyEl)
+ this.ship(p,s,Q,P,k,m,many,time,partyEl)
+ if(winEl>=0)this.krakenParty(win.kx,win.ky,camX,camY,p,s,winEl,partyEl,Q,time)
  if(m>.1)for(let i=0;i<120;i++)this.quad('white',((i*197+time*180)%w),((i*131+time*460)%h),Math.max(1,this.px),17,-.35,.57,.82,1,.28*m)
  this.end()
 }
@@ -1019,7 +1022,8 @@ krakenSurface(kx,ky,pe,Q,time){
   let u=(pe-lag)/.85;if(u>0&&u<1){let d=max*(1-(1-u)**3);Q('surge',kx,ky,d,d,time*(lag?.15:-1.5),...clr,(1-u)*.95)}
  }
 }
-krakenParty(kx,ky,camX,camY,p,s,el,Q,time){
+krakenParty(kx,ky,camX,camY,p,s,el,party,Q,time){
+ const bob=i=>party>.3?Math.abs(sin((party-.3)*6.2+i))*13:0
  // Beat 1: Knocked-out X_X Kraken swells up like an over-pressurized balloon while mini-explosions pop all over it.
  if(el<1.25){
   let u=el/1.25,swell=1+.58*u*u,sq=.13*sin(el*34),sz=148*swell,ang=sin(el*22)*.24+u*u*2.2,fl=.5+.5*sin(el*44*u)
@@ -1048,19 +1052,20 @@ krakenParty(kx,ky,camX,camY,p,s,el,Q,time){
   // Gleaming Sea-King Crown launches out of the explosion and crowns the victorious ship(s)!
   const cu=Math.min(1,pe/1.15)
   if(cu<1){
-   let hop=Math.abs(sin((el-.3)*6.2))*13,tx=p.x,ty=p.y-hop-(30+p.stage*9),cx=kx+(tx-kx)*cu,cy=ky+(ty-ky)*cu-4*cu*(1-cu)*155
+   let hop=bob(p.i),tx=p.x,ty=p.y-hop-(30+p.stage*9),cx=kx+(tx-kx)*cu,cy=ky+(ty-ky)*cu-4*cu*(1-cu)*155
    for(let j=1;j<5;j++){let u2=Math.max(0,cu-j*.035),sx=kx+(tx-kx)*u2,sy=ky+(ty-ky)*u2-4*u2*(1-u2)*155;Q('shine',sx,sy,24-j*4,24-j*4,pe*7,1,.9,.4,.85-j*.18)}
    Q('crown',cx,cy,42,42,(1-cu)*TAU*2,1,1,1,1)
   }else{
    for(const q of s.players){if(q.dead||q.gone)continue
-    let hop=Math.abs(sin((el-.3)*6.2+q.i))*13,cx=q.x,cy=q.y-hop-(30+q.stage*9)+sin(time*4+q.i)*2.5
+    let hop=bob(q.i),cx=q.x,cy=q.y-hop-(30+q.stage*9)+sin(time*4+q.i)*2.5
     if(pe<1.6){let lu=(pe-1.15)/.45;Q('shine',cx,cy,78*(1-lu),78*(1-lu),time*5,1,.95,.45,1-lu)}
     Q('shine',cx,cy,46,46,time*1.8,1,.88,.35,.45+.15*sin(time*6));Q('crown',cx,cy,36,36,sin(time*3+q.i)*.1,1,1,1,1)}
   }
  }
  // Pirate fireworks & fluttering confetti across the view!
  const PAL=[[1,.84,.32],[.3,.96,1],[1,.38,.6],[.38,1,.62],[.84,.52,1],[1,.56,.22]]
- if(el>.25){
+ if(party>.25){
+  el=party
   const slot=Math.floor((el-.25)/.26)
   for(let fi=Math.max(0,slot-6);fi<=slot;fi++){
    let age=el-.25-fi*.26,fx=camX+sin(fi*12.9898)*320,fy=camY+cos(fi*78.233)*175-35,clr=PAL[fi%6]

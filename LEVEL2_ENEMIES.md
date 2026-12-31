@@ -5,6 +5,7 @@ Built as described below (The Undertow, not the Drowned King). Differences after
 - Shell Squid are rarer than first tried and hit softer.
 - Shield Crabs are a little weaker.
 - Latched Lampreys drop off by themselves after 3 seconds.
+- Only three kinds of regular foe arrive at a time: from 3:30 on, each newcomer replaces the easiest one.
 
 The section "What it takes to build" is the original estimate.
 
