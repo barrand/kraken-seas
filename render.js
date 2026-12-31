@@ -693,10 +693,66 @@ function paintChunk(T,cx,cy,props,images){
    if(shadow){d[to]*=.6;d[to+1]*=.55;d[to+2]*=.65}else put(to,[im.data[from],im.data[from+1],im.data[from+2]])}}
  return img
 }
+// Level 1's rim: one long coast. Beach faces the sea, jungle stands behind it, and past a grassy lip bare cliffs hang over space.
+// The sea ends just under the coast; at the three waterfall gaps it runs out to the lip and pours over.
+const gapAt=a=>Math.max(.23-Math.abs(a-.75),.24-Math.abs(a-1.57),.23-Math.abs(a-2.39))
+const seaEnd=a=>WORLD_RADIUS+(1-Math.max(0,Math.min(1,(gapAt(a)+.038)*24)))*60+Math.floor((sin(a*37)*5+sin(a*83)*3)*.5)*2
+const JUNGLE=hex('#2c5a30'),TURF=['#3b7436','#4a8239','#57913d','#6fa845'].map(hex),BEACH=['#cc8b57','#fbc064','#ffe694'].map(hex),SOIL=['#5a3428','#7d4a30'].map(hex),ROCK=['#1b1838','#2b2748','#433a5c','#64526b','#8a6f76','#b08f80'].map(hex),SKY=['#17346b','#2a62a4','#57a5cf'].map(hex),MIST=['#eafdff','#a9e8f4','#5fbcd9','#2c78a8','#17346b'].map(hex)
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16)
+// More trees to close up the jungle between the rim's islands. They are only scenery: ships never get this far.
+const thickets=new WeakMap()
+function thicket(list){let out=thickets.get(list);if(out)return out;thickets.set(list,out=[]);const R=WORLD_RADIUS,ring=list.filter(o=>Math.hypot(o.x,o.y)>R-60)
+ for(let i=0;i<760;i++){const a=i/760*TAU,q=R+48+bits(i,71)*50;if(gapAt(a)>-.03)continue;const x=cos(a)*q,y=sin(a)*q;if(!ring.some(o=>Math.hypot(o.x-x,o.y-y)<62)&&!out.some(o=>Math.hypot(o.x-x,o.y-y)<50))out.push({x,y,r:60+bits(i,72)*8,style:Math.floor(bits(i,73)*2.3)%3})}
+ return out.sort((a,b)=>a.y-b.y)}
+// Painted in strips (one per yield), so a tile being readied ahead of the ship never holds up a frame.
+function*paintRim(cx,cy,ring){
+ const img=new ImageData(CHUNK,CHUNK),d=img.data,x0=cx*WSPAN,y0=cy*WSPAN,R=WORLD_RADIUS,mid=Math.hypot(x0+CHUNK,y0+CHUNK)
+ if(mid<R-520||mid>R+960)return img
+ const put=(i,c,a=255)=>{d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=a},UP=130,near=ring.filter(o=>Math.abs(o.x-x0-CHUNK)<CHUNK+140&&o.y>y0-2*UP-140&&o.y<y0+WSPAN+140)
+ const smax=(a,b,k)=>{const h=Math.max(0,k-Math.abs(a-b))/k;return Math.max(a,b)+h*h*k/4}
+ // How far a point lies inside the land (coast), and inside the outer lip (out).
+ const shoulder=(x,y)=>(-gapAt(Math.atan2(y,x))-.012)*R
+ const coast=(x,y,r)=>{let e=Math.min(r-R-2,shoulder(x,y)+(soft(x/38,y/38)-.5)*46);for(const o of near){const q=o.r-8-Math.hypot(x-o.x,y-o.y);if(q>-90)e=smax(e,q,44)}return e+(soft(x/26,y/26)-.5)*9}
+ const lip=(x,y,r)=>R+148-Math.max(0,1-Math.max(0,shoulder(x,y))/300)**2*85+soft(x/70,y/70)*22+soft(x/17,y/17)*7-r
+ for(let i=0;i<CHUNK;i++){if(i&&i%16===0)yield
+  const x=x0+i*2+1,drop=112+soft(x/58,3)*88+soft(x/15,9)*34+soft(x/5,5)*10;let last=1e9
+  for(let j=-UP;j<CHUNK;j++){
+   last+=2;const y=y0+j*2+1,r=Math.hypot(x,y);if(r<R-150||r>R+560)continue
+   const e=r<R+200?coast(x,y,r):-999,out=lip(x,y,r),top=e>0&&out>0
+   if(top){last=0;if(j<0)continue}else if(j<0)continue
+   const k=(j*CHUNK+i)*4,ax=x>>1,ay=y>>1,dth=BAYER[(ax&3)+(ay&3)*4],a=Math.atan2(y,x)
+   if(top){
+    const sand=17*Math.max(0,Math.min(1,(R+48-r)/36))
+    if(e<sand){put(k,e<3?BEACH[0]:e<7.5?BEACH[2]:BEACH[1]);if(e>=7.5&&bits(ax,ay)>.97)put(k,BEACH[bits(ay,ax)>.5?0:2]);continue}
+    if(sand&&e<sand+2.5){put(k,JUNGLE);continue}
+    if(out<3){put(k,TURF[3]);continue}
+    const g=soft(x/34,y/34)*.7+soft(x/9,y/9)*.3+(dth-.5)*.1,blade=bits(ax,ay>>1)
+    put(k,TURF[g<.36?0:g<.52?1:2]);if(blade>.955)put(k,TURF[3]);else if(blade<.03)put(k,TURF[0]);else if(blade>.95&&soft(x/40,y/40+5)>.55)put(k,BEACH[2]);continue}
+   if(r<seaEnd(a)-2)continue
+   // Cliff under the land above this point, darker and rougher as it goes down, ending in ragged teeth.
+   if(last<drop){
+    const fringe=7+soft(x/6,1)*12+(bits(ax>>1,7)>.86?16:0)
+    if(last<fringe){put(k,last>fringe-2.5?INK:TURF[bits(ax,ay)>.6?1:0]);continue}
+    if(last>drop-3){put(k,INK);continue}
+    const deep=last/drop
+    if(last<fringe+14){put(k,SOIL[bits(ax,ay)>.72||last<fringe+4?0:1]);continue}
+    const flute=soft(x/13,y/90)*.75+soft(x/5,y/38)*.25,layer=soft(x/120,(y+soft(x/40,2)*22)/11)
+    let t=4.5-deep*4.1+(flute-.5)*2.6+(dth-.5)*.7;if(layer>.68)t-=.9;else if(layer<.2)t+=.8
+    put(k,ROCK[Math.max(0,Math.min(5,Math.round(t)))]);continue}
+   // A thin rock edge where the lip is seen from above or side on.
+   const off=Math.max(-out,e>-900?-e:0);if(out<0&&out>-9&&e>-6||out>=0&&e<=0&&e>-9){put(k,off>6.5?INK:ROCK[off<3?4:2]);continue}
+   const fall=y>0&&Math.abs(x)<R?y-Math.sqrt(Math.max(0,seaEnd(a)**2-x*x)):-1,g=gapAt(a)
+   // Mist gathers where the falls break up; elsewhere a thin blue glow of air clings to the edge of the world.
+   if(g>-.03){let v=-1;for(let n=Math.floor(x/34)-2;n<=Math.floor(x/34)+3;n++)for(let q=0;q<2;q++){const bx=(n+bits(n,q+40))*34,by=164+q*38+bits(n,q+50)*26,rad=20+bits(n,q+60)*22;v=Math.max(v,1-Math.hypot((x-bx)*.8,fall-by)/rad)}if(v>0){const low=(fall-157)/42+(1-v)*1.5+(dth-.5)*.5;if(low<4.6)put(k,MIST[Math.max(0,Math.min(4,Math.round(low)))])}else if(fall>200&&fall<330&&(330-fall)/200>dth)put(k,MIST[4],200);continue}
+   const air=1-(-out)/120;if(out<0&&air>0){const v=air*air*1.25+(soft(x/60,y/60)-.5)*.35;if(v>dth)put(k,SKY[v>.95?2:v>.5?1:0],v>.6?170:120)}
+  }
+ }
+ return img
+}
 // A small chart of the channels around (x,y), for the corner of the screen.
 g.drawChart=(ctx,T,x,y,cx,cy,rad,range)=>{for(let j=-rad;j<rad;j+=2)for(let i=-rad;i<rad;i+=2){if(Math.hypot(i+1,j+1)>rad)continue;const wx=x+(i+1)/rad*range,wy=y+(j+1)/rad*range;ctx.fillStyle=Math.hypot(wx,wy)>WORLD_RADIUS?'#3b1d63':T.depth(wx,wy)>0?'#2b6e48':'#b08a66';ctx.fillRect(cx+i,cy+j,2,2)}}
 const STORM_GLSL="uniform float stormTime;\nfloat hsh(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}\nfloat nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hsh(i),hsh(i+vec2(1.,0.)),f.x),mix(hsh(i+vec2(0.,1.)),hsh(i+vec2(1.,1.)),f.x),f.y);}\nvec2 spin(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(c*p.x-s*p.y,s*p.x+c*p.y);}\nvoid storm(){\n vec2 g=floor(wp.xy*.5),q=g*2.+1.;\n float r=length(q*.01)*100.,R=wp.z,T=stormTime;\n if(r<R-190.)discard;\n float a=atan(q.y,q.x),dth=mod(mod(g.x,2.)*2.+mod(g.y,2.)*3.,4.)/4.;\n float swell=sin(a*90.+T*1.9)*22.+sin(a*151.-T*2.7)*13.+sin(a*47.+T*1.1)*28.;\n float n1=nz(spin(q,T*.021)/130.),n2=nz(spin(q,-T*.034)/57.+19.);\n float e=r-R+swell+(n1-.5)*90.+(n2-.5)*45.;\n if(e<-62.)discard;\n if(e<-34.){if(dth>(e+62.)/28.||n2<.45)discard;gl_FragColor=vec4(.55,.42,.85,.85);return;}\n vec3 col;\n if(e<30.){\n  float churn=nz(spin(q,T*.09)/17.)+(dth-.5)*.25;\n  col=e<-12.?(churn>.5?vec3(.98,.93,1.):vec3(.80,.66,.98)):(churn>.62?vec3(.94,.86,1.):churn>.38?vec3(.66,.47,.91):vec3(.47,.27,.73));\n }else{\n  float far=e-30.;\n  vec2 warp=vec2(nz(spin(q,T*.05)/240.+7.),nz(spin(q,-T*.04)/240.+31.))-.5;\n  float roll=nz((spin(q,T*.028)+warp*260.)/150.),curl=nz((spin(q,-T*.046)-warp*190.)/66.+3.);\n  float wave=sin(far/34.-T*2.2+roll*9.+sin(a*63.+T*.8)*1.6);\n  float v=roll*.55+curl*.45+wave*.17-far/900.+(dth-.5)*.09;\n  col=v>.72?vec3(.71,.42,.93):v>.60?vec3(.52,.27,.77):v>.49?vec3(.37,.17,.60):v>.38?vec3(.25,.11,.45):v>.27?vec3(.16,.07,.31):vec3(.08,.04,.18);\n  if(wave>.93&&curl>.55&&far<420.)col=vec3(.86,.62,1.);\n }\n gl_FragColor=vec4(col,1.);\n}\n"
-class Renderer{constructor(canvas){this.canvas=canvas;const gl=this.gl=canvas.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:false});if(!gl)throw Error('WebGL is required');let vs='attribute vec2 a;attribute vec2 uv;attribute vec4 color;uniform vec2 resolution;uniform vec4 rim;varying vec2 v;varying vec4 c;varying vec3 wp;void main(){gl_Position=vec4(a/resolution*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);v=uv;c=color;wp=vec3((a-rim.xy)/rim.z,rim.w);}';let fs='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 v;varying vec4 c;varying vec3 wp;uniform sampler2D tex;uniform float vs;uniform float plain;\n'+STORM_GLSL+'void main(){if(plain>1.5){storm();return;}if(plain>.5){gl_FragColor=texture2D(tex,v)*c;return;}vec4 px=texture2D(tex,vec2(v.x,v.y*vs))*c;if((v.y>=.75&&v.y<1.&&(v.x<.25||v.x>=.5)||v.y>=1.&&v.y<1.09375&&v.x<.234375)){vec2 q=floor(wp.xy*.5)*2.+1.;float r=length(q*.01)*100.,a=atan(q.y,q.x);float gap=max(max(.23-abs(a-.75),.24-abs(a-1.57)),.23-abs(a-2.39));float wf=clamp((gap+.038)*24.,0.,1.);float wob=floor((sin(a*37.)*5.+sin(a*83.)*3.)*.5)*2.;float lim=wp.z+(1.-wf)*190.+wob;if(r>lim)discard;if(v.x<.25&&wf>.5&&r>lim-68.){float b=(r-(lim-68.))/68.;if(b>.86)px.rgb=vec3(.92,1.,1.);else if(b>.60)px.rgb=mix(px.rgb,vec3(.40,.92,.97),.68);else if(b>.28)px.rgb=mix(px.rgb,vec3(.15,.76,.88),.40);}}gl_FragColor=px;}';function shader(type,s){let x=gl.createShader(type);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x}let prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);this.res=gl.getUniformLocation(prog,'resolution');this.rimLoc=gl.getUniformLocation(prog,'rim');this.vs=gl.getUniformLocation(prog,'vs');this.plain=gl.getUniformLocation(prog,'plain');this.prog=prog;this.stormTime=gl.getUniformLocation(prog,'stormTime');gl.uniform1f(this.vs,1);let tex=this.atlasTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);this.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.buf);this.data=new Float32Array(6*8*20000);gl.bufferData(gl.ARRAY_BUFFER,this.data.byteLength,gl.DYNAMIC_DRAW);for(let [name,n,off] of [['a',2,0],['uv',2,8],['color',4,16]]){let l=gl.getAttribLocation(prog,name);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,32,off)}gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);this.resize()}
+class Renderer{constructor(canvas){this.canvas=canvas;const gl=this.gl=canvas.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:false});if(!gl)throw Error('WebGL is required');let vs='attribute vec2 a;attribute vec2 uv;attribute vec4 color;uniform vec2 resolution;uniform vec4 rim;varying vec2 v;varying vec4 c;varying vec3 wp;void main(){gl_Position=vec4(a/resolution*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);v=uv;c=color;wp=vec3((a-rim.xy)/rim.z,rim.w);}';let fs='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 v;varying vec4 c;varying vec3 wp;uniform sampler2D tex;uniform float vs;uniform float plain;\n'+STORM_GLSL+'void main(){if(plain>1.5){storm();return;}if(plain>.5){gl_FragColor=texture2D(tex,v)*c;return;}vec4 px=texture2D(tex,vec2(v.x,v.y*vs))*c;if((v.y>=.75&&v.y<1.&&(v.x<.25||v.x>=.5)||v.y>=1.&&v.y<1.09375&&v.x<.234375)){vec2 q=floor(wp.xy*.5)*2.+1.;float r=length(q*.01)*100.,a=atan(q.y,q.x);float gap=max(max(.23-abs(a-.75),.24-abs(a-1.57)),.23-abs(a-2.39));float wf=clamp((gap+.038)*24.,0.,1.);float wob=floor((sin(a*37.)*5.+sin(a*83.)*3.)*.5)*2.;float lim=wp.z+(1.-wf)*60.+wob;if(r>lim)discard;if(v.x<.25&&wf>.5&&r>lim-68.){float b=(r-(lim-68.))/68.+(mod(floor(q.x*.5)+floor(q.y*.5),2.)-.5)*.13;if(b>.86)px.rgb=vec3(.92,1.,1.);else if(b>.60)px.rgb=mix(px.rgb,vec3(.40,.92,.97),.68);else if(b>.28)px.rgb=mix(px.rgb,vec3(.15,.76,.88),.40);}}gl_FragColor=px;}';function shader(type,s){let x=gl.createShader(type);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x}let prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);this.res=gl.getUniformLocation(prog,'resolution');this.rimLoc=gl.getUniformLocation(prog,'rim');this.vs=gl.getUniformLocation(prog,'vs');this.plain=gl.getUniformLocation(prog,'plain');this.prog=prog;this.stormTime=gl.getUniformLocation(prog,'stormTime');gl.uniform1f(this.vs,1);let tex=this.atlasTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);this.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.buf);this.data=new Float32Array(6*8*20000);gl.bufferData(gl.ARRAY_BUFFER,this.data.byteLength,gl.DYNAMIC_DRAW);for(let [name,n,off] of [['a',2,0],['uv',2,8],['color',4,16]]){let l=gl.getAttribLocation(prog,name);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,32,off)}gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);this.resize()}
 // Pixel mode: 0 = classic, 1 = about 640x360 with one art pixel per 2 world units.
 setPixel(mode){this.pixel=mode;if(mode&&!this.mini)this.loadMini();this.resize()}
 // Doubles the texture height: the classic atlas stays on top and pixel-mode sprites fill the lower half.
@@ -854,23 +910,27 @@ deepLayer(s,ox,oy,sc,w,h,t){
  this.flush();gl.uniform1f(this.plain,0);gl.bindTexture(gl.TEXTURE_2D,this.atlasTex)
 }
 // Draws the seabed chunks in view, painting any that are new. Sixty-four of them fit one 2048 texture; the least recently seen is replaced.
-seabed(T,ox,oy,sc,w,h){
- const gl=this.gl
+seabed(T,ox,oy,sc,w,h){this.chunks(T,()=>{const set=bakeMini(()=>{}),props=strew(T),images=set.props.map(([n,art])=>set.prop(n,art));return(cx,cy)=>paintChunk(T,cx,cy,props,images)},ox,oy,sc,w,h)}
+// key says which world the painted chunks belong to; make() returns the painter for it.
+chunks(key,make,ox,oy,sc,w,h,c=[1,1,1]){
+ const gl=this.gl;this.flush()
  if(!this.ground){const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,2048,2048,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);this.ground={tex}}
  const G=this.ground
- if(G.terrain!==T){const set=bakeMini(()=>{});Object.assign(G,{terrain:T,slots:new Map(),stamp:0,props:strew(T),images:set.props.map(([n,art])=>set.prop(n,art))})}
+ if(G.key!==key)Object.assign(G,{key,slots:new Map(),stamp:0,job:null,paint:make()})
  G.stamp++;this.flush();gl.bindTexture(gl.TEXTURE_2D,G.tex)
- const load=(cx,cy)=>{const key=cx+','+cy;let q=G.slots.get(key)
-  if(!q){let i=G.slots.size;if(i>=64){let old,at=1e18;for(const [k,v] of G.slots)if(v.seen<at){at=v.seen;old=k}i=G.slots.get(old).i;G.slots.delete(old)}
-   G.slots.set(key,q={i,seen:0});gl.texSubImage2D(gl.TEXTURE_2D,0,(i%8)*CHUNK,(i>>3)*CHUNK,gl.RGBA,gl.UNSIGNED_BYTE,paintChunk(T,cx,cy,G.props,G.images))}
+ // A painter returns a finished image, or steps through one a strip at a time. With one=true only the next strip is painted.
+ const load=(cx,cy,one)=>{const key=cx+','+cy;let q=G.slots.get(key)
+  if(!q){let img=G.job?.key===key?G.job.img:G.paint(cx,cy);if(img.next){const job=img;let v;do v=job.next();while(!v.done&&!one);if(!v.done){G.job={key,img:job};return}G.job=null;img=v.value}
+   let i=G.slots.size;if(i>=64){let old,at=1e18;for(const [k,v] of G.slots)if(v.seen<at){at=v.seen;old=k}i=G.slots.get(old).i;G.slots.delete(old)}
+   G.slots.set(key,q={i,seen:0});gl.texSubImage2D(gl.TEXTURE_2D,0,(i%8)*CHUNK,(i>>3)*CHUNK,gl.RGBA,gl.UNSIGNED_BYTE,img)}
   q.seen=G.stamp;return q}
  const ax=Math.floor(-ox/sc/WSPAN),bx=Math.floor((w-ox)/sc/WSPAN),ay=Math.floor(-oy/sc/WSPAN),by=Math.floor((h-oy)/sc/WSPAN),size=WSPAN*sc,d=this.data
  for(let cx=ax;cx<=bx;cx++)for(let cy=ay;cy<=by;cy++){const q=load(cx,cy),u=(q.i%8)/8,v=(q.i>>3)/8,X=cx*size+ox,Y=cy*size+oy
   if(this.n>=d.length-48)break
-  for(let i=0;i<6;i++){const right=i===1||i===2||i===4,down=i===2||i>=4;let n=this.n;d[n++]=X+(right?size:0);d[n++]=Y+(down?size:0);d[n++]=u+(right?.125:0);d[n++]=v+(down?.125:0);d[n++]=1;d[n++]=1;d[n++]=1;d[n++]=1;this.n=n}}
+  for(let i=0;i<6;i++){const right=i===1||i===2||i===4,down=i===2||i>=4;let n=this.n;d[n++]=X+(right?size:0);d[n++]=Y+(down?size:0);d[n++]=u+(right?.125:0);d[n++]=v+(down?.125:0);d[n++]=c[0];d[n++]=c[1];d[n++]=c[2];d[n++]=1;this.n=n}}
  gl.uniform1f(this.plain,1);this.flush();gl.uniform1f(this.plain,0)
  // One chunk a frame is painted ahead of the view, so sailing on does not stutter.
- ahead:for(let cx=ax-1;cx<=bx+1;cx++)for(let cy=ay-1;cy<=by+1;cy++)if(!G.slots.has(cx+','+cy)){load(cx,cy);break ahead}
+ ahead:for(let cx=ax-1;cx<=bx+1;cx++)for(let cy=ay-1;cy<=by+1;cy++)if(!G.slots.has(cx+','+cy)){load(cx,cy,true);break ahead}
  gl.bindTexture(gl.TEXTURE_2D,this.atlasTex)
 }
 flush(){if(this.n)this.end();this.n=0}
@@ -939,7 +999,7 @@ draw(s,time){
    let baseWy=Math.sqrt(WORLD_RADIUS*WORLD_RADIUS-cx*cx),a=Math.atan2(baseWy,cx)
    let gap=Math.max(.23-Math.abs(a-.75),.24-Math.abs(a-1.57),.23-Math.abs(a-2.39))
    if(gap<=-.022)continue
-   let wf=Math.max(0,Math.min(1,(gap+.038)*24)),wob=Math.floor((sin(a*37)*5+sin(a*83)*3)*.5)*2,lim=WORLD_RADIUS+(1-wf)*190+wob
+   let wf=Math.max(0,Math.min(1,(gap+.038)*24)),wob=Math.floor((sin(a*37)*5+sin(a*83)*3)*.5)*2,lim=WORLD_RADIUS+(1-wf)*60+wob
    if(Math.abs(cx)>=lim-4)continue
    let wy=Math.floor((Math.sqrt(lim*lim-cx*cx)-4)*.5)*2
    let X=cx*sc+ox,Y=(wy+128)*sc+oy
@@ -958,8 +1018,13 @@ draw(s,time){
    if(flash<.3){const a=at+(field[cycle&65535]-.5)*.3,far=WORLD_RADIUS+60,end=far+160+field[(cycle*7)&65535]*140;if(this.px)this.bolt(cos(a)*far*sc+ox,sin(a)*far*sc+oy,cos(a+.02)*end*sc+ox,sin(a+.02)*end*sc+oy,cycle,1-flash*3,true);Q('shine',cos(a)*far,sin(a)*far,140,140,0,.7,.7,1,.8-flash*2)}}
  }
  for(let o of s.obstacles){let r=o.r;Q('lagoon',o.x,o.y,r*4.4,r*4.4,0,1,1,1,1-m*.58)}
- for(let o of s.obstacles){let r=o.r,d=r*2.42,surf=r*(2.49+.105*sin(t*2+o.x));if(this.px)Q('shore'+o.style,o.x,o.y,d+14,d+14,0,.77,1,1,.28+.22*sin(t*2+o.x));else Q('shore'+o.style,o.x,o.y,surf,surf,0,.77,1,1,.44);Q('shore'+o.style,o.x,o.y,d,d,0,1-m*.3,1-m*.28,1-m*.1)}
- for(let o of s.obstacles){let d=o.r*2.42;Q('beach'+o.style,o.x,o.y,d,d,0,1-m*.3,1-m*.28,1-m*.1)}
+ const outer=o=>Math.hypot(o.x,o.y)>WORLD_RADIUS+30
+ for(let o of s.obstacles){if(outer(o))continue;let r=o.r,d=r*2.42,surf=r*(2.49+.105*sin(t*2+o.x));if(this.px)Q('shore'+o.style,o.x,o.y,d+14,d+14,0,.77,1,1,.28+.22*sin(t*2+o.x));else Q('shore'+o.style,o.x,o.y,surf,surf,0,.77,1,1,.44);Q('shore'+o.style,o.x,o.y,d,d,0,1-m*.3,1-m*.28,1-m*.1)}
+ for(let o of s.obstacles){if(outer(o))continue;let d=o.r*2.42;Q('beach'+o.style,o.x,o.y,d,d,0,1-m*.3,1-m*.28,1-m*.1)}
+ if(!T&&Math.hypot(camX,camY)>WORLD_RADIUS-Math.hypot(w,h)/sc-280)this.chunks(s.obstacles,()=>{const ring=s.obstacles.filter(o=>Math.hypot(o.x,o.y)>WORLD_RADIUS-60);return(cx,cy)=>paintRim(cx,cy,ring)},ox,oy,sc,w,h,[1-m*.3,1-m*.28,1-m*.1])
+ // Spray leaps where the falls meet the mist.
+ if(!T&&(h-oy)/sc>2400)for(let i=Math.floor(-ox/sc/46)-1;i<(w-ox)/sc/46+1;i++){const x=i*46+field[i&65535]*30,y=Math.sqrt(Math.max(0,WORLD_RADIUS**2-x*x)),beat=(t*.9+field[(i*7)&65535])%1;if(y&&gapAt(Math.atan2(y,x))>.03)Q('spray'+Math.min(7,Math.floor(beat*8)),x,y+172+field[(i*3)&65535]*22-beat*14,64,64,0,...SEA,1-beat*.7)}
+ if(!T)for(const o of thicket(s.obstacles))Q('canopy'+o.style,o.x,o.y,o.r*2.42,o.r*2.42,0,1-m*.3,1-m*.28,1-m*.1)
  for(let o of s.obstacles){let d=o.r*2.42;Q('canopy'+o.style,o.x,o.y,d,d,0,1-m*.3,1-m*.28,1-m*.1)}
  for(let l of s.loot){let f=sin(time*5+l.phase),sz=l.heal?30:l.value>4?19:14;Q(l.heal?'crate':'coin',l.x,l.y+f*1.5,sz*(l.heal?1:.77+.23*f),sz);if(f>.95)Q('shine',l.x+3,l.y-2,9,9)}
  for(let b of s.mines){Q('barrel',b.x,b.y,31,31,.1*sin(t*4));Q('shine',b.x,b.y-9,12,12,0,1,.55,.1,.75)}
