@@ -116,7 +116,7 @@ class Coop{
   let afloat=0,active=0,sunkN=0,reconnN=0;
   for(let i=0;i<v.players.length;i++){const q=v.players[i];if(q.gone)continue;active++;if(q.dead)sunkN++;else afloat++;if(q.offline)reconnN++}
   if(this.headEl){
-   const txt='⚓ '+afloat+'/'+active+' Afloat'+(sunkN?' · '+sunkN+' SUNK':'')+(reconnN?' · '+reconnN+' ↻':'')+' [TAB]';
+   const txt='⚓ '+afloat+'/'+active+' Afloat'+(sunkN?' · '+sunkN+' SUNK':'')+(reconnN?' · '+reconnN+' ↻':'')+(document.body.classList.contains('touch')?' ▾':' [TAB]');
    if(this.headEl.textContent!==txt)this.headEl.textContent=txt;
    this.headEl.classList.toggle('alert',sunkN>0);
   }

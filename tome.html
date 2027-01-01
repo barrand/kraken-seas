@@ -1476,7 +1476,7 @@ for(const s of stages){
 }
 
 function tick(now){
- const dt=Math.min(0.05,(now-lastNow)/1000);lastNow=now;
+ const dt=Math.max(0,Math.min(0.05,(now-lastNow)/1000));lastNow=now;
  if(!paused){
   animTime+=dt*(slow?0.35:1);
   for(let i=0;i<stages.length;i++){
