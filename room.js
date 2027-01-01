@@ -43,8 +43,8 @@ class Room{
   if(seat.quit)gone();else{this.all({type:'notice',text:seat.name+' lost connection'});clearTimeout(seat.timer);seat.timer=setTimeout(gone,this.grace);seat.timer.unref?.()}}
  briefing(seat){return{type:'start',seed:this.seed,level:this.sim.level,seat:seat.i,hostOnly:this.hostOnly,code:this.options.code||'',obstacles:this.sim.obstacles,crew:this.seats.map((s,i)=>({name:s.name,primary:s.primary,host:i===0}))}}
  start(){this.seats=this.seats.filter(s=>s.conn);const n=this.seats.length;if(n<2){this.state='lobby';this.sim=null;return this.lobby()}
-  this.seed=this.options.seed??randSeed();const bal=this.options.balance||g.CREW_BALANCE[n]||(g.crewBalance&&g.crewBalance(n));
-  this.sim=new g.Sim(this.seed,this.seats[0].primary,{players:this.seats.map(s=>s.primary),balance:bal,level:this.level}).startDemo();this.state='playing';this.fx=[];this.news=[];this.last=perf.now();this.acc=0;
+  this.seed=this.options.seed??randSeed();const bal=this.options.balance||g.crewBalance(n,this.level);
+  this.sim=new g.Sim(this.seed,this.seats[0].primary,{players:this.seats.map(s=>s.primary),balance:bal,level:this.level,adapt:this.options.adapt!==false}).startDemo();this.mood=0;this.moodAt=0;this.state='playing';this.fx=[];this.news=[];this.last=perf.now();this.acc=0;
   this.seats.forEach((s,i)=>{Object.assign(s,{i,queue:[],now:{x:0,y:0},ack:0,seq:null,starved:0,hudText:''});s.conn.json(this.briefing(s));this.hud(s,true)})}
  input(seat,inp){if(this.state!=='playing')return;if(seat.seq!==null&&((inp.seq-seat.seq)&65535)>32767)return;seat.seq=inp.seq;seat.queue.push(inp);
   if(seat.queue.length>8){const cut=seat.queue.splice(0,seat.queue.length-3);seat.ack=cut.at(-1).seq;if(cut.some(c=>c.super))seat.queue[0].super=true}}
@@ -52,6 +52,8 @@ class Room{
  tick(){const s=this.sim;
   const inputs=this.seats.map(q=>{const next=q.queue.shift();if(next){q.ack=next.seq;q.now=next;q.starved=0;return{...next,viewW:q.w,viewH:q.h}}if(++q.starved>18)q.now={x:0,y:0};return{x:q.now.x,y:q.now.y,super:false,viewW:q.w,viewH:q.h}});
   s.step(DT,inputs);s.grid.builtTick=s.tick;s.grid.builtId=s.id;
+  // Tell the crew when the sea's temper clearly changes, at most every 20 seconds.
+  if(s.adapt&&s.t>=this.moodAt&&s.status==='playing'){const m=this.mood,now=s.temper>(m===1?1.12:1.2)?1:s.temper<(m===-1?.88:.8)?-1:0;if(now!==m){this.mood=now;this.moodAt=s.t+20;this.all({type:'notice',text:now>m?(now===1?'The sea grows angry':'The sea stirs again'):now===-1?'The sea takes pity':'The sea settles'})}}
   if(s.effects.length){this.fx.push(...s.effects);s.effects.length=0}if(s.events.length){this.news.push(...s.events);s.events.length=0}
   const done=s.status!=='playing',sendEvery=this.seats.length>4?3:g.NET.sendEvery;if(s.tick%sendEvery&&!done)return;
   for(const q of this.seats){if(!q.conn)continue;const hw=q.w/2,hh=q.h/2,p=s.players[q.i];

@@ -6,7 +6,7 @@ Original naval survival roguelite for one player, or two to three on the same Wi
 WASD or arrows: steer; all weapons automatically target and fire. Space: your captain's super (unlocks ready at level 2, then recharges in 18 to 60 seconds); Escape: pause. F2 toggles developer tools. Level-up choices pause the timer; click or press 1/2/3. Fullscreen button enters browser fullscreen where supported. Once the Kraken rises, a purple marker shows its remaining hull, and an arrow points to it when it is off screen. There is no time limit: the sea keeps getting rougher until the Kraken or your ship goes down.
 
 ## Levels
-Pick a level on the captain screen (the host picks in co-op). Level 2 is locked until you sink the Kraken; the browser remembers it in local storage (add ?unlock to the address to open it for testing). **Level 1, Open Waters** is the island sea. **Level 2, The Drained Deep** is a drained seabed: ships and foes keep to the channels between dry rock plates, inside a purple storm wall. It has its own eight foes, two mini-bosses (Marrowback at 5:00, Mother Pearl at 7:45) and a final boss, The Undertow, at 9:00. Sinking it wins; see LEVEL2_ENEMIES.md. `?unlock&level=2&play` jumps straight in.
+Pick a level on the captain screen (the host picks in co-op). Both levels are open from the start. **Level 1, Open Waters** is the island sea. **Level 2, The Drained Deep** is a drained seabed: ships and foes keep to the channels between dry rock plates, inside a purple storm wall. It has its own eight foes, two mini-bosses (Marrowback at 5:00, Mother Pearl at 7:45) and a final boss, The Undertow, at 9:00. Sinking it wins; see LEVEL2_ENEMIES.md. `?unlock&level=2&play` jumps straight in.
 
 ## Playing with friends (2-3 players, same Wi-Fi)
 1. On one computer, with Node 18+ installed, run `npm start` in this folder. It prints the address friends should open, for example `http://192.168.0.20:8080`.
@@ -76,6 +76,21 @@ What changes when there is more than one ship:
 | 1 | 108 | 67% (57-75%) | about 30 s |
 | 2 | 108 | 69% (60-77%) | about 24 s |
 | 3 | 108 | 70% (61-78%) | about 27 s |
+
+**The sea adapts to the crew.** Those settings are only the starting point. During a co-op run, `temperStep` in sim.js multiplies enemy hull and damage by a temper between 0.5 and 1.4 (`TEMPER`). Level 2 never eases below 0.75, which gave mixed bot crews of 4 to 10 ships 20 wins in 28 runs (71%). It climbs slowly while hulls are healthy, drops at every sinking, and keeps falling while a third of the crew is down. About 1.5 sinkings per captain hold it level. Only new foes change, and it is fixed at normal or calmer just before the last boss rises. The room tells the crew when the mood changes. Solo play and the lab use a fixed sea; pass `adapt:false` to a room to turn it off.
+
+The table above was measured when co-op was added, with a fixed sea and older settings for 2 and 3 ships. Crews of 4 to 20 were measured later, also with a fixed sea, using `crewBalance(n, level)`. A big crew almost never sinks all at once, so from 6 ships up the aim is 1 to 2 sinkings per captain instead of 70% wins:
+
+| Ships | Level | Games | Wins | Sinkings per captain |
+|---|---|---|---|---|
+| 4 | 1 | 16 | 75% | 1.7 |
+| 6 | 1 | 8 | 88% | 1.5 |
+| 10 | 1 | 5 | 100% | 1.4 |
+| 14 | 1 | 4 | 100% | 1.1 |
+| 20 | 1 | 4 | 100% | 2.0 |
+| 4 | 2 | 14 | 64% | 0.8 |
+| 6 | 2 | 9 | 89% | 0.9 |
+| 10 | 2 | 7 | 71% | 0.9 |
 
 Nearly every run that reaches the Kraken wins, so the difficulty is in the nine minutes before it. To make the fight itself harder, raise `krakenHp`, for example `node coop-lab.cjs --balance '{"krakenHp":2}'`.
 
