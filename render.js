@@ -790,18 +790,24 @@ function*paintRim(cx,cy,ring){
 const EGG_INK={'#':'#071932',B:'#b8793a',D:'#8a4f28',L:'#ecc98c',W:'#ffffff',K:'#071932',R:'#d8382f',r:'#a32a2c',S:'#f3b987',s:'#c98455',H:'#6b3a22',Y:'#ffc64a',P:'#3a5fa8',p:'#294680',C:'#fff1d6',c:'#dcc3a0',G:'#ffd873',O:'#c9572f',o:'#96391f',T:'#a5662f',t:'#6e3f22'}
 const REX=['....................BBBBBBBB......','...................BBBBBBBBBBB....','...................BBWKBBBBBBBB...','...................BBWWBBBBBBBBB..','...................BBBBBBBBBBBBB..','...................BBBBBBWBWBWBW..','..................BBBBBRRRRRRRR...','..................BBBBLWRWRWRW....','.................BBBBBLLLLLLL.....','................BDBBBBB...........','D..............BBDBBBLL...........','BB............BBBBDBBLL...........','BBB..........BDBBBBBBLLBBB........','.BBB.......BBBDBBBBBBLL..B........','.BBBBB...BBBBBBDBBBBBLL...........','..BBBBBBBBDBBBBBBBBBLLL...........','...BBBBBBBBDBBBBBBBBLL............','.....BBBBBBBBBBBBBBLLL............','........BBBBBBBBBBBLL.............','..........BBBBBBBBBB..............']
 const MAN=['...R.....','..RRR....','..WWW....','..RRRR...','..HSSS...','..KWKW...','..SSSS...','...SS....','..RRRR...','.WWWWWW..','.RRRRRR..','.SWWWWS..','.SRRRRS..','..PPPP...','..P..P...','..P..P...','..p..p...','..tt.tt..']
-const DIVE={stand:['..HHH..','..HSS..','..SSS..','...S...','.SSSSS.','.S.S.S.','.S.S.S.','..TTT..','..T.T..','..S.S..','..S.S..'],up:['.S...S.','.SHHHS.','.SHSSS.','..SSS..','...S...','..SSS..','..SSS..','..TTT..','..T.T..','..S.S..','..S.S..'],swim:['..HHH..','S.HSS.S','.SSSSS.']}
+const DIVE={stand:['..HHH..','..HSS..','..SSS..','...S...','.SSSSS.','.S.S.S.','.S.S.S.','..TTT..','..T.T..','..S.S..','..S.S..'],up:['.S...S.','.SHHHS.','.SHSSS.','..SSS..','...S...','..SSS..','..SSS..','..TTT..','..T.T..','..S.S..','..S.S..'],swim:['..HHH..','S.HSS.S','.SSSSS.'],tuck:['.HHH...','HHSSS..','.SSSsSS','SSsSSsS','STTsSSS','TTTSSS.','.TTSSS.'],
+ front:['..HHH..','..SSS..','...S...','.SSSSS.','.SsSsS.','..SSS..','..TTT..','..TTT..','..S.S..','..S.S..','..S.S..'],side:['..HHS..','..HSS..','...S...','..sSS..','..sSS..','...SS..','..TTT..','..TTT..','...S...','...S...','...S...'],back:['..HHH..','..HHH..','...s...','.sssss.','.sssss.','..sss..','..TTT..','..TTT..','..s.s..','..s.s..','..s.s..']}
+DIVE.turned=DIVE.side.map(row=>[...row].reverse().join(''))
 // Where each cell sits on the 256x128 sheet: x, y, width, height.
-const EGG={church:[0,0,40,60],rex0:[40,0,40,34],rex1:[80,0,40,34],rex2:[120,0,40,34],rex3:[160,0,40,34],board:[200,0,40,20],man0:[200,24,14,22],man1:[216,24,14,22]}
-for(let g=0;g<2;g++)['stand','up','swim'].forEach((k,i)=>EGG[k+g]=[(g*4+i)*16,72,16,16])
+const EGG={church:[0,0,40,60],rex0:[40,0,40,34],rex1:[80,0,40,34],rex2:[120,0,40,34],rex3:[160,0,40,34],man0:[200,24,14,22],man1:[216,24,14,22]}
+for(let g=0;g<2;g++)Object.keys(DIVE).forEach((k,i)=>EGG[k+g]=[(g*8+i)*16,72,16,16])
+// The diving board at every bend, from whipped up (-2) to pressed right down (4).
+for(let b=-2;b<5;b++)EGG['board'+b]=[(b+2)*36,90,36,24]
+// How far along its bend the board is, i pixels from its back end: 0 over the posts, 1 under a diver at the tip.
+const sag=i=>i<9?0:((i-9)/19)**2
 function paintEggs(){
  const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d'),box=(l,t,w,h,k)=>{x.fillStyle=EGG_INK[k];x.fillRect(l,t,w,h)}
  const art=(name,rows,dx=1,dy=1,swap={})=>{const [l,t]=EGG[name];rows.forEach((row,j)=>[...row].forEach((k,i)=>{if(k!=='.')box(l+dx+i,t+dy+j,1,1,swap[k]||k)}))}
  for(let f=0;f<4;f++){const [l]=EGG['rex'+f],leg=(X,shade,step,lift)=>{const q=l+X;box(q-1,18-lift,6,5,shade);box(q+step,23-lift,3,5,shade);box(q+step,28-lift,6,2,shade)}
   const w=[[3,0],[0,0],[-3,0],[0,3]];leg(15,'D',...w[(f+2)%4]);art('rex'+f,REX,2,2);leg(12,'B',...w[f])}
  art('man0',MAN,2,2);art('man1',MAN,2,2);{const [l,t]=EGG.man1;x.clearRect(l+9,t+13,1,2);box(l+9,t+6,1,5,'S')}
- for(let g=0;g<2;g++)for(const k in DIVE)art(k+g,DIVE[k],4,k==='swim'?6:2,{T:g?'Y':'R',H:g?'t':'H'})
- {const [l,t]=EGG.board;box(l+3,t+4,2,15,'T');box(l+9,t+4,2,15,'T');for(let j=7;j<18;j+=3)box(l+5,t+j,4,1,'G');box(l+2,t+2,30,2,'C');box(l+28,t+2,5,2,'R');box(l+2,t+4,12,1,'t')}
+ for(let g=0;g<2;g++)for(const k in DIVE)art(k+g,DIVE[k],4,k==='swim'?6:k==='tuck'?4:2,{T:g?'P':'R',H:g?'t':'H'})
+ for(let b=-2;b<5;b++){const [l,t]=EGG['board'+b];box(l+3,t+8,2,15,'T');box(l+9,t+8,2,15,'T');for(let j=11;j<22;j+=3)box(l+5,t+j,4,1,'G');for(let i=0;i<31;i++)box(l+2+i,t+6+Math.round(b*sag(i)),1,2,i<26?'C':'R');box(l+2,t+8,12,1,'t')}
  {// The church: steeple in front, nave behind it, warm stone and a terracotta roof.
   const [l,t]=EGG.church,at=(X,Y,w,h,k)=>box(l+X,t+Y,w,h,k)
   at(11,1,2,8,'G');at(9,3,6,2,'G')
@@ -1035,17 +1041,25 @@ sights(H,ox,oy,sc,w,h,t,Q,c){
   const walk=6,rest=1.3,lap=(t%(2*(walk+rest))),back=lap>=walk+rest,u=back?lap-walk-rest:lap,going=u<walk,x=-130+260*Math.min(1,u/walk),f=going?Math.floor(t*6)%4:1
   put('rex'+f,H.rex.x+(back?-x:x),H.rex.y-(going?(f&1)*2:Math.sin((u-walk)/rest*Math.PI)>.5?2:0),back)}
  if(seen(H.pool))for(let g=0;g<2;g++){
-  const o=H.pool,side=g?-1:1,flip=side<0,foot=o.y+12,deck=foot-32,X=v=>o.x+side*v,start=o.r-6,tip=start+42,land=tip+38,water=foot+12,u=(t+g*3.4)%7
-  put('board',X(start+22),foot,flip)
-  const man=(k,v,y,turn=0)=>put(k+g,X(v),y,flip,side*turn)
-  if(u<1)man('stand',start+(tip-start)*u,deck+4)
-  else if(u<1.9){const b=(u-1)/.9*2,j=b%1;man(j<.5?'up':'stand',tip,deck+4-Math.sin(j*Math.PI)*(b<1?10:18))}
-  else if(u<3){const q=(u-1.9)/1.1,y=deck+4+(water-deck)*q-4*54*q*(1-q),v=tip+(land-tip)*q
-   // Two and a half somersaults, so he goes in hands first.
-   man('up',v,y+q*6,Math.min(10,Math.max(0,Math.floor((q-.08)/.074))))}
-  else if(u<5.5){if(u<3.55)splash.push([X(land),water-4,(u-3)/.55]);if(u>3.4){const q=(u-3.4)/2.1;man('swim',land+(start+14-land)*q,water+6+Math.round(Math.sin(u*7))*2)}}
-  else if(u<6.3)man('up',start+4,foot+(deck+4-foot)*(u-5.5)/.8)
-  else man(Math.floor(u*8)&1?'up':'stand',start,deck+4)}
+  const o=H.pool,side=g?-1:1,flip=side<0,foot=o.y+12,deck=foot-28,X=v=>o.x+side*v,start=o.r-6,tip=start+42,land=tip+38,water=foot+12,u=(t+g*4.3)%8.6
+  const man=(k,v,y,turn=0)=>put(k+g,X(v),y,flip,side*turn),ring=(age,size)=>-size*Math.cos(age*24)*Math.exp(-age*4)
+  // Walk out, two bounces, a last hard press, then the dive. [begins, press, jump time, jump height, bend]
+  let bend=0,rise=0,pose='stand',walk=Math.min(1,u)
+  if(u<1)bend=walk*walk
+  else if(u<3)for(const [from,press,air,high,deep] of [[1,.3,.4,12,2.4],[1.7,.34,.5,22,3.4],[2.54,.46,9,0,4.4]]){const v=u-from;if(v<0)break
+   if(v<press){bend=Math.sin(v/press*Math.PI)*deep;rise=0;pose='stand'}else{bend=ring(v-press,2);rise=Math.sin(Math.min(1,(v-press)/air)*Math.PI)*high;pose='up'}}
+  else bend=ring(u-3,2.4)
+  bend=Math.max(-2,Math.min(4,Math.round(bend)))
+  put('board'+bend,X(start+18),foot,flip)
+  if(u<3){const v=start+(tip-start)*walk;man(pose,v,deck-rise+(rise?0:2*Math.round(bend*sag((v-start+14)/2))))}
+  else if(u<4.6){const q=(u-3)/1.6,y=deck+(water-4-deck)*q-4*66*q*(1-q)+q*6,v=tip+(land-tip)*q,spin=Math.max(0,Math.min(1,(q-.06)/.82))
+   // Both go in hands first. Red: reverse three and a half, tucked, spinning back towards the board.
+   if(!g){const n=Math.floor(spin*14);man(n<1||n>12?'up':'tuck',v,y,-n)}
+   // Blue: front two and a half with two twists, body straight, then arms out for the water.
+   else man(spin>=.8||!spin?'up':['front','side','back','turned'][Math.floor(spin/.8*8)%4],v,y,Math.floor(spin*10))}
+  else if(u<7.1){if(u<5.15)splash.push([X(land),water-4,(u-4.6)/.55]);if(u>5){const q=(u-5)/2.1;man('swim',land+(start+14-land)*q,water+6+Math.round(Math.sin(u*7))*2)}}
+  else if(u<7.9)man('up',start+4,foot+(deck-foot)*(u-7.1)/.8)
+  else man(Math.floor(u*8)&1?'up':'stand',start,deck)}
  gl.uniform1f(this.plain,1);this.flush();gl.uniform1f(this.plain,0);gl.bindTexture(gl.TEXTURE_2D,this.atlasTex)
  for(const [x,y,q] of splash)Q('spray'+Math.min(7,Math.floor(q*8)),x,y,64,64,0,...SEA,1-q*.4)
 }
