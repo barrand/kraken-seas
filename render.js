@@ -537,11 +537,18 @@ function bakeMini(upload){
    for(const [x,y] of spine)el(x,y,2.8,2.2,bone)
    poly([[-13,-24],[-11,-42],[-4,-53],[3,-42],[5,-24],[-4,-18]],bone);poly([[-4,-50],[-1,-40],[-4,-30],[-7,-40]],boneD);both(j=>el(-4+j*6,-29,2.8,3.4,ink))
    return[[-10,-29,'#7affd0']]}],
-  // A drowned temple: a ring of columns, some fallen, round a mosaic.
-  [96,()=>{el(0,0,34,30,stoneD);el(0,-1,30,26,'#76867a');el(0,-1,19,16,'#4a7d74');el(0,-1,12,10,'#76867a');el(0,-1,6,5,'#d9b45a')
-   for(let i=0;i<8;i++){const a=i*TAU/8+.3,x=cos(a)*31,y=sin(a)*27;if(i===2||i===5){line([[x,y],[x+cos(a+1.9)*16,y+sin(a+1.9)*14]],stone,6);el(x+cos(a+1.9)*19,y+sin(a+1.9)*17,3,3,stoneD);continue}
-    box(x-3,y-12,6,13,stone);box(x+1,y-12,2,13,stoneD);box(x-4.4,y-14,8.8,3,'#c6d0bd');box(x-4.4,y,8.8,2.6,stoneD)}
-   return[[0,-1,'#fff3b0']]}],
+  // A drowned temple in ruins: a stepped floor, what is left of its colonnade, and a column come down across the front.
+  [96,()=>{const pale='#c6d0bd',weed='#4f7a52';c.scale(.86,.86)
+   poly([[-40,-4],[38,-4],[40,22],[28,22],[24,30],[-40,30]],'#76867a');poly([[-40,30],[24,30],[24,37],[-40,37]],stoneD);poly([[-44,37],[18,37],[18,42],[-44,42]],'#4c5a50');box(-40,30,64,1.6,pale)
+   line([[-18,-2],[-14,10],[-20,18],[-17,29]],stoneD,1.4);line([[14,0],[9,9],[16,16]],stoneD,1.4);el(-3,14,7,4,'#d9b45a');el(-3,14,3.4,2,'#4a7d74')
+   const column=(x,base,h,broken)=>{box(x-4,base-h,8,h,stone);box(x+1,base-h,3,h,stoneD);box(x-2,base-h,1.2,h,pale);box(x-6,base-2,12,4,stoneD)
+    if(broken)poly([[x-4,base-h],[x-2,base-h-6],[x,base-h-2],[x+2,base-h-4],[x+4,base-h]],stone);else box(x-6,base-h-3,12,4,pale)}
+   column(-31,4,34);column(-14,4,34);column(4,2,15,true);column(20,2,27,true);column(34,4,8,true)
+   box(-38,-40,31,6,pale);box(-38,-36,31,2,stone);poly([[-38,-40],[-23,-48],[-15,-43],[-17,-40]],stone);line([[-23,-47],[-37,-40]],pale,2)
+   for(const [x,y,n,m] of [[-2,19,12,23],[11,23,24,27],[26,28,39,32]]){line([[x,y],[n,m]],stone,9);line([[x,y+3],[n,m+3]],stoneD,3);el(x,y,2.4,4.4,pale)}
+   for(const [x,y,n,m] of [[-35,16,9,7],[-27,22,5,4],[31,8,8,6],[38,36,6,5]]){box(x,y,n,m,stoneD);box(x,y,n,m*.45,pale)}
+   for(const [x,y] of [[-40,3],[-37,6],[27,-2],[-9,36],[14,3]])el(x,y,3,1.8,weed)
+   return[[-3,13,'#fff3b0']]}],
   // The fallen head of a sea king.
   [72,()=>{el(0,2,22,26,stone);el(5,4,15,22,stoneD);el(-2,0,17,22,stone);for(let i=0;i<5;i++){const x=-18+i*9;poly([[x-4,-18],[x,-32+Math.abs(i-2)*3],[x+4,-18]],'#c99a3f')}box(-21,-21,42,5,'#c99a3f');box(-21,-17,42,1.4,'#8a6425')
    both(j=>{el(j*8,-4,5,3.4,ink);line([[j*3,-10],[j*14,-11]],stoneD,2.4)});line([[0,-4],[-2,8],[2,9]],stoneD,2);line([[-8,15],[0,13],[8,15]],ink,2);for(let i=-2;i<3;i++)line([[i*5,18],[i*7,30]],'#76867a',2.6);line([[9,-16],[5,-6],[11,2]],ink,1.2)
@@ -786,8 +793,8 @@ function*paintRim(cx,cy,ring){
  }
  return img
 }
-// ---- Hidden sights in Level 1: a man in stripes, a church, a pacing T-rex and two divers. Scenery only; the sim knows nothing of them.
-const EGG_INK={'#':'#071932',B:'#b8793a',D:'#8a4f28',L:'#ecc98c',W:'#ffffff',K:'#071932',R:'#d8382f',r:'#a32a2c',S:'#f3b987',s:'#c98455',H:'#6b3a22',Y:'#ffc64a',P:'#3a5fa8',p:'#294680',C:'#fff1d6',c:'#dcc3a0',G:'#ffd873',O:'#c9572f',o:'#96391f',T:'#a5662f',t:'#6e3f22'}
+// ---- Hidden sights. Level 1 has a man in stripes, a church, a pacing T-rex and two divers; Level 2 has a girl's room. Scenery only; the sim knows nothing of them.
+const EGG_INK={'#':'#071932',B:'#b8793a',D:'#8a4f28',L:'#ecc98c',W:'#ffffff',K:'#071932',R:'#d8382f',r:'#a32a2c',S:'#f3b987',s:'#c98455',H:'#6b3a22',Y:'#ffc64a',P:'#3a5fa8',p:'#294680',C:'#fff1d6',c:'#dcc3a0',G:'#ffd873',O:'#c9572f',o:'#96391f',T:'#a5662f',t:'#6e3f22',N:'#ff7fb0',n:'#d9508a',w:'#f6c3c9',V:'#8a4fc4',v:'#c9a2ee'}
 const REX=['....................BBBBBBBB......','...................BBBBBBBBBBB....','...................BBWKBBBBBBBB...','...................BBWWBBBBBBBBB..','...................BBBBBBBBBBBBB..','...................BBBBBBWBWBWBW..','..................BBBBBRRRRRRRR...','..................BBBBLWRWRWRW....','.................BBBBBLLLLLLL.....','................BDBBBBB...........','D..............BBDBBBLL...........','BB............BBBBDBBLL...........','BBB..........BDBBBBBBLLBBB........','.BBB.......BBBDBBBBBBLL..B........','.BBBBB...BBBBBBDBBBBBLL...........','..BBBBBBBBDBBBBBBBBBLLL...........','...BBBBBBBBDBBBBBBBBLL............','.....BBBBBBBBBBBBBBLLL............','........BBBBBBBBBBBLL.............','..........BBBBBBBBBB..............']
 const MAN=['...R.....','..RRR....','..WWW....','..RRRR...','..HSSS...','..KWKW...','..SSSS...','...SS....','..RRRR...','.WWWWWW..','.RRRRRR..','.SWWWWS..','.SRRRRS..','..PPPP...','..P..P...','..P..P...','..p..p...','..tt.tt..']
 const DIVE={stand:['..HHH..','..HSS..','..SSS..','...S...','.SSSSS.','.S.S.S.','.S.S.S.','..TTT..','..T.T..','..S.S..','..S.S..'],up:['.S...S.','.SHHHS.','.SHSSS.','..SSS..','...S...','..SSS..','..SSS..','..TTT..','..T.T..','..S.S..','..S.S..'],swim:['..HHH..','S.HSS.S','.SSSSS.'],tuck:['.HHH...','HHSSS..','.SSSsSS','SSsSSsS','STTsSSS','TTTSSS.','.TTSSS.'],
@@ -798,6 +805,18 @@ const EGG={church:[0,0,40,60],rex0:[40,0,40,34],rex1:[80,0,40,34],rex2:[120,0,40
 for(let g=0;g<2;g++)Object.keys(DIVE).forEach((k,i)=>EGG[k+g]=[(g*8+i)*16,72,16,16])
 // The diving board at every bend, from whipped up (-2) to pressed right down (4).
 for(let b=-2;b<5;b++)EGG['board'+b]=[(b+2)*36,90,36,24]
+// Level 2's sight: a girl of twelve dancing to K-pop in her room, out on the dry seabed. She shares the divers' 7x11 grid.
+const GIRL={
+ hip:['..HHH..','.HHSS..','.HSSSH.','.H.S.H.','..NNNS.','.SNNN.S','..SNNS.','..PPP..','..P.P..','..S..S.','..S..S.'],
+ point:['..HHH.S','.HHSS.S','.HSSSHS','.H.S.N.','..NNN..','.NNNN..','S.NNN..','..PPP..','..P.P..','..S..S.','.S...S.'],
+ wave:['..HHH..','.HHSS..','.HSSSH.','.H.S.H.','SSNNN..','..NNNSS','..NNN..','..PPP..','.PP.P..','.S..S..','..S..S.'],
+ cheek:['..HHH..','.HHSS..','SHSSSHS','SH.S.HS','.SNNNS.','..NNN..','..NNN..','..PPP..','..PP...','..S.S..','..S..S.'],
+ turn:['..HHH..','.HHHHH.','.HHHHH.','.HHHHH.','.SHHHS.','.SNNNS.','.S.N.S.','..PPP..','..P.P..','..S.S..','..S.S..']}
+for(const k of ['hip','point','wave'])GIRL[k+'2']=GIRL[k].map(row=>[...row].reverse().join(''))
+Object.keys(GIRL).forEach((k,i)=>EGG['girl'+k]=[94+i*10,36,9,13])
+Object.assign(EGG,{room:[40,36,52,36],shadeR:[184,36,3,14],lampG:[176,36,1,1],lampW:[178,36,1,1],lampc:[180,36,1,1],noteR:[176,40,2,3],noteD:[180,40,2,3]})
+// Her dance, one move a beat: [pose, step to the side, hop]. Sways, points either way, an arm wave, hands to her cheeks and a turn.
+const DANCE=[['hip',-2,0],['hip2',2,0],['hip',-2,0],['hip2',2,0],['point',-1,0],['point',-1,1],['point2',1,0],['point2',1,1],['wave',-2,0],['wave2',0,0],['wave',2,0],['wave2',0,0],['cheek',0,0],['cheek',0,1],['turn',0,0],['cheek',0,0]]
 // How far along its bend the board is, i pixels from its back end: 0 over the posts, 1 under a diver at the tip.
 const sag=i=>i<9?0:((i-9)/19)**2
 function paintEggs(){
@@ -820,11 +839,34 @@ function paintEggs(){
   at(11,37,2,1,'P');at(10,38,4,4,'P');at(11,39,1,2,'G')
   for(const X of [21,28]){at(X+1,43,2,1,'P');at(X,44,4,7,'P');at(X+1,45,1,5,'G')}
   at(5,57,33,1,'c')}
+ {// Her room, seen from the same angle as the seabed: the back wall standing on its far edge and everything else seen from above.
+  const [l,t]=EGG.room,at=(X,Y,w,h,k)=>box(l+X,t+Y,w,h,k),poster=(X,bg,hair,top)=>{at(X,4,9,10,'K');at(X+1,5,7,8,bg);at(X+3,6,3,1,hair);at(X+3,7,1,2,hair);at(X+4,7,2,2,'S');at(X+3,9,3,3,top)}
+  at(8,2,36,1,'C');at(8,3,36,11,'w');at(8,14,36,1,'n');poster(11,'R','H','C');poster(22,'G','n','R');poster(33,'N','Y','C')
+  // The side walls are cut low, so we look down into the room.
+  for(const X of [6,44]){at(X,2,2,13,'n');at(X,15,2,3,'T')}
+  // Bed in the left corner: headboard, pillow, blanket, then the side we can see.
+  at(5,12,10,3,'D');at(5,15,10,3,'C');at(6,15,8,2,'W');at(5,18,10,6,'N');at(5,18,10,1,'W');at(5,24,10,2,'n');at(5,26,2,1,'D');at(13,26,2,1,'D')
+  // Record player on its table, with the record lying flat on top.
+  at(35,15,12,8,'T');at(36,15,10,6,'N');at(38,16,6,4,'K');at(37,17,8,2,'K');at(40,17,2,2,'R');at(45,16,1,3,'G');at(35,23,12,2,'D');at(36,25,2,2,'D');at(44,25,2,2,'D')}
+ for(const k in GIRL)art('girl'+k,GIRL[k],1,1)
  // One dark outline around every shape.
  const img=x.getImageData(0,0,256,128),d=img.data,solid=(i,j)=>i>=0&&j>=0&&i<256&&j<128&&d[(j*256+i)*4+3]>0,edge=[]
  for(let j=0;j<128;j++)for(let i=0;i<256;i++)if(!solid(i,j)&&(solid(i-1,j)||solid(i+1,j)||solid(i,j-1)||solid(i,j+1)))edge.push((j*256+i)*4)
  for(const k of edge)d.set([7,25,50,255],k)
- return img}
+ // Her fairy lights and music notes are too small to outline, so they go on last.
+ x.putImageData(img,0,0)
+ for(const k of 'GWc'){const [l,t]=EGG['lamp'+k];box(l,t,1,1,k)}
+ for(const k of 'RD'){const [l,t]=EGG['note'+k];box(l+1,t,1,3,k);box(l,t+2,1,1,k)}
+ // The shadow her walls throw on the seabed, like the one under every other thing left out there.
+ x.fillStyle='rgba(7,25,50,.4)';x.fillRect(...EGG.shadeR)
+ // The rug and floor go in underneath, with no outline, so the boards lie flat on the seabed and break off raggedly.
+ x.globalCompositeOperation='destination-over'
+ {const [l,t]=EGG.room,at=(X,Y,w,h,k)=>box(l+X,t+Y,w,h,k)
+  for(let j=-3;j<=3;j++){const w=j*j>4?7:j*j>0?10:11;if(Math.abs(j)<2)at(26-w+3,30+j,w*2-6,1,'v');at(26-w,30+j,w*2,1,'V')}
+  ;[[1,20,28],[4,15,32],[8,15,34],[12,15,33],[16,15,35],[20,15,34],[24,15,35],[28,15,34],[32,15,35],[36,15,33],[40,15,34],[44,15,31],[48,19,27]].forEach(([X,top,end],i)=>{
+   const w=X===1||X===48?3:4;at(X,top,w,end-top,'B');at(X,top,1,end-top,'T');at(X,20+(i*7)%11,w,1,'T');at(X,end,w,1,'D')})}
+ x.globalCompositeOperation='source-over'
+ return x.getImageData(0,0,256,128)}
 // Hiding places come from the map itself, so everyone aboard one voyage finds them in the same spots.
 const hidden=new WeakMap()
 function hideouts(list){let H=hidden.get(list);if(H)return H
@@ -835,6 +877,30 @@ function hideouts(list){let H=hidden.get(list);if(H)return H
  const trees=[...list.filter(o=>Math.hypot(o.x,o.y)>R-60),...thicket(list)];let best=1e9
  for(let a=2.85;a<3.6;a+=.004)for(let q=R+96;q<R+124;q+=6){const x=cos(a)*q,y=sin(a)*q,gap=Math.min(...trees.map(o=>Math.hypot(o.x-x,o.y-6-y)-o.r*.72)),miss=Math.abs(gap-12);if(miss<best){best=miss;H.man={x,y}}}
  return H}
+// Her room stands far out in the Drained Deep, along the straightest stretch of cliff it can find: one running across the screen
+// just below it, so its floor and walls line up with the coast. A ship must be able to sail there from the start.
+const roomSpots=new WeakMap()
+function roomSpot(T){let H=roomSpots.get(T);if(H)return H
+ const R=WORLD_RADIUS,props=strew(T)
+ // Every patch of water that joins the one the crew starts in, on a grid of 40.
+ const C=40,half=Math.ceil(R/C),wide=half*2+1,wet=new Uint8Array(wide*wide),todo=[0,0]
+ const joined=(x,y)=>wet[(Math.round(y/C)+half)*wide+Math.round(x/C)+half]
+ while(todo.length){const j=todo.pop(),i=todo.pop(),at=(j+half)*wide+i+half;if(wet[at]||Math.hypot(i*C,j*C)>R-60||T.depth(i*C,j*C)<24)continue;wet[at]=1;todo.push(i+1,j,i-1,j,i,j+1,i,j-1)}
+ // How far below (x,y) the water starts, or 0 if it is too near or too far for the room to sit on the cliff top.
+ const shore=(x,y)=>{if(T.depth(x,y+72)>0)return 0;for(let d=76;d<=116;d+=4)if(T.depth(x,y+d)>0)return d;return 0}
+ // How uneven the coast is under the room: the spread of those distances across a little more than its width.
+ const bend=(x,y,worst)=>{let lo=1e9,hi=0;for(const i of [0,-80,80,-48,48,-96,96,-16,16,-64,64,-32,32]){const d=shore(x+i,y);if(!d)return 1e9;lo=Math.min(lo,d);hi=Math.max(hi,d);if(hi-lo>=worst)return 1e9}return hi-lo}
+ let best=1e9
+ search:for(let r=R*.4;r<R-400;r+=24)for(let i=0;i<720;i++){const a=2.4+i*TAU/720,x=Math.round(cos(a)*r/4)*4,y=Math.round(sin(a)*r/4)*4,d=shore(x,y)
+  if(!d||!joined(x,y+d+48))continue
+  const off=bend(x,y,best);if(off>=best)continue
+  let clear=!props.some(q=>Math.hypot(q.x-x,q.y-y)<q.half+56)
+  for(let u=-64;clear&&u<=64;u+=16)for(let v=-48;v<=32;v+=16)if(T.depth(x+u,y+v)>-24){clear=false;break}
+  if(!clear)continue
+  best=off;H={room:{x,y}};if(off<=8)break search}
+ // Slide it down until its floor nearly meets the edge of the cliff.
+ if(H){const {x,y}=H.room;let lo=1e9;for(let i=-96;i<=96;i+=16)lo=Math.min(lo,shore(x+i,y)||1e9);if(lo<1e9)H.room.y+=Math.max(0,Math.floor((lo-80)/4)*4)}
+ roomSpots.set(T,H=H||{});return H}
 // Trees stay off the T-rex's clearing.
 const cleared=(o,H)=>o.y<-WORLD_RADIUS-20&&Math.abs(o.x-H.rex.x)<215
 // A small chart of the channels around (x,y), for the corner of the screen.
@@ -1027,7 +1093,7 @@ flush(){if(this.n)this.end();this.n=0}
 // Draws whichever hidden sights are in view. Quarter turns and mirrors only, so their pixels stay whole.
 sights(H,ox,oy,sc,w,h,t,Q,c){
  const seen=p=>p&&Math.abs(p.x*sc+ox-w/2)<w/2+260*sc&&Math.abs(p.y*sc+oy-h/2)<h/2+260*sc
- if(![H.rex,H.man,H.pool,H.church].some(seen))return
+ if(![H.rex,H.man,H.pool,H.church,H.room].some(seen))return
  const gl=this.gl,d=this.data,splash=[];this.flush()
  if(!this.eggTex){this.eggTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.eggTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,paintEggs());for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
  gl.bindTexture(gl.TEXTURE_2D,this.eggTex)
@@ -1036,6 +1102,14 @@ sights(H,ox,oy,sc,w,h,t,Q,c){
   const [l,v,n,k]=EGG[name],X=Math.round(x/2-n/2)*2*sc+ox,Y=Math.round(y/2-k)*2*sc+oy
   for(let i=0;i<6;i++){const right=i===1||i===2||i===4,down=i===2||i>=4;let a=right?1:0,b=down?1:0;for(let q=((turn%4)+4)%4;q;q--)[a,b]=[b,1-a];if(flip)a=1-a
    let z=this.n;d[z++]=X+(right?n*2*sc:0);d[z++]=Y+(down?k*2*sc:0);d[z++]=(l+a*n)/256;d[z++]=(v+b*k)/128;d[z++]=c[0];d[z++]=c[1];d[z++]=c[2];d[z++]=1;this.n=z}}
+ if(seen(H.room)){
+  // at() places a piece by its top left corner, counted in art pixels from the room's.
+  const at=(name,i,j)=>{const [,,n,k]=EGG[name];put(name,H.room.x+(i+n/2-26)*2,H.room.y+(j+k-18)*2)}
+  at('shadeR',46,4);at('room',0,0)
+  for(let i=0;i<9;i++)at((i+Math.floor(t*3))%3?'lampG':'lampW',9+i*4,3)
+  const [X,Y]=[[38,17],[40,16],[43,17],[41,19]][Math.floor(t*8)%4];at('lampc',X,Y)
+  for(let i=0;i<2;i++){const u=(t*.5+i/2)%1;at(i?'noteR':'noteD',44+i*3,Math.round(17-u*12))}
+  const [pose,step,hop]=DANCE[Math.floor(t/.32)%DANCE.length];at('girl'+pose,21+step,21-hop)}
  if(seen(H.church))put('church',H.church.x,H.church.y+52)
  if(seen(H.man))put(t%7<1.4&&Math.floor(t*5)&1?'man1':'man0',H.man.x,H.man.y)
  if(seen(H.rex)){
@@ -1155,10 +1229,10 @@ draw(s,time){
  if(!T&&Math.hypot(camX,camY)>WORLD_RADIUS-Math.hypot(w,h)/sc-280)this.chunks(s.obstacles,()=>{const ring=s.obstacles.filter(o=>Math.hypot(o.x,o.y)>WORLD_RADIUS-60);return(cx,cy)=>paintRim(cx,cy,ring)},ox,oy,sc,w,h,[1-m*.3,1-m*.28,1-m*.1])
  // Spray leaps where the falls meet the mist.
  if(!T&&(h-oy)/sc>2400)for(let i=Math.floor(-ox/sc/46)-1;i<(w-ox)/sc/46+1;i++){const x=i*46+field[i&65535]*30,y=Math.sqrt(Math.max(0,WORLD_RADIUS**2-x*x)),beat=(t*.9+field[(i*7)&65535])%1;if(y&&gapAt(Math.atan2(y,x))>.03)Q('spray'+Math.min(7,Math.floor(beat*8)),x,y+172+field[(i*3)&65535]*22-beat*14,64,64,0,...SEA,1-beat*.7)}
- const nooks=T?null:hideouts(s.obstacles)
+ const nooks=T?roomSpot(T):hideouts(s.obstacles)
  if(!T)for(const o of thicket(s.obstacles))if(!cleared(o,nooks))Q('canopy'+o.style,o.x,o.y,o.r*2.42,o.r*2.42,0,1-m*.3,1-m*.28,1-m*.1)
  for(let o of s.obstacles){if(nooks&&cleared(o,nooks))continue;let d=o.r*2.42;Q('canopy'+o.style,o.x,o.y,d,d,0,1-m*.3,1-m*.28,1-m*.1)}
- if(nooks)this.sights(nooks,ox,oy,sc,w,h,t,Q,[1-m*.3,1-m*.28,1-m*.1])
+ this.sights(nooks,ox,oy,sc,w,h,t,Q,[1-m*.3,1-m*.28,1-m*.1])
  for(let l of s.loot){let f=sin(time*5+l.phase),sz=l.heal?30:l.value>4?19:14;Q(l.heal?'crate':'coin',l.x,l.y+f*1.5,sz*(l.heal?1:.77+.23*f),sz);if(f>.95)Q('shine',l.x+3,l.y-2,9,9)}
  for(let b of s.mines){Q('barrel',b.x,b.y,31,31,.1*sin(t*4));Q('shine',b.x,b.y-9,12,12,0,1,.55,.1,.75)}
  if(T)this.deepLayer(s,ox,oy,sc,w,h,t)
