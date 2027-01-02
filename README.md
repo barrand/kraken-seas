@@ -25,6 +25,12 @@ What is different from solo:
 ## Weapon progression
 Choose a captain before the run. Each captain brings one starting weapon: the Castaway has the Flintlock, Barnaby the Harpoon, Finn & Bones the Broadside, Shella the Cursed Anchors and Volta the Storm Mast. Perks are in `CAPTAINS` in sim.js. Each weapon has five ranks. Flintlock adds damage, additional shots, and reload speed; Harpoon adds damage, piercing, reload speed and a second projectile. Four additional passive weapons (Broadside, Powder Kegs, Cursed Anchors, Storm Mast) also have five ranks. Rank upgrades compete with ship-attribute choices at each level. Ship evolution remains at levels 5, 10 and 15.
 
+**Finds.** Some captains (so far Finn & Bones, solo only) have two items to hunt, listed as `finds` in `CAPTAINS`, each with its own upgrade. They surface when the starting weapon reaches rank 3 and rank 5 (or by 4:00 and 7:00 at the latest), each with a card, a gold arrow and a mark on the sea chart. Hold its ring for five seconds against the guards to level up the super and charge it at once. Timings and rewards are in `FINDS`.
+
+**The deep stirs.** A ship that stays within 360 units of one spot for 45 seconds is struck from below, harder each time, until it sails on (`STIR`). This holds in co-op too, so a parked ship cannot win.
+
+**Level prices.** The first levels cost extra gold (`EARLY` in sim.js), so upgrade picks do not crowd the first two minutes.
+
 ## Developing
 Requires Node 18+ for local server/test/build; no npm dependencies.
 - npm start: http://localhost:8080, and the co-op server for your network. Set PORT to change the port, or HOST=127.0.0.1 to keep it on this computer only.
@@ -152,7 +158,7 @@ a proposed configuration JSON. Open the HTML locally in your browser; generated
 reports are ignored by Git. The tuning report has a **Play demo with proposed
 settings** link. This previews the configuration in the actual game without changing
 the defaults. The game also accepts a `seed` URL parameter for reproducible manual runs.
-The normal game uses its original seed and the tuned `SOLO_BALANCE` settings in sim.js, one per level; the lab's own baseline is still the original balance (all multipliers 1).
+The normal game uses its original seed and the tuned `SOLO_BALANCE` settings in sim.js, one per level (`FIND_BALANCE` for captains with finds); the lab's own baseline is still the original balance (all multipliers 1).
 
 ### How the lab models players
 

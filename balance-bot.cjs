@@ -38,8 +38,13 @@ function upgradeScore(s,o,strategy){
  return v;
 }
 class Bot{
- constructor(config){this.random=rng(config.botSeed);this.profile=PROFILES.find(p=>p.name===config.profile);if(!this.profile)throw Error('Unknown profile '+config.profile);this.strategy=config.strategy;this.input={x:0,y:0,super:false,viewW:VIEW_W,viewH:VIEW_H};this.nextTick=0;this.lastPos=null;this.stuck=0;this.mistakes=0;this.randomChoices=0;this.forgotSuper=0;this.nextSuperCheck=0;this.wander=this.random()*Math.PI*2;}
+ constructor(config){this.random=rng(config.botSeed);this.profile=PROFILES.find(p=>p.name===config.profile);if(!this.profile)throw Error('Unknown profile '+config.profile);this.strategy=config.strategy;this.input={x:0,y:0,super:false,viewW:VIEW_W,viewH:VIEW_H};this.nextTick=0;this.lastPos=null;this.stuck=0;this.mistakes=0;this.randomChoices=0;this.forgotSuper=0;this.nextSuperCheck=0;this.wander=this.random()*Math.PI*2;this.finds=config.finds??2;this.way=null}
  choose(s){const list=s.pending;if(this.strategy==='random'||this.random()<this.profile.choiceError){this.randomChoices++;return list[Math.floor(this.random()*list.length)].id}let best=-Infinity,id;for(const o of list){const v=upgradeScore(s,o,this.strategy)+(this.random()-.5)*8;if(v>best){best=v;id=o.id}}return id}
+ // A spot of open water some way off.
+ haven(s){const p=s.p;for(let k=0;k<60;k++){const a=this.random()*Math.PI*2,r=480+this.random()*300,x=p.x+Math.cos(a)*r,y=p.y+Math.sin(a)*r;if(Math.hypot(x,y)<WORLD_RADIUS-300&&(s.terrain?s.terrain.depth(x,y)>45:s.obstacles.every(o=>Math.hypot(o.x-x,o.y-y)>o.r+50)))return{x,y}}return{x:0,y:0}}
+ toFind(s,f){const p=s.p,dx=f.x-p.x,dy=f.y-p.y,d=Math.hypot(dx,dy)||1;if(d<50)return[dx/d*.3,dy/d*.3];const T=s.terrain;if(!T||T.clear(p.x,p.y,f.x,f.y,20))return[dx/d*1.6,dy/d*1.6];
+  if(this.way?.f!==f)this.way={f,map:T.reach(f.x,f.y)};const n=Math.sqrt(T.nav.length),a=Math.floor((p.x+n*32)/64),b=Math.floor((p.y+n*32)/64);let best=this.way.map[b*n+a],to=null;for(let v=-3;v<4;v++)for(let u=-3;u<4;u++){const q=this.way.map[(b+v)*n+a+u],x=(a+u+.5)*64-n*32,y=(b+v+.5)*64-n*32;if(q<best&&T.clear(p.x,p.y,x,y,30)){best=q;to=[x-p.x,y-p.y]}}
+  if(!to)return[dx/d,dy/d];const m=Math.hypot(...to)||1;return[to[0]/m*1.6,to[1]/m*1.6]}
  tick(s){
   if(s.t+1e-9<this.nextTick)return this.input;
   const p=s.p,q=this.profile,r=this.random;this.nextTick=s.t+q.interval*(.8+.4*r());
@@ -54,8 +59,10 @@ class Bot{
   const bossGoal=bossOf(s.enemies);
   if(bossGoal){const dx=bossGoal.x-p.x,dy=bossGoal.y-p.y,d=Math.hypot(dx,dy)||1;if(d>240){gx=dx/d;gy=dy/d}} // close in on mini-bosses and the Kraken
   if(ice){gx=ice.dx/ice.d;gy=ice.dy/ice.d} // ram frozen foes while Deep Freeze lasts
+  const find=!bossGoal&&p.finds<this.finds&&s.finds?.[0];if(find){const v=this.toFind(s,find);gx=v[0];gy=v[1]} // sail to the captain's next find and hold its ring
+  if(!p.strikes)this.flee=null;else if(!find){if(!this.flee||Math.hypot(p.x-this.flee.x,p.y-this.flee.y)<90)this.flee=this.haven(s);const v=this.toFind(s,this.flee);gx=v[0];gy=v[1]} // the deep is stirring: sail on
   const crew=s.crewGoal?.();if(crew){gx=crew.x;gy=crew.y} // co-op only: rescue a wreck or rejoin the crew
-  if(s.terrain&&(gx||gy)){const t=bossGoal||s.loot.find(c=>!c.dead&&c.heal);if(t&&!s.terrain.clear(p.x,p.y,t.x,t.y,20)){const v=s.terrain.steer(s.terrain.field(t.x,t.y),p.x,p.y);if(v){gx=v[0];gy=v[1]}}}
+  if(s.terrain&&(gx||gy)){const t=bossGoal||!find&&s.loot.find(c=>!c.dead&&c.heal);if(t&&!s.terrain.clear(p.x,p.y,t.x,t.y,20)){const v=s.terrain.steer(s.terrain.field(t.x,t.y),p.x,p.y);if(v){gx=v[0];gy=v[1]}}}
   let preferred=DIRS[8],bestScore=-Infinity;const travel=176*p.speed*q.look;
   const localIslands=s.obstacles.filter(a=>Math.abs(a.x-p.x)<a.r+travel+50&&Math.abs(a.y-p.y)<a.r+travel+50);
   for(const dir of DIRS){const m=Math.hypot(dir.x,dir.y)||1,ux=dir.x/m,uy=dir.y/m,px=p.x+ux*travel,py=p.y+uy*travel;let risk=0;
@@ -69,6 +76,7 @@ class Bot{
     if((e.state===1||e.state===2)&&(e.type==='pike'||e.type==='roller'||e.type==='marrow')){const ax=px-e.x,ay=py-e.y,along=ax*e.cx+ay*e.cy;if(along>0&&along<360&&Math.abs(ax*e.cy-ay*e.cx)<e.r+s.radius+22)risk+=3}
     if((e.warn||e.charge>0)&&e.type==='hermit'&&Math.hypot(px-(e.x+e.cx*95),py-(e.y+e.cy*95))<95)risk+=3.5;
    }
+   if(p.strike&&Math.hypot(px-p.strike.x,py-p.strike.y)<110)risk+=3;
    if(s.terrain){for(const h of s.hazards)if(Math.hypot(px-h.x-(h.vx||0)*q.look,py-h.y-(h.vy||0)*q.look)<h.r+s.radius+14)risk+=1.6}
    let obstacleRisk=0;if(s.terrain)for(const k of [.35,1]){const depth=s.terrain.depth(p.x+ux*travel*k,p.y+uy*travel*k);if(depth<s.radius+8)obstacleRisk+=k<1?.9:.5}for(const a of localIslands){const ax=a.x-p.x,ay=a.y-p.y,along=Math.max(0,Math.min(travel,ax*ux+ay*uy)),d=Math.hypot(ax-ux*along,ay-uy*along);if(d<a.r+s.radius+10)obstacleRisk+=Math.max(0,1-(d-a.r-s.radius)/30)}
    if(Math.hypot(px,py)>WORLD_RADIUS-60)obstacleRisk+=2;
@@ -81,7 +89,7 @@ class Bot{
  }
 }
 function simulate(config,balance={},options={}){
- const s=new Sim(config.seed,config.primary,{balance,headless:true});s.startDemo();const bot=new Bot(config),checkpoints=[],upgrades={},capture=options.trace?[]:null;
+ const s=new Sim(config.seed,config.primary,{balance,headless:true,level:config.level});s.startDemo();const bot=new Bot(config),checkpoints=[],upgrades={},capture=options.trace?[]:null;
  let next=60,minHp=1,lowSeconds=0,superUses=0,hits=0,lastHp=s.p.hp,healthSum=0,steps=0,choices=0;
  while(s.status==='playing'&&s.t<LIMIT){
   if(s.pending){let id=bot.choose(s);upgrades[id]=(upgrades[id]||0)+1;choices++;s.choose(id);continue}

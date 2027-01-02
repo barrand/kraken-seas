@@ -106,7 +106,7 @@ class Coop{
   }
   this.marks=this.view.players.map((p,i)=>{const c=COLORS[i%COLORS.length],row=el('div','mate'),name=el('b','',this.crew[i].name),bar=el('div','matebar'),fill=el('i'),note=el('small');row.style.setProperty('--c',c);bar.append(fill);row.append(name,bar,note);$('crew').append(row);if(p===this.view.p)return{fill,note,row};
    const tag=el('div','matetag'),arrow=el('div','matearrow'),point=el('div','point'),info=el('div','info');for(const e of [tag,arrow])e.style.setProperty('--c',c);arrow.append(point,info);$('mates').append(tag,arrow);return{fill,note,row,tag,arrow,point,info}});
-  const rad=$('radar');if(rad)rad.style.display=this.view.players.length>1?'block':'none';
+  const rad=$('radar');if(rad)rad.style.display='block';
  }
  drawHud(){
   const v=this.view,r=this.ui.render,sc=r.scale,me=v.p;if(!this.marks)return;
@@ -156,11 +156,8 @@ class Coop{
  }
  drawRadar(){
   const rad=$('radar');if(!rad||rad.style.display==='none')return;
-  const ctx=rad.getContext('2d'),v=this.view,me=v.p,S=84,C=S/2,R=36,RANGE=3400;
-  ctx.clearRect(0,0,S,S);
-  ctx.fillStyle='rgba(6,24,36,0.82)';ctx.beginPath();ctx.arc(C,C,R+4,0,TAU);ctx.fill();
-  ctx.strokeStyle='rgba(94,145,165,0.65)';ctx.lineWidth=1.5;ctx.stroke();
-  if(v.terrain)g.drawChart(ctx,v.terrain,me.x,me.y,C,C,R+2,RANGE);
+  const ctx=rad.getContext('2d'),v=this.view,me=v.p,S=rad.width,C=S/2,R=C-7,RANGE=3400;
+  g.seaChart(ctx,v,me.x,me.y,S,RANGE);
   ctx.strokeStyle='rgba(94,145,165,0.22)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(C,C,R*0.5,0,TAU);ctx.stroke();
   for(let i=0;i<v.players.length;i++){
    const q=v.players[i];if(q.gone)continue;

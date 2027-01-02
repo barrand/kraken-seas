@@ -448,6 +448,19 @@ function bakeMini(upload){
   for(const [q,m] of [[[[-16,3],[-8,-2],[-1,0],[-4,8],[-12,9]],[[-13,4],[-5,2]]],[[[4,-1],[13,1],[17,8],[9,11],[2,7]],[[6,3],[13,6]]]]){poly(q,'#7a4030');line(m,'#ffc366',1.4)}
   line([[-1,8],[6,-14]],ink,3.6);line([[-1,8],[6,-14]],'#a75a2b',1.8);poly([[6,-14],[15.6,-10],[11.4,-6.6],[14,-3],[4,-5]],'#fff1cb');poly([[5,-9],[12,-7],[11.4,-6.6],[14,-3],[4,-5]],'#f2bd7c');box(-10,12,8,2,'#a75a2b');box(6,14,7,1.8,'#a75a2b')})
  add('crate',1,30,18,1,()=>{box(-7,-7,14,14,'#8a6238');box(-6,-6,12,12,'#d2a86a');box(-6,-6,12,1,'#ecca8c');box(-1.5,-5,3,10,'#ffffff');box(-5,-1.5,10,3,'#ffffff');box(-1,-4,2,8,'#ee4335');box(-4,-1,8,2,'#ee4335')})
+ // Finn & Bones' find: a spiral conch with a brass mouthpiece.
+ const conch=(z=1)=>{const P=(pts,c)=>poly(pts.map(([x,y])=>[x*z,y*z]),c),S=(pts,c,w=1.3)=>line(pts.map(([x,y])=>[x*z,y*z]),c,w*z)
+  P([[-9,-3],[-6,-5],[4,-5],[8,-3],[8,1],[5,7],[1,13],[-2,13],[-4,8],[-8,2]],'#f0b56a');P([[-9,-3],[-6,-5],[-2,-5],[-4,1],[-2,9],[-4,8],[-8,2]],'#fff1cb')
+  P([[-7,-5],[-5,-8],[4,-8],[6,-5]],'#e09a4e');P([[-7,-5],[-5,-8],[-1,-8],[-2,-5]],'#ffe3a8');P([[-4.5,-8],[-3,-11],[2,-11],[3.5,-8]],'#f0b56a');P([[-4.5,-8],[-3,-11],[-1,-11],[-1,-8]],'#fff1cb');P([[-2.4,-11],[-.5,-15],[1.4,-11]],'#ffe3a8')
+  S([[-7,-5],[6,-5]],'#9a5a2c');S([[-5,-8],[4,-8]],'#9a5a2c');S([[-3,-11],[2,-11]],'#9a5a2c');for(const x of [-8,8])P([[x-1.6,-3],[x,-6.4],[x+1.6,-3]],'#fff1cb')
+  P([[2,-3],[8,-4],[12,-1],[11,4],[6,9],[1,13],[0,8],[1,2]],'#ff9db4');P([[4,-1],[8,-1.6],[9,1],[6,5],[2,10],[2,4]],'#a82f54');P([[4,-1],[6,-1.4],[4,3],[2,8],[2,4]],'#6b1c3c')}
+ // His second: a drowned ship's brass foghorn on its wooden stand.
+ const foghorn=(z=1)=>{const P=(pts,c)=>poly(pts.map(([x,y])=>[x*z,y*z]),c),B=(x,y,w,h,c)=>box(x*z,y*z,w*z,h*z,c)
+  B(-9,5,13,5,'#8a4f28');B(-9,5,13,1.6,'#c9783a');B(-4,1,3,5,'#8a6425')
+  P([[-11,-4],[0,-4],[9,-11],[12,-11],[12,8],[9,8],[0,2],[-11,2]],'#d99a2b');P([[-11,-4],[0,-4],[9,-11],[10,-8],[1,-2],[-11,-2]],'#ffe28a');P([[9,-11],[12,-11],[12,8],[9,8]],'#fff1cb');P([[10,-8],[12,-8],[12,5],[10,5]],'#7a2f1f')
+  B(-6,-5,2.6,8,'#d8382f');B(-13,-3,3,4,'#fff1cb')}
+ add('foghorn',1,46,28,1,()=>{foghorn();return[[-1,-9,'#ffe28a'],[5,-11,'#ffe28a']]})
+ add('conch',1,54,32,1,()=>{conch();return[[11,-4,'#fff6d8'],[-6,-2,'#ffffff']]})
  // Islands: foam and shallows, then sand, then trees, each its own layer so neighbouring islands merge.
  const isle=[72,78,86,92,100,108]
  for(let v=0;v<3;v++){
@@ -505,6 +518,7 @@ function bakeMini(upload){
  family('crown',[[20,24]],16,()=>({art:()=>{poly([[-7.4,4.4],[-8.6,-4],[-4,-.2],[0,-6.6],[4,-.2],[8.6,-4],[7.4,4.4]],'#ffc83d');poly([[-7.2,2.8],[7.2,2.8],[7,5.6],[-7,5.6]],'#e89923');line([[-7,-1.6],[-6.4,2]],'#fff6b8',1);el(0,.8,1.2,1.5,'#ff3b4e');return[[-4,1.4,'#ffb13d'],[4,1.4,'#ffb13d'],[.2,-5,'#fff6b8']]}}))
  // Menu and weapon icons: one 20 by 20 grid for all of them, and a 40 by 40 Kraken for the title.
  const gold='#ffc83d',icon=(name,art)=>family(name,[[32,20]],1,()=>({art}))
+ icon('iconConch',()=>conch(.64));icon('iconFoghorn',()=>foghorn(.74))
  icon('gun',()=>{
   poly([[-7,-4.4],[2.6,-2],[2.6,.6],[-1.6,1],[-3.6,8],[-8,7.2],[-6,1]],'#b96832');line([[-5.6,-1],[-6.8,6]],'#e0924f',1.2);line([[-7.6,7.4],[-3.8,8]],gold,1.6)
   box(-5,-5.4,13.4,3.6,'#c98f3a');box(-5,-5.4,13.4,1.3,'#ffe9b0');box(6.6,-6,1.8,4.8,gold);box(-5.6,-5.8,1.8,4.4,gold);line([[.4,1],[1,3.2],[-1.6,3.4]],gold,1)})
@@ -667,7 +681,7 @@ function bakeMini(upload){
  return mini
 }
 
-const iconMap={flintlock:'gun',harpoon:'iconHarpoon',broadside:'gunboat',cannon:'gunboat',barrels:'iconBarrel',barrel:'iconBarrel',anchors:'iconAnchor',anchor:'iconAnchor',lightning:'electric',bolt:'electric',shield:'defense',sail:'iconSail',coin:'iconCoin',kraken:'iconKraken'}
+const iconMap={flintlock:'gun',harpoon:'iconHarpoon',broadside:'gunboat',cannon:'gunboat',barrels:'iconBarrel',barrel:'iconBarrel',anchors:'iconAnchor',anchor:'iconAnchor',lightning:'electric',bolt:'electric',shield:'defense',sail:'iconSail',coin:'iconCoin',conch:'iconConch',foghorn:'iconFoghorn',kraken:'iconKraken'}
 g.seaIcons={}
 {
  const c=document.createElement('canvas'),x=c.getContext('2d'),set=bakeMini(img=>{c.width=img.width;c.height=img.height;x.putImageData(img,0,0)})
@@ -903,6 +917,13 @@ function roomSpot(T){let H=roomSpots.get(T);if(H)return H
  roomSpots.set(T,H=H||{});return H}
 // Trees stay off the T-rex's clearing.
 const cleared=(o,H)=>o.y<-WORLD_RADIUS-20&&Math.abs(o.x-H.rex.x)<215
+// The sea chart in the corner of the screen: land and water around the ship, then finds in gold and bosses in violet. Marks past the edge wait on the rim.
+g.seaChart=(ctx,s,x,y,size,range)=>{const C=size/2,R=C-4,TAU=Math.PI*2;ctx.clearRect(0,0,size,size);ctx.fillStyle='rgba(6,24,36,0.82)';ctx.beginPath();ctx.arc(C,C,R+3,0,TAU);ctx.fill()
+ if(s.terrain)g.drawChart(ctx,s.terrain,x,y,C,C,R,range);else{ctx.save();ctx.beginPath();ctx.arc(C,C,R,0,TAU);ctx.clip();ctx.fillStyle='#14506a';ctx.fillRect(0,0,size,size);const k=R/range;ctx.fillStyle='#d2b06a';for(const o of s.obstacles){const dx=(o.x-x)*k,dy=(o.y-y)*k,d=Math.max(2,Math.round(o.r*k*2));if(Math.hypot(dx,dy)<R+4)ctx.fillRect(Math.round(C+dx-d/2),Math.round(C+dy-d/2),d,d)}ctx.restore()}
+ ctx.strokeStyle='#d3a757';ctx.lineWidth=2;ctx.beginPath();ctx.arc(C,C,R+1,0,TAU);ctx.stroke()
+ const at=o=>{const dx=o.x-x,dy=o.y-y,u=Math.min(1,range/(Math.hypot(dx,dy)||1));return[Math.round(C+dx*u/range*(R-3)),Math.round(C+dy*u/range*(R-3))]},mark=(o,c,z)=>{const [a,b]=at(o);ctx.fillStyle='#071932';ctx.fillRect(a-z-1,b-z-1,2*z+2,2*z+2);ctx.fillStyle=c;ctx.fillRect(a-z,b-z,2*z,2*z)}
+ const boss=bossOf(s.enemies);if(boss&&!s.bossKilled)mark(boss,'#c58cff',3)
+ for(const f of s.finds||[]){const [a,b]=at(f),u=performance.now()/1100%1;ctx.strokeStyle='rgba(255,216,79,'+(1-u)+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(a,b,4+u*16,0,TAU);ctx.stroke();mark(f,Math.sin(performance.now()/170)>0?'#ffd84f':'#fff6c8',4)}}
 // A small chart of the channels around (x,y), for the corner of the screen.
 g.drawChart=(ctx,T,x,y,cx,cy,rad,range)=>{for(let j=-rad;j<rad;j+=2)for(let i=-rad;i<rad;i+=2){if(Math.hypot(i+1,j+1)>rad)continue;const wx=x+(i+1)/rad*range,wy=y+(j+1)/rad*range;ctx.fillStyle=Math.hypot(wx,wy)>WORLD_RADIUS?'#3b1d63':T.depth(wx,wy)>0?'#2b6e48':'#b08a66';ctx.fillRect(cx+i,cy+j,2,2)}}
 const STORM_GLSL="uniform float stormTime;\nfloat hsh(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}\nfloat nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hsh(i),hsh(i+vec2(1.,0.)),f.x),mix(hsh(i+vec2(0.,1.)),hsh(i+vec2(1.,1.)),f.x),f.y);}\nvec2 spin(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(c*p.x-s*p.y,s*p.x+c*p.y);}\nvoid storm(){\n vec2 g=floor(wp.xy*.5),q=g*2.+1.;\n float r=length(q*.01)*100.,R=wp.z,T=stormTime;\n if(r<R-190.)discard;\n float a=atan(q.y,q.x),dth=mod(mod(g.x,2.)*2.+mod(g.y,2.)*3.,4.)/4.;\n float swell=sin(a*90.+T*1.9)*22.+sin(a*151.-T*2.7)*13.+sin(a*47.+T*1.1)*28.;\n float n1=nz(spin(q,T*.021)/130.),n2=nz(spin(q,-T*.034)/57.+19.);\n float e=r-R+swell+(n1-.5)*90.+(n2-.5)*45.;\n if(e<-62.)discard;\n if(e<-34.){if(dth>(e+62.)/28.||n2<.45)discard;gl_FragColor=vec4(.55,.42,.85,.85);return;}\n vec3 col;\n if(e<30.){\n  float churn=nz(spin(q,T*.09)/17.)+(dth-.5)*.25;\n  col=e<-12.?(churn>.5?vec3(.98,.93,1.):vec3(.80,.66,.98)):(churn>.62?vec3(.94,.86,1.):churn>.38?vec3(.66,.47,.91):vec3(.47,.27,.73));\n }else{\n  float far=e-30.;\n  vec2 warp=vec2(nz(spin(q,T*.05)/240.+7.),nz(spin(q,-T*.04)/240.+31.))-.5;\n  float roll=nz((spin(q,T*.028)+warp*260.)/150.),curl=nz((spin(q,-T*.046)-warp*190.)/66.+3.);\n  float wave=sin(far/34.-T*2.2+roll*9.+sin(a*63.+T*.8)*1.6);\n  float v=roll*.55+curl*.45+wave*.17-far/900.+(dth-.5)*.09;\n  col=v>.72?vec3(.71,.42,.93):v>.60?vec3(.52,.27,.77):v>.49?vec3(.37,.17,.60):v>.38?vec3(.25,.11,.45):v>.27?vec3(.16,.07,.31):vec3(.08,.04,.18);\n  if(wave>.93&&curl>.55&&far<420.)col=vec3(.86,.62,1.);\n }\n gl_FragColor=vec4(col,1.);\n}\n"
@@ -1234,6 +1255,9 @@ draw(s,time){
  for(let o of s.obstacles){if(nooks&&cleared(o,nooks))continue;let d=o.r*2.42;Q('canopy'+o.style,o.x,o.y,d,d,0,1-m*.3,1-m*.28,1-m*.1)}
  this.sights(nooks,ox,oy,sc,w,h,t,Q,[1-m*.3,1-m*.28,1-m*.1])
  for(let l of s.loot){let f=sin(time*5+l.phase),sz=l.heal?30:l.value>4?19:14;Q(l.heal?'crate':'coin',l.x,l.y+f*1.5,sz*(l.heal?1:.77+.23*f),sz);if(f>.95)Q('shine',l.x+3,l.y-2,9,9)}
+ // A captain's find bobs inside its ring. Gold segments fill clockwise from the top while the ship stays inside.
+ for(const o of s.finds||[]){const done=o.held/FINDS.hold,N=44,bob=2*Math.round(sin(t*2.2)*1.5);for(let i=0;i<N;i++){const a=(i+.5)/N*TAU-Math.PI/2,full=i/N<done;Q('dash',o.x+cos(a)*FINDS.ring,o.y+sin(a)*FINDS.ring,full?20:15,full?24:12,a+Math.PI/2,1,full?.8:.76,full?.25:.4,full?1:.6+.25*sin(t*4))}
+  Q('surge',o.x,o.y,96,96,t*.6,...WARM,.45);Q('shine',o.x,o.y+bob,78+8*sin(t*3),78+8*sin(t*3),0,1,.8,.35,.55);Q(o.id,o.x,o.y+bob,o.id==='conch'?54:46,o.id==='conch'?54:46)}
  for(let b of s.mines){Q('barrel',b.x,b.y,31,31,.1*sin(t*4));Q('shine',b.x,b.y-9,12,12,0,1,.55,.1,.75)}
  if(T)this.deepLayer(s,ox,oy,sc,w,h,t)
  for(let e of s.enemies){if(e.deep)continue;
@@ -1260,7 +1284,7 @@ draw(s,time){
  case 'explosion':{let d=2.2*r*(1-f*f*f);Q(foe?'fusecold':'fuse',x,y,d,d,u,1,1,1,Math.sqrt(f));Q('spray'+Math.min(7,Math.floor(u*8)),x,y,d*1.4,d*1.4,0,...tone);break}
  case 'keg':Q('barrel',x,y,31,31);Q('shine',x,y-9,f<.35?24:14,f<.35?24:14,0,1,.55,.1,k&1?1:.5);break
  case 'freeze':for(let j=0;j<3;j++)halo('shine',x,y,(u-j*.09)*700,18-j*4,1,.8,.4,f);break
- case 'dread':for(let j=0;j<4;j++){const q=u*1.5-j*.17;if(q<1)halo('shine',x,y,q*640,j&1?36:20,1,j&1?.88:.7,j&1?.55:.25,(1-q)*.9)}break
+ case 'dread':if(e.r)halo('dash',x,y,e.r*Math.min(1,u*3),14,1,.8,.3,f);for(let j=0;j<4;j++){const q=u*1.5-j*.17;if(q<1)halo('shine',x,y,q*640,j&1?36:20,1,j&1?.88:.7,j&1?.55:.25,(1-q)*.9)}break
  case 'shatter':for(let i=0;i<9;i++){const a=i*TAU/9+x,z=10+(r-10)*(1-f*f);Q('shine',x+cos(a)*z,y+sin(a)*z,20*f+6,20*f+6,0,1,.8,.4,Math.sqrt(f))}break
  case 'gild':for(let i=0;i<6;i++){const a=i*TAU/6+x,z=6+(r+10)*(1-f*f);Q('shine',x+cos(a)*z,y+sin(a)*z,20*f+6,20*f+6,0,1,.85,.3,Math.sqrt(f))}break
  case 'geyser':{const k=Math.min(7,Math.floor(u*8)),d=2.2*r*(1-f*f);Q('surge',x,y,d,d,t,...WARM,Math.sqrt(f));halo('spray'+k,x,y,r*(.3+.6*(1-f*f)),110,...WARM,Math.sqrt(f)*.9);if(u<.7)Q('spray'+Math.min(7,Math.floor(u*11)),x,y,220,220,0,...WARM,1);break}
